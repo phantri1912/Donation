@@ -1,4 +1,4 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -20,8 +20,18 @@ app.UseRouting();
 
 app.UseAuthorization();
 
+// 1. Route cho Areas
+// Route này sẽ khớp với các URL có dạng /Admin/Products/List hoặc /User/Profile/Details
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
+);
+
+// 2. Route mặc định
+// Route này sẽ khớp với các controller không nằm trong Areas, ví dụ: /Home/Index hoặc /Account/Login
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
 
 app.Run();
