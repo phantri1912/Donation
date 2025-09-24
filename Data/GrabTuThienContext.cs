@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Donation.Models;
+using Donation.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Donation.Data;
