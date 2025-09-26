@@ -1,4 +1,5 @@
-﻿@model Donation.ViewModels.ProjectVM
+﻿@using CharityDonation.Data.Models
+@model CharityDonation.ViewModels.ProjectPageVM
 @{
     ViewData["Title"] = "Home Page";
 }
@@ -555,35 +556,4 @@
         </div>
     </div>
 </div>
-<!-- Modal -->
-<div class="modal fade" id="myModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add new charity project</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form asp-action="Add">
-                    <label asp-for="@Model.ProjectName">Project Name:</label>
-                    <input asp-for="@Model.ProjectName" type="text" class="form-control">
-
-                    <label asp-for="@Model.ProjectType">Project Type:</label>
-                    <input asp-for="@Model.ProjectType" type="text" class="form-control">
-
-                    <label asp-for="@Model.Description">Description:</label>
-                    <textarea asp-for="@Model.Description" type="text" class="form-control"></textarea>
-
-                    <label asp-for="@Model.Fund">Fund:</label>
-                    <input asp-for="@Model.Fund" type="number" class="form-control">
-
-                    <label asp-for="@Model.Image">Image:</label>
-                    <input asp-for="@Model.Image" type="number" class="form-control">
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button asp-action="Add" class="btn btn-primary">Submit</button>
-            </div>
-        </div>
-    </div>
+@await Html.PartialAsync("_AddModel", Model)")

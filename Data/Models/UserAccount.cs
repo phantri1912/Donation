@@ -1,15 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Donation.Data.Models;
+namespace CharityDonation.Data.Models;
 
-public partial class User
+public partial class UserAccount
 {
     public int UserId { get; set; }
 
     public string FullName { get; set; } = null!;
 
-    public string? Email { get; set; }
+    public string Email { get; set; } = null!;
 
     public string? Phone { get; set; }
 
@@ -17,17 +17,15 @@ public partial class User
 
     public string? Address { get; set; }
 
-    public decimal? Wallet { get; set; }
+    public DateTime CreatedAt { get; set; }
 
-    public DateTime? CreateAt { get; set; }
-
-    public string? Role { get; set; } // user, admin
-
-    public virtual ICollection<DonationMoney> DonationMoneys { get; set; } = new List<DonationMoney>();
+    public virtual ICollection<Donation> Donations { get; set; } = new List<Donation>();
 
     public virtual ICollection<Feedback> FeedbackFromUsers { get; set; } = new List<Feedback>();
 
     public virtual ICollection<Feedback> FeedbackToUsers { get; set; } = new List<Feedback>();
 
-    public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
+    public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
+
+    public virtual ICollection<WalletTransaction> WalletTransactions { get; set; } = new List<WalletTransaction>();
 }

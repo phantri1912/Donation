@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CharityDonation</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,7 +20,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Services\" />
     <Folder Include="wwwroot\startbootstrap-sb-admin-gh-pages\css\" />
     <Folder Include="wwwroot\startbootstrap-sb-admin-gh-pages\js\" />
   </ItemGroup>

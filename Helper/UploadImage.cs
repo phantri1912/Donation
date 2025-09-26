@@ -1,4 +1,4 @@
-﻿namespace Donation.Helper
+﻿namespace CharityDonation.Helper
 {
     public class UploadImage
     {

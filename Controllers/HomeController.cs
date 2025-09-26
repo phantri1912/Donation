@@ -1,8 +1,9 @@
 using System.Diagnostics;
-using Donation.Data.Models;
+
+using CharityDonation.Data.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Donation.Controllers
+namespace CharityDonation.Controllers
 {
     public class HomeController : Controller
     {

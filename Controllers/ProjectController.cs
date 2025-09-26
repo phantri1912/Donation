@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace Donation.Controllers
+namespace CharityDonation.Controllers
 {
     public class ProjectController : Controller
     {

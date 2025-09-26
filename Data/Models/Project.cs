@@ -1,19 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Donation.Data.Models;
+namespace CharityDonation.Data.Models;
 
 public partial class Project
 {
     public int ProjectId { get; set; }
 
-    public int UserId { get; set; }
+    public int ProjectTypeId { get; set; }
+
+    public string ProjectName { get; set; } = null!;
 
     public string? Description { get; set; }
-
-    public string? ProjectType { get; set; }
-
-    public string? ProjectName { get; set; }
 
     public decimal? Fund { get; set; }
 
@@ -23,17 +21,21 @@ public partial class Project
 
     public DateTime? EndTime { get; set; }
 
-    public int OrganizationId { get; set; }
+    public int? OrganizationId { get; set; }
 
     public string? Address { get; set; }
 
-    public string? Status { get; set; }
+    public int ProjectStatusId { get; set; }
 
-    public virtual ICollection<DonationMoney> DonationMoneys { get; set; } = new List<DonationMoney>();
+    public DateTime CreatedAt { get; set; }
 
-    public virtual Organization Organization { get; set; } = null!;
+    public virtual ICollection<Donation> Donations { get; set; } = new List<Donation>();
+
+    public virtual Organization? Organization { get; set; }
+
+    public virtual ProjectStatus ProjectStatus { get; set; } = null!;
+
+    public virtual ProjectType ProjectType { get; set; } = null!;
 
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
-
-    public virtual User User { get; set; } = null!;
 }

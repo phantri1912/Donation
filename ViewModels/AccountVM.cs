@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Donation.ViewModels
+namespace CharityDonation.ViewModels
 {
-    public class RegisterVM
+    public class AccountVM
     {
         [Required(ErrorMessage = "*")]
         [DataType(DataType.EmailAddress)]

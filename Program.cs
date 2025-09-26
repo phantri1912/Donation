@@ -1,4 +1,4 @@
-﻿using Donation.Data;
+﻿using CharityDonation.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
