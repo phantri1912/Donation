@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CharityDonation.Controllers
 {
-    public class UserController : Controller
+    public class AccountController : Controller
     {
         public readonly GrabTuThienContext db;
-        public UserController(GrabTuThienContext _context)
+        public AccountController(GrabTuThienContext _context)
         {
             db = _context;
         }

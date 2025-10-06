@@ -1,0 +1,61 @@
+﻿@using CharityDonation.ViewModels
+@model OrgPageVM
+@{
+	ViewData["Title"] = "Organization";
+}
+<div class="container-fluid px-4">
+	<h1 class="mt-4">Organization List</h1>
+
+	<div class="card mb-4">
+		<div class="card-header">
+			<i class="fas fa-table me-1"></i>
+			DataTable Example
+			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-action="AddOrg">Add New</a>
+		</div>
+		<div class="card-body">
+			<table id="datatablesSimple">
+				<thead>
+					<tr>
+						<th>Name</th>
+						<th>Address</th>
+						<th>Phone</th>
+						<th>Email</th>
+						<th></th>
+						<th></th>
+					</tr>
+				</thead>
+				<tfoot>
+					<tr>
+						<th>Name</th>
+						<th>Address</th>
+						<th>Phone</th>
+						<th>Email</th>
+						<th></th>
+						<th></th>
+					</tr>
+				</tfoot>
+				<tbody>
+					@foreach (var item in Model.OrgList ?? Enumerable.Empty<CharityDonation.ViewModels.OrganizationVM>())
+					{
+						<tr>
+							<td>@item.Name</td>
+							<td>@item.Address</td>
+							<td>@item.Phone</td>
+							<td>@item.Email</td>
+							<td>@item.Logo</td>
+							<td>
+								<form asp-action="DeleteOrg" method="post" style="display:inline;">
+									<input type="hidden" name="organizationId" value="@item.OrganizationId" />
+									<button type="submit" class="btn btn-danger btn-sm">
+										Delete
+									</button>
+								</form>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+@await Html.PartialAsync("AddOrg", Model)")

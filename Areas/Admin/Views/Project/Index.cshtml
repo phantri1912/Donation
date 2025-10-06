@@ -10,7 +10,7 @@
 		<div class="card-header">
 			<i class="fas fa-table me-1"></i>
 			DataTable Example
-			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-controller="Project" asp-action="Add">Add New</a>
+			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-action="AddProject">Add New</a>
 		</div>
 		<div class="card-body">
 			<table id="datatablesSimple">
@@ -24,6 +24,7 @@
 						<th>End date</th>
 						<th>Organization</th>
 						<th>Area</th>
+						<th></th>
 					</tr>
 				</thead>
 				<tfoot>
@@ -36,10 +37,11 @@
 						<th>End date</th>
 						<th>Organization</th>
 						<th>Area</th>
+						<th></th>
 					</tr>
 				</tfoot>
 				<tbody>
-					@foreach (var item in Model.ProjectList)
+					@foreach (var item in Model.ProjectList ?? Enumerable.Empty<CharityDonation.ViewModels.ProjectVM>())
 					{
 						@if (item.ProjectStatusId == 2)
 						{
@@ -52,6 +54,14 @@
 								<td>@item.EndTime</td>
 								<td>@item.OrganizationId</td>
 								<td>@item.Address</td>
+								<td>
+									<form asp-action="DeleteProject" method="post" style="display:inline;">
+										<input type="hidden" name="projectId" value="@item.ProjectId" />
+										<button type="submit" class="btn btn-danger btn-sm">
+											Delete
+										</button>
+									</form>
+								</td>
 							</tr>
 						}
 					}

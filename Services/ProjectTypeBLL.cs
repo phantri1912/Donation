@@ -1,22 +1,23 @@
 ﻿using CharityDonation.Data;
 using CharityDonation.Data.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Services
 {
     public class ProjectTypeBLL
     {
-        public readonly GrabTuThienContext db;
+        private readonly GrabTuThienContext db;
         public ProjectTypeBLL(GrabTuThienContext context)
         {
             db = context;
         }
-        public List<ProjectType> GetAllProjectTypes()
+        public async Task<List<ProjectType>> GetAllProjectTypesAsync()
         {
-            return db.ProjectTypes.ToList();
+            return await db.ProjectTypes.ToListAsync();
         }
-        public ProjectType? GetProjectTypeByName(string Name)
+        public async Task<ProjectType?> GetProjectTypeByNameAsync(string name)
         {
-            return db.ProjectTypes.FirstOrDefault(pt => pt.TypeName == Name);
+            return await db.ProjectTypes.FirstOrDefaultAsync(pt => pt.TypeName == name);
         }
     }
 }

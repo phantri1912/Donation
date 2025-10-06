@@ -28,9 +28,9 @@ namespace CharityDonation.Areas.Admin.Controllers
             buildProjectVM = new BuildProjectVM(projectBLL, projectTypeBLL, organizationBLL, projectStatusBLL);
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var model = buildProjectVM.BuildProjectPageVM();
+            var model = await buildProjectVM.BuildProjectPageVM();
             return View(model);
         }
     }

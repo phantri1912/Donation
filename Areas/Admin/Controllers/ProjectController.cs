@@ -25,32 +25,40 @@ namespace CharityDonation.Areas.Admin.Controllers
             projectStatusBLL = new ProjectStatusBLL(db);
             buildProjectVM = new BuildProjectVM(projectBLL, projectTypeBLL, organizationBLL, projectStatusBLL);
         }
-        public IActionResult Index()
+        [HttpGet]
+        public async Task<IActionResult> Index()
         {
-            var model = buildProjectVM.BuildProjectPageVM();
+            var model = await buildProjectVM.BuildProjectPageVM();
             return View(model);
         }
 
         [HttpGet]
-        public IActionResult Add()
+        public IActionResult AddProject()
         {
             return View();
         }
         [HttpPost]
-        public IActionResult Add(ProjectPageVM viewModel)
+        public async Task<IActionResult> AddProjectAsync(ProjectPageVM viewModel)
         {
             try
             {
-                if (viewModel.newProject.ProjectTypeId == 0 || viewModel.newProject.OrganizationId == 0 || viewModel.newProject.ProjectStatusId == 0 ||
-                  viewModel.newProject.ProjectName == "")
+                if (viewModel.newProject == null ||
+                    viewModel.newProject.ProjectTypeId == 0 ||
+                    viewModel.newProject.OrganizationId == 0 ||
+                    viewModel.newProject.ProjectStatusId == 0 ||
+                    string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
                     ViewBag.Error = "Vui lòng chọn đầy đủ thông tin";
+                    return View(viewModel); // Return the view with the current model to show the error
                 }
-                var projects = projectBLL.getProjectByName(viewModel.newProject.ProjectName);
+
+                var projects = await projectBLL.getProjectByNameAsync(viewModel.newProject.ProjectName);
                 if (projects != null)
                 {
                     ViewBag.Error = "Dự án đã tồn tại";
+                    return View(viewModel); // Return the view with the current model to show the error
                 }
+
                 Project project = new Project()
                 {
                     Description = viewModel.newProject.Description,
@@ -65,7 +73,8 @@ namespace CharityDonation.Areas.Admin.Controllers
                     ProjectStatusId = viewModel.newProject.ProjectStatusId,
                     CreatedAt = DateTime.Now,
                 };
-                projectBLL.AddProject(project);
+
+                await projectBLL.AddProjectAsync(project);
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
@@ -73,21 +82,18 @@ namespace CharityDonation.Areas.Admin.Controllers
                 throw new Exception(ex.Message);
             }
         }
-
+        [HttpGet]
+        public IActionResult DeleteProject()
+        {
+            return View();
+        }
         [HttpPost]
-        public IActionResult Search (ProjectPageVM viewModel)
+        public async Task<IActionResult> DeleteProjectAsync(int projectId)
         {
             try
             {
-                var projects = projectBLL.GetProjectByType(viewModel.newProject.ProjectName);
-                if (projects == null)
-                {
-                    ViewBag.Error = "Loại này chưa có dự án";
-                    return View("Index");
-                }
-                var model = buildProjectVM.BuildProjectPageVM();
-                model.ProjectList = (IEnumerable<ProjectVM>)projects;
-                return View("Index", model);
+                await projectBLL.DeleteProjectAsync(projectId);
+                return RedirectToAction("Index");
             }
             catch (Exception ex)
             {

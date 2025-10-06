@@ -1,58 +1,63 @@
 ﻿using CharityDonation.Data;
 using CharityDonation.Data.Models;
 using CharityDonation.ViewModels;
+using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Services
 {
-    public class ProjectBLL
+    public class ProjectBLL(GrabTuThienContext context)
     {
-        public readonly Data.GrabTuThienContext db;
-        public readonly ProjectTypeBLL projectTypeBLL;
-        public ProjectBLL(GrabTuThienContext context)
+        public readonly GrabTuThienContext db = context;
+        public readonly ProjectTypeBLL? projectTypeBLL;
+
+        public async Task<Project?> getProjectByNameAsync(string projectName)
         {
-            db = context;
-        }
-        public Project? getProjectByName (string projectName)
-        {
-            return db.Projects.FirstOrDefault(p => p.ProjectName == projectName);
+            return await db.Projects.FirstOrDefaultAsync(p => p.ProjectName == projectName);
         }
 
-        public List<Project> GetProjectByType (string Type)
+        public async Task<List<Project>> GetProjectByTypeAsync(string type)
         {
-            var typeId = projectTypeBLL.GetProjectTypeByName(Type)?.ProjectTypeId;
-            return db.Projects.Where(p => p.ProjectTypeId == typeId).ToList();
+            var typeId = await db.ProjectTypes
+                                 .Where(t => t.TypeName == type)
+                                 .Select(t => t.ProjectTypeId)
+                                 .FirstOrDefaultAsync();
+
+            return await db.Projects
+                           .Where(p => p.ProjectTypeId == typeId)
+                           .ToListAsync();
         }
-        public List<Project> GetAllProjects()
+
+        public async Task<List<Project>> GetAllProjectsAsync()
         {
-            return db.Projects.ToList();
+            return await db.Projects.ToListAsync();
         }
-        public void AddProject(Project project)
+        public async Task AddProjectAsync(Project project)
         {
-            db.Projects.Add(project);
-            db.SaveChanges();
+            db.Projects.Add(project); // thao tác memory
+            await db.SaveChangesAsync(); // async I/O
         }
-        public void UpdateProject(Project project)
+        public async Task UpdateProjectAsync(Project project)
         {
             db.Projects.Update(project);
-            db.SaveChanges();
+            await db.SaveChangesAsync();
         }
-        public void DeleteProject(int projectId)
+        public async Task DeleteProjectAsync(int projectId)
         {
-            var project = db.Projects.Find(projectId);
+            var project = await db.Projects.FindAsync(projectId);
             if (project != null)
             {
                 db.Projects.Remove(project);
-                db.SaveChanges();
+                await db.SaveChangesAsync();
             }
         }
 
-        public void ChangeStatus(int projectId, int statusId)
+        public async Task ChangeStatusAsync(int projectId, int statusId)
         {
-            var project = db.Projects.Find(projectId);
+            var project = await db.Projects.FindAsync(projectId);
             if (project != null)
             {
                 project.ProjectStatusId = statusId;
-                db.SaveChanges();
+                await db.SaveChangesAsync();
             }
         }
     }
