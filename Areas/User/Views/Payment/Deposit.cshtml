@@ -1,0 +1,7 @@
+﻿@model Donation.Models.User
+
+<h3>Ví của bạn: @Model.Wallet:N0 VNĐ</h3>
+<form asp-area="User" asp-controller="Payment" asp-action="DepositWithPayPal" method="post">
+    <input type="number" name="amount" placeholder="Số tiền muốn nạp" required />
+    <button type="submit">Nạp qua PayPal</button>
+</form>

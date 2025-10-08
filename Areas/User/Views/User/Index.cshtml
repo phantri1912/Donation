@@ -1,0 +1,31 @@
+﻿@model Donation.Models.User
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (Model == null)
+{
+    <p>Không tìm thấy người dùng.</p>
+}
+else
+{
+    <h2>Thông tin người dùng</h2>
+    <p><strong>ID:</strong> @Model.UserId</p>
+    <p><strong>Tên:</strong> @Model.FullName</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+    <p><strong>Số tiền:</strong> @Model.Wallet</p>
+
+    <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="btn btn-primary">
+        Nạp tiền qua PayPal
+    </a>
+    <a asp-area="User" asp-controller="Account" asp-action="Logout" class="btn btn-primary">
+        LogOut
+    </a>
+}

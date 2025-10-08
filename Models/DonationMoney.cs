@@ -5,6 +5,8 @@ namespace Donation.Models;
 
 public partial class DonationMoney
 {
+    public string? PayPalTransactionId { get; set; }
+
     public int DonationId { get; set; }
 
     public int ProjectId { get; set; }

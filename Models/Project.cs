@@ -23,7 +23,7 @@ public partial class Project
 
     public DateTime? EndTime { get; set; }
 
-    public int OrganizationId { get; set; }
+    public int? OrganizationId { get; set; }
 
     public string? Address { get; set; }
 
@@ -36,4 +36,6 @@ public partial class Project
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 
     public virtual User User { get; set; } = null!;
+    // Computed property
+    public decimal TotalDonated { get; set; }
 }

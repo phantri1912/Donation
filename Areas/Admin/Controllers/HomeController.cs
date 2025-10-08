@@ -2,15 +2,15 @@ using System.Diagnostics;
 using Donation.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Donation.Controllers
+namespace Donation.Areas.Admin.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly ILogger<HomeController> logger; // Renamed field to avoid ambiguity
 
         public HomeController(ILogger<HomeController> logger)
         {
-            _logger = logger;
+            this.logger = logger; // Updated to match the renamed field
         }
 
         public IActionResult Index()

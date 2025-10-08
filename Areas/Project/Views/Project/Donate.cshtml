@@ -1,0 +1,62 @@
+﻿@model Donation.Models.Project
+@{
+    ViewBag.Title = "Quyên góp cho " + Model.ProjectName;
+    bool isLoggedIn = ViewBag.IsLoggedIn ?? false;
+}
+@{
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Quyên góp cho: @Model.ProjectName</h2>
+    <p>@Model.Description</p>
+
+    @if (isLoggedIn)
+    {
+        <form asp-area="User" asp-controller="Payment" asp-action="DonateToProject" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="projectId" value="@Model.ProjectId" />
+
+            <div class="form-group mb-3">
+                <label for="amount">Số tiền (VNĐ)</label>
+                <input type="number" class="form-control" id="amount" name="amount" min="1000" step="1000" required />
+            </div>
+
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="anonymous" name="anonymous" />
+                <label class="form-check-label" for="anonymous">Donate ẩn danh</label>
+            </div>
+
+            <button type="submit" class="btn btn-success">Xác nhận quyên góp từ ví</button>
+        </form>
+    }
+    else
+    {
+        <h4>Chọn số tiền muốn donate qua PayPal</h4>
+        <form asp-area="User" asp-controller="Payment" asp-action="DonateWithPayPal" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="projectId" value="@Model.ProjectId" />
+
+            <div class="btn-group mb-3" role="group">
+                <button type="submit" name="amount" value="50000" class="btn btn-outline-primary">50.000 VNĐ</button>
+                <button type="submit" name="amount" value="100000" class="btn btn-outline-primary">100.000 VNĐ</button>
+                <button type="submit" name="amount" value="200000" class="btn btn-outline-primary">200.000 VNĐ</button>
+            </div>
+
+            <p class="text-muted">Bạn chưa đăng nhập, khoản donate này sẽ được xử lý trực tiếp qua PayPal vào tài khoản chung.</p>
+        </form>
+    }
+
+    <a asp-action="Details" asp-controller="Project" asp-area="Project" asp-route-id="@Model.ProjectId" class="btn btn-secondary mt-3">
+        Quay lại dự án
+    </a>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mt-3">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
+    }
+</div>

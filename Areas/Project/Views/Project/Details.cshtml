@@ -1,0 +1,44 @@
+﻿@model Donation.Models.Project
+@{
+    ViewBag.Title = "Chi tiết dự án";
+}
+@{
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-3 mb-5 bg-white rounded">
+        <div class="row">
+            <div class="col-md-6">
+                <img src="@Model.Image" alt="@Model.ProjectName"
+                     class="img-fluid rounded"
+                     style="max-height: 400px; object-fit: cover;" />
+            </div>
+            <div class="col-md-6">
+                <h2 class="mb-3">@Model.ProjectName</h2>
+                <p class="text-muted">@Model.Description</p>
+
+                <p>
+                    <strong>Mục tiêu gây quỹ:</strong>
+                    @String.Format("{0:N0} VNĐ", Model.Fund)
+                </p>
+                <p>
+                    <strong>Đã nhận:</strong>
+                    @String.Format("{0:N0} VNĐ", Model.TotalDonated)
+                </p>
+
+                <div class="mt-4">
+                    <a href="@Url.Action("Donate", "Project", new { area = "Project", id = Model.ProjectId })"
+                       class="btn btn-success btn-lg">
+                        Quyên góp ngay
+                    </a>
+                    <a href="@Url.Action("Index", "Project", new { area = "Project" })"
+                       class="btn btn-secondary btn-lg">
+                        Quay lại danh sách
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

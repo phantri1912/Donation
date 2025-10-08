@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Donation.Models;
 
 public partial class User
 {
+    [Key]
     public int UserId { get; set; }
 
     public string FullName { get; set; } = null!;
@@ -30,4 +32,6 @@ public partial class User
     public virtual ICollection<Feedback> FeedbackToUsers { get; set; } = new List<Feedback>();
 
     public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
+
+    
 }

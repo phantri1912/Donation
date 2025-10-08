@@ -28,9 +28,7 @@ public partial class GrabTuThienContext : DbContext
 
     public virtual DbSet<User> Users { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=GIAAN\\SQLEXPRESS01;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True");
+    public virtual DbSet<Deposit> Deposits { get; set; } 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -182,7 +180,18 @@ public partial class GrabTuThienContext : DbContext
                 .IsFixedLength();
             entity.Property(e => e.Wallet).HasColumnType("decimal(12, 2)");
         });
+        modelBuilder.Entity<Deposit>(entity =>
+        {
+            entity.HasKey(e => e.DepositId);           // Khóa chính
+            entity.Property(e => e.DepositId)
+                  .ValueGeneratedOnAdd();             // Tự tăng khi insert
 
+            entity.Property(e => e.Amount)
+                  .HasColumnType("decimal(18,2)");   // Nếu là decimal
+
+            entity.Property(e => e.CreatedAt)
+                  .HasDefaultValueSql("GETDATE()");  // Tự set thời gian hiện tại
+        });
         OnModelCreatingPartial(modelBuilder);
     }
 
