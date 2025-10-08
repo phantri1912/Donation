@@ -5,12 +5,12 @@ namespace CharityDonation.Services
 {
     public interface IBuildOrganizationVM
     {
-        BuildOrganizationVM BuildOrganizationPageVM();
+        BuildOrganizationBLL BuildOrganizationPageVM();
     }
-    public class BuildOrganizationVM
+    public class BuildOrganizationBLL
     {
         private readonly OrganizationBLL organizationBLL;
-        public BuildOrganizationVM(OrganizationBLL organizationBLL)
+        public BuildOrganizationBLL(OrganizationBLL organizationBLL)
         {
             this.organizationBLL = organizationBLL;
         }

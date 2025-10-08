@@ -7,14 +7,14 @@ namespace CharityDonation.Services
     {
         ProjectPageVM BuildProjectPageVM();
     }
-    public class BuildProjectVM
+    public class BuildProjectBLL
     {
         private readonly ProjectBLL projectBLL;
         private readonly ProjectTypeBLL projectTypeBLL;
         private readonly OrganizationBLL organizationBLL;
         private readonly ProjectStatusBLL projectStatusBLL;
 
-        public BuildProjectVM(ProjectBLL projectBLL, ProjectTypeBLL projectTypeBLL, OrganizationBLL organizationBLL, ProjectStatusBLL projectStatusBLL)
+        public BuildProjectBLL(ProjectBLL projectBLL, ProjectTypeBLL projectTypeBLL, OrganizationBLL organizationBLL, ProjectStatusBLL projectStatusBLL)
         {
             this.projectBLL = projectBLL;
             this.projectTypeBLL = projectTypeBLL;

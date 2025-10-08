@@ -12,12 +12,12 @@ namespace CharityDonation.Areas.Admin.Controllers
     {
         private readonly GrabTuThienContext db;
         private readonly OrganizationBLL organizationBLL;
-        private readonly BuildOrganizationVM buildOrganizationVM;
+        private readonly BuildOrganizationBLL buildOrganizationVM;
         public OrgController(GrabTuThienContext _context)
         {
             db = _context;
             organizationBLL = new OrganizationBLL(db);
-            buildOrganizationVM = new BuildOrganizationVM(organizationBLL);
+            buildOrganizationVM = new BuildOrganizationBLL(organizationBLL);
         }
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -32,29 +32,48 @@ namespace CharityDonation.Areas.Admin.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddOrgAsync(OrganizationVM viewModel)
+        public async Task<IActionResult> AddOrgAsync(OrgPageVM viewModel, IFormFile? LogoFile)
         {
             try
             {
-                if (viewModel.Name == null || viewModel.Address == null || viewModel.Phone == null || viewModel.Email == null)
+                if (viewModel.newOrg == null ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Name) ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Address) ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Phone) ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Email))
                 {
                     ViewBag.Error = "Vui lòng nhập đầy đủ thông tin";
                     return View("AddOrg");
                 }
-                var orgs = await organizationBLL.getOrgByNameAsync(viewModel.Name);
+
+                var orgs = await organizationBLL.getOrgByNameAsync(viewModel.newOrg.Name);
                 if (orgs != null)
                 {
                     ViewBag.Error = "Tổ chức đã tồn tại";
                     return View("AddOrg");
                 }
-                Organization organization = new Organization()
+                if (LogoFile != null && LogoFile.Length > 0)
                 {
-                    Name = viewModel.Name,
-                    Address = viewModel.Address,
-                    Phone = viewModel.Phone,
-                    Email = viewModel.Email,
-                    Logo = viewModel.Logo
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        await LogoFile.CopyToAsync(memoryStream);
+                        viewModel.newOrg.Logo = memoryStream.ToArray();
+                    }
+                }
+                else
+                {
+                    viewModel.newOrg.Logo = null; 
+                }
+                Organization organization = new Organization
+                {
+                    Name = viewModel.newOrg.Name!,
+                    Address = viewModel.newOrg.Address,
+                    Phone = viewModel.newOrg.Phone,
+                    Email = viewModel.newOrg.Email,
+                    Logo = viewModel.newOrg.Logo,
+                    CreatedAt = DateTime.UtcNow
                 };
+
                 await organizationBLL.AddOrganizationAsync(organization);
                 return RedirectToAction("Index");
             }

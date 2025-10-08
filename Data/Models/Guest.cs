@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace CharityDonation.Data.Models;
+﻿namespace CharityDonation.Data.Models;
 
 public partial class Guest
 {

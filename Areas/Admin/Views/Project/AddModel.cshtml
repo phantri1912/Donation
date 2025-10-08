@@ -9,7 +9,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 			</div>
 			<div class="modal-body">
-				<form asp-controller="Project" asp-action="AddProject" name="myForm">
+				<form asp-controller="Project" asp-action="AddProject" name="myForm" method="post" enctype="multipart/form-data">
 					<label asp-for="newProject.ProjectName">Project Name:</label>
 					<input asp-for="newProject.ProjectName" type="text" class="form-control">
 

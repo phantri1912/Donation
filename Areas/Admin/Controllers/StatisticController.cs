@@ -1,0 +1,34 @@
+﻿using CharityDonation.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CharityDonation.Areas.Admin.Controllers
+{
+    public class StatisticController : Controller
+    {
+        private readonly GrabTuThienContext db;
+        public StatisticController(GrabTuThienContext _context)
+        {
+            db = _context;
+        }
+        [HttpGet]
+        public IActionResult DonationByMonth()
+        {
+            var data = db.Donations
+            .AsEnumerable() 
+            .GroupBy(d => new { d.CreatedAt.Year, d.CreatedAt.Month })
+            .Select(g => new
+            {
+                Month = $"{g.Key.Month}/{g.Key.Year}",
+                TotalAmount = g.Sum(x => x.Amount)
+            })
+            .OrderBy(g => g.Month)
+            .ToList();
+
+            ViewBag.Months = data.Select(x => x.Month).ToList();
+            ViewBag.Totals = data.Select(x => x.TotalAmount).ToList();
+
+            return View();
+        }
+    }
+}

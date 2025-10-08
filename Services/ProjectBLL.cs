@@ -26,6 +26,10 @@ namespace CharityDonation.Services
                            .Where(p => p.ProjectTypeId == typeId)
                            .ToListAsync();
         }
+        public async Task<Project?> GetProjectByIdAsync(int projectId)
+        {
+            return await db.Projects.FindAsync(projectId);
+        }
 
         public async Task<List<Project>> GetAllProjectsAsync()
         {

@@ -15,7 +15,7 @@ namespace CharityDonation.Areas.Admin.Controllers
         public readonly ProjectTypeBLL projectTypeBLL;
         public readonly OrganizationBLL organizationBLL;
         public readonly ProjectStatusBLL projectStatusBLL;
-        public readonly BuildProjectVM buildProjectVM;
+        public readonly BuildProjectBLL buildProjectVM;
         public ProjectController(GrabTuThienContext _context)
         {
             db = _context;
@@ -23,7 +23,7 @@ namespace CharityDonation.Areas.Admin.Controllers
             projectTypeBLL = new ProjectTypeBLL(db);
             organizationBLL = new OrganizationBLL(db);
             projectStatusBLL = new ProjectStatusBLL(db);
-            buildProjectVM = new BuildProjectVM(projectBLL, projectTypeBLL, organizationBLL, projectStatusBLL);
+            buildProjectVM = new BuildProjectBLL(projectBLL, projectTypeBLL, organizationBLL, projectStatusBLL);
         }
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -49,21 +49,21 @@ namespace CharityDonation.Areas.Admin.Controllers
                     string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
                     ViewBag.Error = "Vui lòng chọn đầy đủ thông tin";
-                    return View(viewModel); // Return the view with the current model to show the error
+                    return View(viewModel); 
                 }
 
                 var projects = await projectBLL.getProjectByNameAsync(viewModel.newProject.ProjectName);
                 if (projects != null)
                 {
                     ViewBag.Error = "Dự án đã tồn tại";
-                    return View(viewModel); // Return the view with the current model to show the error
+                    return View(viewModel); 
                 }
 
                 Project project = new Project()
                 {
                     Description = viewModel.newProject.Description,
                     ProjectTypeId = viewModel.newProject.ProjectTypeId,
-                    ProjectName = viewModel.newProject.ProjectName,
+                    ProjectName = viewModel.newProject.ProjectName ?? string.Empty,
                     Fund = viewModel.newProject.Fund,
                     Image = viewModel.newProject.Image,
                     StartTime = viewModel.newProject.StartTime,

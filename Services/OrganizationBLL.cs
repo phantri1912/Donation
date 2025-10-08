@@ -1,5 +1,6 @@
 ﻿using CharityDonation.Data;
 using CharityDonation.Data.Models;
+using CharityDonation.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Services
@@ -23,14 +24,14 @@ namespace CharityDonation.Services
         {
             return await db.Organizations.FirstOrDefaultAsync(o => o.Name == name);
         }
-        public async Task AddOrganizationAsync(Organization organization)
+        public async Task AddOrganizationAsync(Organization org)
         {
-            db.Organizations.Add(organization);
+            db.Organizations.Add(org);
             await db.SaveChangesAsync();
         }
-        public async Task UpdateOrganizationAsync(Organization organization)
+        public async Task UpdateOrganizationAsync(Organization org)
         {
-            db.Organizations.Update(organization);
+            db.Organizations.Update(org);
             await db.SaveChangesAsync();
         }
         public async Task DeleteOrganizationAsync(int organizationId)
