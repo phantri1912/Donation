@@ -1,0 +1,104 @@
+﻿@using ProjectNamespace = global::Donation;
+@model List<ProjectNamespace.Models.Message>
+
+@{
+    ViewData["Title"] = $"Chat với {ViewBag.ReceiverName}";
+    var receiverId = ViewBag.ReceiverId;
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary">Chat với @ViewBag.ReceiverName</h2>
+    <hr />
+
+    <div class="chat-container border p-3 mb-3 bg-white shadow-sm" style="height: 400px; overflow-y: scroll;" id="messagesList">
+        @if (Model != null)
+        {
+            @foreach (var message in Model)
+            {
+                var isSender = message.SenderId.ToString() == currentUserId;
+                var alignment = isSender ? "text-end" : "text-start";
+                var bubbleClass = isSender ? "bg-success text-white" : "bg-light text-dark";
+
+                <div class="@alignment mb-2">
+                    <span class="d-inline-block p-2 rounded @bubbleClass shadow-sm" style="max-width: 75%; border-radius: 15px;">
+                        @message.Content
+                        <small class="d-block opacity-75 @(isSender ? "text-white" : "text-muted")" style="font-size: 0.75rem;">
+                            @message.SentAt.ToString("HH:mm")
+                        </small>
+                    </span>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn..." />
+        <button class="btn btn-primary" id="sendButton" data-receiver-id="@receiverId">Gửi</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js" integrity="sha512-4DHe/גו4F3i5eY20g7V5K5P0p4fE64MivT2ftvIBFpsoW8zK5I9s2E94JLv41+5iX5f/gM6xQyS+2v6D6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub") // Đã map trong Program.cs
+            .withAutomaticReconnect()
+            .build();
+
+        const messagesList = document.getElementById("messagesList");
+        const sendButton = document.getElementById("sendButton");
+        const messageInput = document.getElementById("messageInput");
+        const receiverId = sendButton.getAttribute('data-receiver-id');
+        const currentUserId = "@currentUserId";
+
+        // Cuộn xuống cuối tin nhắn
+        messagesList.scrollTop = messagesList.scrollHeight;
+
+        // Định nghĩa hàm nhận tin nhắn từ Server
+        connection.on("ReceiveMessage", function (senderId, content, sentAt) {
+            const isSender = senderId.toString() === currentUserId;
+            const alignment = isSender ? "text-end" : "text-start";
+            const bubbleClass = isSender ? "bg-success text-white" : "bg-light text-dark";
+
+            const messageHtml = `
+                <div class="${alignment} mb-2">
+                    <span class="d-inline-block p-2 rounded ${bubbleClass} shadow-sm" style="max-width: 75%; border-radius: 15px;">
+                        ${content}
+                        <small class="d-block opacity-75 ${isSender ? "text-white" : "text-muted"}" style="font-size: 0.75rem;">
+                            ${sentAt}
+                        </small>
+                    </span>
+                </div>
+            `;
+
+            messagesList.insertAdjacentHTML('beforeend', messageHtml);
+            messagesList.scrollTop = messagesList.scrollHeight;
+        });
+
+        // Xử lý sự kiện Gửi Tin nhắn
+        sendButton.addEventListener("click", function (event) {
+            const message = messageInput.value.trim();
+            if (message) {
+                // Gửi tin nhắn đến ChatHub
+                connection.invoke("SendMessage", parseInt(receiverId), message)
+                    .catch(err => console.error("Lỗi khi gửi tin: " + err.toString()));
+
+                messageInput.value = "";
+            }
+            event.preventDefault();
+        });
+
+        // Gửi tin nhắn khi nhấn Enter
+        messageInput.addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                sendButton.click();
+            }
+        });
+
+        // Bắt đầu kết nối
+        connection.start().then(() => {
+            console.log("Kết nối SignalR thành công.");
+        }).catch(err => console.error("Lỗi kết nối SignalR: " + err.toString()));
+    });
+</script>

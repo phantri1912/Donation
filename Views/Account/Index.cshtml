@@ -1,0 +1,91 @@
+﻿@{
+    // Thiết lập tiêu đề trang
+    ViewData["Title"] = "Trang Chủ";
+}
+
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-4 text-success">
+            Chào mừng đến với Grab Tù Thiện 👋
+        </h1>
+        <p class="lead text-secondary">
+            Nền tảng kết nối các nhà hảo tâm với các dự án thiện nguyện ý nghĩa.
+        </p>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Các Dự Án</h5>
+                    <p class="card-text">Xem tất cả các dự án đang kêu gọi, từ giáo dục đến cứu trợ thiên tai.</p>
+                    <a href="#" class="btn btn-outline-primary">Xem Chi Tiết</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">Quyên Góp</h5>
+                    <p class="card-text">Bạn có thể dễ dàng quyên góp bằng tiền mặt hoặc vật phẩm cho các dự án.</p>
+                    @* Nút Quyên góp (có thể dẫn đến trang Đăng nhập nếu chưa xác thực) *@
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success">Quyên Góp Ngay</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">Theo Dõi Minh Bạch</h5>
+                    <p class="card-text">Mọi giao dịch đều được ghi lại. Bạn có thể theo dõi vật phẩm đến tay người nhận.</p>
+                    <a href="#" class="btn btn-outline-secondary">Xem Hướng Dẫn</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+    @if (User.Identity.IsAuthenticated)
+    {
+        // Lấy ID người dùng hiện tại từ Claims
+        var currentUserIdString = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        int.TryParse(currentUserIdString, out int currentUserId);
+
+        // CHỈ HIỂN THỊ NÚT CHAT NẾU ĐANG CHAT VỚI NGƯỜI KHÁC (không phải chính mình)
+       
+            <div class="mt-4">
+                <a asp-area="User"
+                   asp-controller="Chat"
+                   asp-action="Index"
+                   asp-route-receiverId="2"
+                   class="btn btn-lg btn-warning shadow-sm">
+                    <i class="fas fa-comments"></i> Chat với 
+                </a>
+                <small class="text-muted d-block mt-2">
+                    Bạn sẽ được chuyển đến hộp thoại trò chuyện riêng tư.
+                </small>
+            </div>
+        
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <a asp-area="User" asp-controller="Account" asp-action="Login">Đăng nhập</a> để có thể trò chuyện với người quản lý dự án.
+        </div>
+    }
+    @* Phần chào mừng/thông tin thêm nếu người dùng đã đăng nhập *@
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="alert alert-success text-center" role="alert">
+            Chào mừng trở lại, **@User.Identity.Name**! Hãy xem có dự án mới nào cần giúp đỡ không nhé.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center" role="alert">
+            <a asp-controller="Account" asp-action="Login" class="alert-link">Đăng nhập</a> hoặc <a asp-controller="Account" asp-action="Register" class="alert-link">Đăng ký</a> để bắt đầu hành trình thiện nguyện của bạn.
+        </div>
+    }
+</div>

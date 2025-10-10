@@ -16,17 +16,39 @@ public partial class GrabTuThienContext : DbContext
     {
     }
 
-    public virtual DbSet<DonationMoney> DonationMoneys { get; set; }
+    public virtual DbSet<Conversation> Conversations { get; set; }
+
+    public virtual DbSet<Donation.Models.Donation> Donations { get; set; }
 
     public virtual DbSet<Feedback> Feedbacks { get; set; }
 
+    public virtual DbSet<Guest> Guests { get; set; }
+
+    public virtual DbSet<Message> Messages { get; set; }
+
     public virtual DbSet<Organization> Organizations { get; set; }
+
+    public virtual DbSet<OrganizationBankAccount> OrganizationBankAccounts { get; set; }
 
     public virtual DbSet<Project> Projects { get; set; }
 
+    public virtual DbSet<ProjectStatus> ProjectStatuses { get; set; }
+
+    public virtual DbSet<ProjectType> ProjectTypes { get; set; }
+
+    public virtual DbSet<Role> Roles { get; set; }
+
     public virtual DbSet<Transaction> Transactions { get; set; }
 
-    public virtual DbSet<User> Users { get; set; }
+    public virtual DbSet<TransactionProof> TransactionProofs { get; set; }
+
+    public virtual DbSet<TransactionStatus> TransactionStatuses { get; set; }
+
+    public virtual DbSet<UserAccount> UserAccounts { get; set; }
+
+    public virtual DbSet<UserRole> UserRoles { get; set; }
+
+    public virtual DbSet<WalletTransaction> WalletTransactions { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
@@ -34,41 +56,67 @@ public partial class GrabTuThienContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<DonationMoney>(entity =>
+        modelBuilder.Entity<Conversation>(entity =>
         {
-            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDBB46B4F3E");
+            entity.HasKey(e => e.ConversationId).HasName("PK__Conversa__C050D8970B4937CD");
 
-            entity.ToTable("DonationMoney");
+            entity.ToTable("Conversation");
+
+            entity.HasIndex(e => new { e.User1Id, e.User2Id }, "UQ_Conversation_Pair").IsUnique();
+
+            entity.Property(e => e.ConversationId).HasColumnName("ConversationID");
+            entity.Property(e => e.StartedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.User1Id).HasColumnName("User1ID");
+            entity.Property(e => e.User2Id).HasColumnName("User2ID");
+
+            entity.HasOne(d => d.User1).WithMany(p => p.ConversationUser1s)
+                .HasForeignKey(d => d.User1Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Conversation_User1");
+
+            entity.HasOne(d => d.User2).WithMany(p => p.ConversationUser2s)
+                .HasForeignKey(d => d.User2Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Conversation_User2");
+        });
+
+        modelBuilder.Entity<Donation.Models.Donation>(entity =>
+        {
+            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDBE70C4620");
+
+            entity.ToTable("Donation");
+
+            entity.HasIndex(e => e.ProjectId, "IX_Donation_Project");
 
             entity.Property(e => e.DonationId).HasColumnName("DonationID");
-            entity.Property(e => e.Amount).HasColumnType("decimal(12, 2)");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.GuestId).HasColumnName("GuestID");
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
             entity.Property(e => e.UserId).HasColumnName("UserID");
 
-            entity.HasOne(d => d.Project).WithMany(p => p.DonationMoneys)
+            entity.HasOne(d => d.Guest).WithMany(p => p.Donations)
+                .HasForeignKey(d => d.GuestId)
+                .HasConstraintName("FK_Donation_Guest");
+
+            entity.HasOne(d => d.Project).WithMany(p => p.Donations)
                 .HasForeignKey(d => d.ProjectId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__DonationM__Proje__5AEE82B9");
+                .HasConstraintName("FK_Donation_Project");
 
-            entity.HasOne(d => d.User).WithMany(p => p.DonationMoneys)
+            entity.HasOne(d => d.User).WithMany(p => p.Donations)
                 .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__DonationM__UserI__5BE2A6F2");
+                .HasConstraintName("FK_Donation_User");
         });
 
         modelBuilder.Entity<Feedback>(entity =>
         {
-            entity.HasKey(e => e.FeedbackId).HasName("PK__Feedback__6A4BEDF623C778B8");
+            entity.HasKey(e => e.FeedbackId).HasName("PK__Feedback__6A4BEDF6ECAA934B");
 
             entity.ToTable("Feedback");
 
             entity.Property(e => e.FeedbackId).HasColumnName("FeedbackID");
-            entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
             entity.Property(e => e.FromUserId).HasColumnName("FromUserID");
             entity.Property(e => e.ToUserId).HasColumnName("ToUserID");
             entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
@@ -76,111 +124,287 @@ public partial class GrabTuThienContext : DbContext
             entity.HasOne(d => d.FromUser).WithMany(p => p.FeedbackFromUsers)
                 .HasForeignKey(d => d.FromUserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Feedback__FromUs__5CD6CB2B");
+                .HasConstraintName("FK_Feedback_FromUser");
 
             entity.HasOne(d => d.ToUser).WithMany(p => p.FeedbackToUsers)
                 .HasForeignKey(d => d.ToUserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Feedback__ToUser__5DCAEF64");
+                .HasConstraintName("FK_Feedback_ToUser");
 
             entity.HasOne(d => d.Transaction).WithMany(p => p.Feedbacks)
                 .HasForeignKey(d => d.TransactionId)
+                .HasConstraintName("FK_Feedback_Transaction");
+        });
+
+        modelBuilder.Entity<Guest>(entity =>
+        {
+            entity.HasKey(e => e.GuestId).HasName("PK__Guest__0C423C32FD980E3D");
+
+            entity.ToTable("Guest");
+
+            entity.Property(e => e.GuestId).HasColumnName("GuestID");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.Email).HasMaxLength(200);
+            entity.Property(e => e.FullName).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<Message>(entity =>
+        {
+            entity.HasKey(e => e.MessageId).HasName("PK__Message__C87C037C11BA7473");
+
+            entity.ToTable("Message");
+
+            entity.HasIndex(e => new { e.ConversationId, e.SentAt }, "IX_Message_Conversation");
+
+            entity.Property(e => e.MessageId).HasColumnName("MessageID");
+            entity.Property(e => e.ConversationId).HasColumnName("ConversationID");
+            entity.Property(e => e.SenderId).HasColumnName("SenderID");
+            entity.Property(e => e.SentAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.Conversation).WithMany(p => p.Messages)
+                .HasForeignKey(d => d.ConversationId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Feedback__Transa__5EBF139D");
+                .HasConstraintName("FK_Message_Conversation");
+
+            entity.HasOne(d => d.Sender).WithMany(p => p.Messages)
+                .HasForeignKey(d => d.SenderId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Message_Sender");
         });
 
         modelBuilder.Entity<Organization>(entity =>
         {
-            entity.HasKey(e => e.OrganizationId).HasName("PK__Organiza__CADB0B7224EFD098");
+            entity.HasKey(e => e.OrganizationId).HasName("PK__Organiza__CADB0B72FAAA3762");
 
             entity.ToTable("Organization");
 
-            entity.HasIndex(e => e.Phone, "UQ__Organiza__5C7E359E1858729B").IsUnique();
+            entity.HasIndex(e => e.Email, "UX_Org_Email")
+                .IsUnique()
+                .HasFilter("([Email] IS NOT NULL)");
 
-            entity.HasIndex(e => e.Email, "UQ__Organiza__A9D105344A829212").IsUnique();
+            entity.HasIndex(e => e.Phone, "UX_Org_Phone")
+                .IsUnique()
+                .HasFilter("([Phone] IS NOT NULL)");
 
             entity.Property(e => e.OrganizationId).HasColumnName("OrganizationID");
-            entity.Property(e => e.Address).HasMaxLength(100);
-            entity.Property(e => e.BankAccount)
-                .HasMaxLength(50)
-                .IsUnicode(false);
-            entity.Property(e => e.Email).HasMaxLength(100);
-            entity.Property(e => e.Logo).HasColumnType("image");
-            entity.Property(e => e.Name).HasMaxLength(100);
-            entity.Property(e => e.Phone)
-                .HasMaxLength(20)
-                .IsUnicode(false);
+            entity.Property(e => e.Address).HasMaxLength(500);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.Email).HasMaxLength(200);
+            entity.Property(e => e.Name).HasMaxLength(200);
+            entity.Property(e => e.Phone).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<OrganizationBankAccount>(entity =>
+        {
+            entity.HasKey(e => e.OrgBankAccountId).HasName("PK__Organiza__0DAFB86F88D6C6C5");
+
+            entity.ToTable("OrganizationBankAccount");
+
+            entity.Property(e => e.OrgBankAccountId).HasColumnName("OrgBankAccountID");
+            entity.Property(e => e.AccountHolder).HasMaxLength(200);
+            entity.Property(e => e.AccountNumber).HasMaxLength(100);
+            entity.Property(e => e.BankName).HasMaxLength(200);
+            entity.Property(e => e.OrganizationId).HasColumnName("OrganizationID");
+
+            entity.HasOne(d => d.Organization).WithMany(p => p.OrganizationBankAccounts)
+                .HasForeignKey(d => d.OrganizationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_OrgBank_Organization");
         });
 
         modelBuilder.Entity<Project>(entity =>
         {
-            entity.HasKey(e => e.ProjectId).HasName("PK__Project__761ABED029895733");
+            entity.HasKey(e => e.ProjectId).HasName("PK__Project__761ABED0747831A2");
 
             entity.ToTable("Project");
 
+            entity.HasIndex(e => e.OrganizationId, "IX_Project_Organization");
+
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
-            entity.Property(e => e.Address).HasMaxLength(255);
-            entity.Property(e => e.EndTime).HasColumnType("datetime");
-            entity.Property(e => e.Fund).HasColumnType("decimal(20, 0)");
-            entity.Property(e => e.Image).HasColumnType("image");
+            entity.Property(e => e.Address).HasMaxLength(500);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.Fund).HasColumnType("decimal(20, 2)");
             entity.Property(e => e.OrganizationId).HasColumnName("OrganizationID");
-            entity.Property(e => e.ProjectName).HasMaxLength(100);
-            entity.Property(e => e.ProjectType).HasMaxLength(100);
-            entity.Property(e => e.StartTime).HasColumnType("datetime");
-            entity.Property(e => e.Status)
-                .HasMaxLength(20)
-                .HasDefaultValue("Pending");
+            entity.Property(e => e.ProjectName).HasMaxLength(250);
+            entity.Property(e => e.ProjectStatusId)
+                .HasDefaultValue(1)
+                .HasColumnName("ProjectStatusID");
+            entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
             entity.Property(e => e.UserId).HasColumnName("UserID");
 
             entity.HasOne(d => d.Organization).WithMany(p => p.Projects)
                 .HasForeignKey(d => d.OrganizationId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Project_Organization");
+
+            entity.HasOne(d => d.ProjectStatus).WithMany(p => p.Projects)
+                .HasForeignKey(d => d.ProjectStatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Project_Status");
+
+            entity.HasOne(d => d.ProjectType).WithMany(p => p.Projects)
+                .HasForeignKey(d => d.ProjectTypeId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Project_Type");
 
             entity.HasOne(d => d.User).WithMany(p => p.Projects)
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Project__UserID__5FB337D6");
+                .HasConstraintName("FK_Project_User");
+        });
+
+        modelBuilder.Entity<ProjectStatus>(entity =>
+        {
+            entity.HasKey(e => e.ProjectStatusId).HasName("PK__ProjectS__F3B67D2DF81712E4");
+
+            entity.ToTable("ProjectStatus");
+
+            entity.HasIndex(e => e.StatusName, "UQ__ProjectS__05E7698A0D1B6FFF").IsUnique();
+
+            entity.Property(e => e.ProjectStatusId).HasColumnName("ProjectStatusID");
+            entity.Property(e => e.StatusName).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<ProjectType>(entity =>
+        {
+            entity.HasKey(e => e.ProjectTypeId).HasName("PK__ProjectT__6F245E43288D1494");
+
+            entity.ToTable("ProjectType");
+
+            entity.HasIndex(e => e.TypeName, "UQ__ProjectT__D4E7DFA82D5B2EF1").IsUnique();
+
+            entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
+            entity.Property(e => e.TypeName).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.HasKey(e => e.RoleId).HasName("PK__Role__8AFACE3A2793FA28");
+
+            entity.ToTable("Role");
+
+            entity.HasIndex(e => e.RoleName, "UQ__Role__8A2B616078CCCCC3").IsUnique();
+
+            entity.Property(e => e.RoleId).HasColumnName("RoleID");
+            entity.Property(e => e.RoleName).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Transaction>(entity =>
         {
-            entity.HasKey(e => e.TransactionId).HasName("PK__Transact__55433A4B94EFBA67");
+            entity.HasKey(e => e.TransactionId).HasName("PK__Transact__55433A4BD857BAC2");
+
+            entity.ToTable("Transaction");
+
+            entity.HasIndex(e => e.ProjectId, "IX_Transaction_Project");
 
             entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
-            entity.Property(e => e.CompletedAt).HasColumnType("datetime");
-            entity.Property(e => e.ConfirmCode).HasMaxLength(10);
+            entity.Property(e => e.ConfirmCode).HasMaxLength(50);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
-            entity.Property(e => e.ProofImage).HasColumnType("image");
-            entity.Property(e => e.Status)
-                .HasMaxLength(20)
-                .HasDefaultValue("Assigned");
+            entity.Property(e => e.TransactionStatusId)
+                .HasDefaultValue(1)
+                .HasColumnName("TransactionStatusID");
 
             entity.HasOne(d => d.Project).WithMany(p => p.Transactions)
                 .HasForeignKey(d => d.ProjectId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Transacti__Proje__619B8048");
+                .HasConstraintName("FK_Transaction_Project");
+
+            entity.HasOne(d => d.TransactionStatus).WithMany(p => p.Transactions)
+                .HasForeignKey(d => d.TransactionStatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Transaction_Status");
         });
 
-        modelBuilder.Entity<User>(entity =>
+        modelBuilder.Entity<TransactionProof>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CCAC581DA9F1");
+            entity.HasKey(e => e.ProofId).HasName("PK__Transact__E33C702CEA793120");
 
-            entity.HasIndex(e => e.Phone, "UQ__Users__5C7E359E6473A88D").IsUnique();
+            entity.ToTable("TransactionProof");
 
-            entity.HasIndex(e => e.Email, "UQ__Users__A9D10534C3CA0560").IsUnique();
+            entity.Property(e => e.ProofId).HasColumnName("ProofID");
+            entity.Property(e => e.Note).HasMaxLength(500);
+            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
+            entity.Property(e => e.UploadedAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.Transaction).WithMany(p => p.TransactionProofs)
+                .HasForeignKey(d => d.TransactionId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Proof_Transaction");
+        });
+
+        modelBuilder.Entity<TransactionStatus>(entity =>
+        {
+            entity.HasKey(e => e.TransactionStatusId).HasName("PK__Transact__57B5E1A39C590A57");
+
+            entity.ToTable("TransactionStatus");
+
+            entity.HasIndex(e => e.StatusName, "UQ__Transact__05E7698A8A62E859").IsUnique();
+
+            entity.Property(e => e.TransactionStatusId).HasColumnName("TransactionStatusID");
+            entity.Property(e => e.StatusName).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<UserAccount>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PK__UserAcco__1788CCAC4C5A9328");
+
+            entity.ToTable("UserAccount");
+
+            entity.HasIndex(e => e.Email, "UQ__UserAcco__A9D105342962F57A").IsUnique();
+
+            entity.HasIndex(e => e.Phone, "UX_User_Phone")
+                .IsUnique()
+                .HasFilter("([Phone] IS NOT NULL)");
 
             entity.Property(e => e.UserId).HasColumnName("UserID");
-            entity.Property(e => e.Address).HasMaxLength(255);
-            entity.Property(e => e.CreateAt).HasColumnType("datetime");
-            entity.Property(e => e.Email).HasMaxLength(100);
+            entity.Property(e => e.Address).HasMaxLength(500);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.Email).HasMaxLength(200);
             entity.Property(e => e.FullName).HasMaxLength(100);
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
-            entity.Property(e => e.Phone).HasMaxLength(20);
-            entity.Property(e => e.Role)
-                .HasMaxLength(10)
-                .IsFixedLength();
-            entity.Property(e => e.Wallet).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Phone).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            entity.HasKey(e => new { e.UserId, e.RoleId }).HasName("PK__UserRole__AF27604FE7EECF34");
+
+            entity.ToTable("UserRole");
+
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.RoleId).HasColumnName("RoleID");
+            entity.Property(e => e.AssignedAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.Role).WithMany(p => p.UserRoles)
+                .HasForeignKey(d => d.RoleId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_UserRole_Role");
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserRoles)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_UserRole_User");
+        });
+
+        modelBuilder.Entity<WalletTransaction>(entity =>
+        {
+            entity.HasKey(e => e.WalletTransactionId).HasName("PK__WalletTr__7184AECF4CCF0DB0");
+
+            entity.ToTable("WalletTransaction");
+
+            entity.Property(e => e.WalletTransactionId).HasColumnName("WalletTransactionID");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.ReferenceId)
+                .HasMaxLength(100)
+                .HasColumnName("ReferenceID");
+            entity.Property(e => e.TransactionType).HasMaxLength(50);
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+
+            entity.HasOne(d => d.User).WithMany(p => p.WalletTransactions)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Wallet_User");
         });
 
         OnModelCreatingPartial(modelBuilder);

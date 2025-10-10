@@ -1,0 +1,49 @@
+﻿@using ProjectNamespace = global::Donation;
+@model IEnumerable<ProjectNamespace.ViewModel.InboxViewModel>
+@{
+    ViewData["Title"] = "Hộp thư đến";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">Hộp thư đến (Inbox)</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            Bạn chưa có cuộc trò chuyện nào. Bắt đầu chat với quản lý dự án hoặc nhà hảo tâm khác!
+        </div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var item in Model)
+            {
+                // Liên kết đến trang chat chi tiết (Chat/Index)
+                <a asp-area="User"
+                   asp-controller="Chat"
+                   asp-action="Index"
+                   asp-route-receiverId="@item.PartnerId"
+                   class="list-group-item list-group-item-action @(item.HasUnreadMessages ? "list-group-item-light" : "")">
+
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1 @(item.HasUnreadMessages ? "fw-bold text-dark" : "text-dark")">
+                            @item.PartnerName
+                        </h5>
+                        <small class="@(item.HasUnreadMessages ? "text-danger" : "text-muted")">
+                            @item.LastMessageTime.ToString("dd/MM HH:mm")
+                        </small>
+                    </div>
+
+                    <p class="mb-1 text-truncate" style="max-width: 90%;">
+                        @(item.LastMessageContent != null ? item.LastMessageContent : "Bắt đầu cuộc trò chuyện...")
+                    </p>
+
+                    @if (item.HasUnreadMessages)
+                    {
+                        <span class="badge bg-danger rounded-pill">Mới</span>
+                    }
+                </a>
+            }
+        </div>
+    }
+</div>

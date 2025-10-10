@@ -11,17 +11,17 @@ public partial class Feedback
 
     public int ToUserId { get; set; }
 
-    public int TransactionId { get; set; }
+    public int? TransactionId { get; set; }
 
-    public int? Rating { get; set; }
+    public byte? Rating { get; set; }
 
     public string? Comment { get; set; }
 
-    public DateTime? CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; }
 
-    public virtual User FromUser { get; set; } = null!;
+    public virtual UserAccount FromUser { get; set; } = null!;
 
-    public virtual User ToUser { get; set; } = null!;
+    public virtual UserAccount ToUser { get; set; } = null!;
 
-    public virtual Transaction Transaction { get; set; } = null!;
+    public virtual Transaction? Transaction { get; set; }
 }

@@ -1,0 +1,65 @@
+﻿@using ProjectNamespace = global::Donation;
+@model ProjectNamespace.ViewModel.RegisterViewModel;
+
+@{
+    ViewData["Title"] = "Đăng ký Tài khoản";
+}
+
+<h1>Đăng ký Tài khoản Mới</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        @* Đảm bảo asp-action khớp với tên Action trong AccountController *@
+        <form asp-controller="Account" asp-action="Register" method="post">
+
+            @* Hiển thị tóm tắt lỗi chung *@
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            @* Họ và Tên *@
+            <div class="form-group mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            @* Email *@
+            <div class="form-group mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            @* Mật khẩu *@
+            <div class="form-group mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            @* Xác nhận Mật khẩu *@
+            <div class="form-group mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            @* Nút Đăng ký *@
+            <div class="form-group mb-3">
+                <button type="submit" class="btn btn-primary">Đăng ký</button>
+            </div>
+
+            @* Quay lại Đăng nhập *@
+            <p>
+                Đã có tài khoản? <a asp-controller="Account" asp-action="Login">Đăng nhập tại đây</a>.
+            </p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        // Đảm bảo rằng bạn đã import partial này để kích hoạt Client-side validation
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

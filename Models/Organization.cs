@@ -7,7 +7,7 @@ public partial class Organization
 {
     public int OrganizationId { get; set; }
 
-    public string? Name { get; set; }
+    public string Name { get; set; } = null!;
 
     public string? Address { get; set; }
 
@@ -17,7 +17,9 @@ public partial class Organization
 
     public byte[]? Logo { get; set; }
 
-    public string? BankAccount { get; set; }
+    public DateTime CreatedAt { get; set; }
+
+    public virtual ICollection<OrganizationBankAccount> OrganizationBankAccounts { get; set; } = new List<OrganizationBankAccount>();
 
     public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
 }
