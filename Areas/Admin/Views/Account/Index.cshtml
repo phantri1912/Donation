@@ -1,0 +1,49 @@
+﻿@model IEnumerable<CharityDonation.ViewModels.UserAccountVM>
+@{
+    ViewData["Title"] = "UserAccount";
+}
+
+<div class="container-fluid px-4">
+	<h1 class="mt-4">User List</h1>
+
+	<div class="card mb-4">
+		<div class="card-header">
+			<i class="fas fa-table me-1"></i>
+			DataTable Example
+		</div>
+		<div class="card-body">
+			<table id="datatablesSimple">
+				<thead>
+					<tr>
+						<th>Name</th>
+						<th>Address</th>
+						<th>Phone</th>
+						<th>Email</th>
+						<th>CreatedAt</th>
+					</tr>
+				</thead>
+				<tfoot>
+					<tr>
+						<th>Name</th>
+						<th>Address</th>
+						<th>Phone</th>
+						<th>Email</th>
+						<th>CreatedAt</th>
+					</tr>
+				</tfoot>
+				<tbody>
+					@foreach (var item in Model)
+					{
+						<tr>
+							<td>@item.FullName</td>
+							<td>@item.Address</td>
+							<td>@item.Phone</td>
+							<td>@item.Email</td>
+							<td>@item.CreatedAt</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
