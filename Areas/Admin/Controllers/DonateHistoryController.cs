@@ -1,10 +1,12 @@
 ﻿using CharityDonation.Data;
 using CharityDonation.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CharityDonation.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class DonateHistoryController : Controller
     {
         private readonly GrabTuThienContext _context;

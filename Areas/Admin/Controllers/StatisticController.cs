@@ -1,9 +1,11 @@
 ﻿using CharityDonation.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Areas.Admin.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class StatisticController : Controller
     {
         private readonly GrabTuThienContext db;

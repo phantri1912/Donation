@@ -2,11 +2,12 @@ using CharityDonation.Services;
 using CharityDonation.Data;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CharityDonation.Areas.Admin.Controllers
-namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class HomeController : Controller
     {
         public readonly GrabTuThienContext db;
@@ -33,7 +34,7 @@ namespace Donation.Areas.Admin.Controllers
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        public async Task<IActionResult> Error()
         {
             var models = await donateHistoryBLL.GetAllDonationsAsync();
             return View(models);

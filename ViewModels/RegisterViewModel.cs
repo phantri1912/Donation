@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Donation.Areas.User.ViewModels
+namespace CharityDonation.ViewModels
 {
     public class RegisterViewModel
     {

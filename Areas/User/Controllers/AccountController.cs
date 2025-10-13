@@ -1,24 +1,26 @@
-﻿using Donation.Areas.User.ViewModels;
-using Donation.Data;
+﻿using CharityDonation.Data;
+using CharityDonation.Data.Models;
+using CharityDonation.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
-namespace Donation.Areas.User.Controllers
+namespace CharityDonation.Areas.User.Controllers
 {
     [Area("User")]
     [Route("User/[controller]/[action]")]
     public class AccountController : Controller
     {
         private readonly GrabTuThienContext _context;
-        private const string AuthScheme = "MyCookieAuth"; // 👈 đồng bộ scheme
+        private const string AuthScheme = "MyCookieAuth";
 
         public AccountController(GrabTuThienContext context)
         {
             _context = context;
         }
 
+        // ---------------- LOGIN ----------------
         [HttpGet]
         public IActionResult Login(string returnUrl = null)
         {
@@ -31,37 +33,43 @@ namespace Donation.Areas.User.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == model.Email);
+            var user = await _context.UserAccounts
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
+                .FirstOrDefaultAsync(u => u.Email == model.Email);
+
             if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
             {
                 ModelState.AddModelError(string.Empty, "Sai email hoặc mật khẩu.");
                 return View(model);
             }
 
-            // ⚡ Tạo claims
-            // ⚡ Tạo claims
+            // ✅ Lấy danh sách role name
+            var roles = user.UserRoles.Select(ur => ur.Role.RoleName).ToList();
+
+            // ✅ Tạo claims
             var claims = new List<Claim>
-{
-    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-    new Claim(ClaimTypes.Name, user.FullName),
-    new Claim(ClaimTypes.Email, user.Email),
-    new Claim(ClaimTypes.Role, (user.Role ?? "User").Trim()) // 👈 fix ở đây
-};
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                new Claim(ClaimTypes.Name, user.FullName),
+                new Claim(ClaimTypes.Email, user.Email)
+            };
 
+            foreach (var role in roles)
+                claims.Add(new Claim(ClaimTypes.Role, role));
 
-            // ⚡ ClaimsIdentity
-            var claimsIdentity = new ClaimsIdentity(claims, AuthScheme);
+            // ✅ Tạo ClaimsIdentity
+            var identity = new ClaimsIdentity(claims, AuthScheme);
+            await HttpContext.SignInAsync(AuthScheme, new ClaimsPrincipal(identity));
 
-            // ✅ Đăng nhập (gọn)
-            await HttpContext.SignInAsync(AuthScheme, new ClaimsPrincipal(claimsIdentity));
-
-            // Redirect theo role
-            if ((user.Role ?? "User") == "Admin")
+            // ✅ Điều hướng theo quyền
+            if (roles.Contains("Admin"))
                 return RedirectToAction("Index", "Home", new { area = "Admin" });
 
-            return RedirectToAction("Index", "User", new { area = "User" });
+            return RedirectToAction("Index", "Home", new { area = "User" });
         }
 
+        // ---------------- REGISTER ----------------
         [HttpGet]
         public IActionResult Register() => View(new RegisterViewModel());
 
@@ -71,7 +79,7 @@ namespace Donation.Areas.User.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            bool emailExists = await _context.Users.AnyAsync(u => u.Email == model.Email);
+            bool emailExists = await _context.UserAccounts.AnyAsync(u => u.Email == model.Email);
             if (emailExists)
             {
                 ModelState.AddModelError("Email", "Email đã được sử dụng.");
@@ -80,25 +88,34 @@ namespace Donation.Areas.User.Controllers
 
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.Password);
 
-            var newUser = new Models.User
+            var newUser = new UserAccount
             {
                 FullName = model.FullName,
                 Email = model.Email,
                 PasswordHash = hashedPassword,
-                Role = "User",
-                CreateAt = DateTime.Now,
+                CreatedAt = DateTime.Now,
                 Address = model.Address,
                 Phone = model.Phone,
                 Wallet = 0
             };
+            _context.UserAccounts.Add(newUser);
+            await _context.SaveChangesAsync();
+            // ✅ Gán role mặc định là "User"
+            var userRole = new UserRole
+            {
+                UserId = newUser.UserId,
+                RoleId = 1, // Giả sử RoleId 2 là "User"
+            }; 
+            _context.UserRoles.Add(userRole);
 
-            _context.Users.Add(newUser);
+            
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Đăng ký thành công! Vui lòng đăng nhập.";
             return RedirectToAction("Login");
         }
 
+        // ---------------- LOGOUT ----------------
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
@@ -107,22 +124,13 @@ namespace Donation.Areas.User.Controllers
             return RedirectToAction("Login");
         }
 
+        // ---------------- ACCESS DENIED ----------------
         [HttpGet]
         public IActionResult AccessDenied()
         {
-            var identity = User.Identity as ClaimsIdentity;
-
-            Console.WriteLine("RoleClaimType = " + identity?.RoleClaimType);
-
-            foreach (var claim in User.Claims)
-            {
-                Console.WriteLine($"Type: {claim.Type}, Value: '{claim.Value}'");
-            }
-
-            bool isInRole = User.IsInRole("User");
-            bool hasRoleClaim = User.Claims.Any(c => c.Type == ClaimTypes.Role && c.Value == "User");
-
-            return Content($"IsInRole(User)? {isInRole}, hasRoleClaim? {hasRoleClaim}");
+            var roles = User.Claims.Where(c => c.Type == ClaimTypes.Role)
+                                   .Select(c => c.Value);
+            return Content($"Bạn không có quyền truy cập. Roles: {string.Join(", ", roles)}");
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Donation.Models;
+namespace CharityDonation.Data.Models;
 
 public partial class DonationMoney
 {
@@ -19,5 +19,5 @@ public partial class DonationMoney
 
     public virtual Project Project { get; set; } = null!;
 
-    public virtual User User { get; set; } = null!;
+    public virtual UserAccount User { get; set; } = null!;
 }

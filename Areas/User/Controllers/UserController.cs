@@ -1,6 +1,5 @@
-﻿using Donation.Data;
-using Donation.Models;
-using Donation.Areas.User.ViewModels;
+﻿using CharityDonation.Data;
+using CharityDonation.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -33,7 +32,7 @@ namespace Donation.Areas.User.Controllers
                 return BadRequest("UserId không hợp lệ.");
 
             // Truy vấn user trong DB
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
+            var user = await _context.UserAccounts.FirstOrDefaultAsync(u => u.UserId == userId);
             if (user == null)
                 return NotFound();
 

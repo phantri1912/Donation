@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Areas\User\ViewModels\" />
     <Folder Include="wwwroot\startbootstrap-sb-admin-gh-pages\css\" />
     <Folder Include="wwwroot\startbootstrap-sb-admin-gh-pages\js\" />
   </ItemGroup>

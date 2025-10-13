@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Donation.Models.ViewModels
+namespace CharityDonation.ViewModels
 {
     public class WithdrawViewModel
     {

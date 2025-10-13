@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using Donation.Data;
-using Donation.Models;
+using CharityDonation.Data;
+using CharityDonation.Data.Models;
 using PayPalCheckoutSdk.Core;
 using PayPalCheckoutSdk.Orders;
 using PayPalHttp;
 using Microsoft.EntityFrameworkCore;
 
-namespace Donation.Areas.User.Controllers
+namespace CharityDonation.Areas.User.Controllers
 {
     [Area("User")]
     [Authorize(Roles = "User")]
@@ -46,7 +46,7 @@ namespace Donation.Areas.User.Controllers
             }
 
             int userId = int.Parse(userIdClaim);
-            var user = await _context.Users.FindAsync(userId);
+            var user = await _context.UserAccounts.FindAsync(userId);
             var project = await _context.Projects.FindAsync(projectId);
             if (project == null || user == null)
             {
@@ -63,7 +63,7 @@ namespace Donation.Areas.User.Controllers
             user.Wallet -= amount;
             project.TotalDonated += amount;
 
-            var donationRecord = new DonationMoney
+            var donationRecord = new Data.Models.DonationMoney
             {
                 ProjectId = projectId,
                 UserId = userId,
@@ -176,7 +176,7 @@ namespace Donation.Areas.User.Controllers
             }
 
             int userId = int.Parse(userIdClaim);
-            var user = await _context.Users.FindAsync(userId);
+            var user = await _context.UserAccounts.FindAsync(userId);
             if (user == null)
             {
                 TempData["ErrorMessage"] = "Không tìm thấy user.";
@@ -250,10 +250,10 @@ namespace Donation.Areas.User.Controllers
                     return RedirectToAction("Deposit");
                 }
 
-                var user = await _context.Users.FindAsync(userId);
+                var user = await _context.UserAccounts.FindAsync(userId);
                 if (user != null)
                 {
-                    user.Wallet = (user.Wallet ?? 0) + amount;
+                    user.Wallet = user.Wallet + amount;
 
                     var depositRecord = new Deposit
                     {

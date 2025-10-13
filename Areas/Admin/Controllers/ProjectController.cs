@@ -4,10 +4,12 @@ using CharityDonation.Data;
 using CharityDonation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CharityDonation.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class ProjectController : Controller
     {
         public readonly GrabTuThienContext db;

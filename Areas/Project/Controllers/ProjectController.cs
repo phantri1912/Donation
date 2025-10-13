@@ -1,5 +1,4 @@
-﻿using Donation.Data;
-using Donation.Models;
+﻿using CharityDonation.Data;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 

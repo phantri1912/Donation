@@ -29,7 +29,10 @@ public partial class Project
 
     public DateTime CreatedAt { get; set; }
 
+    public decimal TotalDonated { get; set; }
     public virtual ICollection<Donation> Donations { get; set; } = new List<Donation>();
+
+    public virtual ICollection<DonationMoney> DonationMoneys { get; set; } = new List<DonationMoney>();
 
     public virtual Organization? Organization { get; set; }
 

@@ -16,8 +16,9 @@ public partial class GrabTuThienContext : DbContext
     {
     }
 
-    public virtual DbSet<Donation> Donations { get; set; }
+    public virtual DbSet<Data.Models.Donation> Donations { get; set; }
 
+    public virtual DbSet<Data.Models.DonationMoney> DonationMoneys { get; set; }
     public virtual DbSet<Feedback> Feedbacks { get; set; }
 
     public virtual DbSet<Guest> Guests { get; set; }
@@ -39,19 +40,19 @@ public partial class GrabTuThienContext : DbContext
     public virtual DbSet<TransactionProof> TransactionProofs { get; set; }
 
     public virtual DbSet<Deposit> Deposits { get; set; } 
-    public virtual DbSet<TransactionStatus> TransactionStatuses { get; set; }
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=GIAAN\\SQLEXPRESS01;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True");
+//    public virtual DbSet<TransactionStatus> TransactionStatuses { get; set; }
+//#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+//        => optionsBuilder.UseSqlServer("Data Source=GIAAN\\SQLEXPRESS01;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True");
 
     public virtual DbSet<UserAccount> UserAccounts { get; set; }
 
     public virtual DbSet<UserRole> UserRoles { get; set; }
 
-    public virtual DbSet<WalletTransaction> WalletTransactions { get; set; }
+    //public virtual DbSet<WalletTransaction> WalletTransactions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Donation>(entity =>
+        modelBuilder.Entity<Models.Donation>(entity =>
         {
             entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB2E1BA39C");
 
@@ -60,7 +61,7 @@ public partial class GrabTuThienContext : DbContext
             entity.HasIndex(e => e.ProjectId, "IX_Donation_Project");
 
             entity.Property(e => e.DonationId).HasColumnName("DonationID");
-            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
             entity.Property(e => e.GuestId).HasColumnName("GuestID");
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
@@ -78,6 +79,51 @@ public partial class GrabTuThienContext : DbContext
             entity.HasOne(d => d.User).WithMany(p => p.Donations)
                 .HasForeignKey(d => d.UserId)
                 .HasConstraintName("FK_Donation_User");
+        });
+
+        // ===== Deposit =====
+        modelBuilder.Entity<Deposit>(entity =>
+        {
+            entity.HasKey(e => e.DepositId).HasName("PK_Deposit");
+            entity.ToTable("Deposit");
+
+            entity.Property(e => e.DepositId).HasColumnName("DepositID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.PayPalTransactionId).HasMaxLength(100).HasColumnName("PayPalTransactionID");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.UserAccount)
+                .WithMany(p => p.Deposits)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Deposit_User");
+        });
+
+        // ===== DonationMoney =====
+        modelBuilder.Entity<DonationMoney>(entity =>
+        {
+            entity.HasKey(e => e.DonationId).HasName("PK_DonationMoney");
+            entity.ToTable("DonationMoney");
+
+            entity.Property(e => e.DonationId).HasColumnName("DonationID");
+            entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.PayPalTransactionId).HasMaxLength(100).HasColumnName("PayPalTransactionID");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.Project)
+                .WithMany(p => p.DonationMoneys)
+                .HasForeignKey(d => d.ProjectId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_DonationMoney_Project");
+
+            entity.HasOne(d => d.User)
+                .WithMany(p => p.DonationMoneys)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_DonationMoney_User");
         });
 
         modelBuilder.Entity<Feedback>(entity =>
@@ -314,7 +360,6 @@ public partial class GrabTuThienContext : DbContext
 
             entity.Property(e => e.UserId).HasColumnName("UserID");
             entity.Property(e => e.RoleId).HasColumnName("RoleID");
-            entity.Property(e => e.AssignedAt).HasDefaultValueSql("(sysutcdatetime())");
 
             entity.HasOne(d => d.Role).WithMany(p => p.UserRoles)
                 .HasForeignKey(d => d.RoleId)
@@ -327,26 +372,6 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_UserRole_User");
         });
 
-        modelBuilder.Entity<WalletTransaction>(entity =>
-        {
-            entity.HasKey(e => e.WalletTransactionId).HasName("PK__WalletTr__7184AECFBAC2ACCC");
-
-            entity.ToTable("WalletTransaction");
-
-            entity.Property(e => e.WalletTransactionId).HasColumnName("WalletTransactionID");
-            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-            entity.Property(e => e.ReferenceId)
-                .HasMaxLength(100)
-                .HasColumnName("ReferenceID");
-            entity.Property(e => e.TransactionType).HasMaxLength(50);
-            entity.Property(e => e.UserId).HasColumnName("UserID");
-
-            entity.HasOne(d => d.User).WithMany(p => p.WalletTransactions)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Wallet_User");
-        });
         modelBuilder.Entity<Deposit>(entity =>
         {
             entity.HasKey(e => e.DepositId);           // Khóa chính

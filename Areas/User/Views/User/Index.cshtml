@@ -1,4 +1,4 @@
-﻿@model Donation.Models.User
+﻿@model CharityDonation.Data.Models.UserAccount
 @{
     ViewData["Title"] = "Home Page";
 }
@@ -20,7 +20,6 @@ else
     <p><strong>ID:</strong> @Model.UserId</p>
     <p><strong>Tên:</strong> @Model.FullName</p>
     <p><strong>Email:</strong> @Model.Email</p>
-    <p><strong>Số tiền:</strong> @Model.Wallet</p>
 
     <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="btn btn-primary">
         Nạp tiền qua PayPal

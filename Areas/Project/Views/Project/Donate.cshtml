@@ -1,10 +1,10 @@
-﻿@model Donation.Models.Project
+﻿@model CharityDonation.Data.Models.Project
 @{
     ViewBag.Title = "Quyên góp cho " + Model.ProjectName;
     bool isLoggedIn = ViewBag.IsLoggedIn ?? false;
 }
 @{
-    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+    Layout = "~Views/Shared/_Layout.cshtml";
 }
 
 <div class="container mt-4">

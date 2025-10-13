@@ -1,9 +1,7 @@
-﻿using Donation.Data;
+﻿using CharityDonation.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System;
-
-using CharityDonation.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
