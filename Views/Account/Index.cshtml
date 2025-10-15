@@ -1,91 +1,128 @@
 ﻿@{
-    // Thiết lập tiêu đề trang
     ViewData["Title"] = "Trang Chủ";
+    // Giả sử bạn đã có biến này trong View để Client-side có thể dùng
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
 
 <div class="container mt-5">
-    <div class="text-center">
-        <h1 class="display-4 text-success">
-            Chào mừng đến với Grab Tù Thiện 👋
-        </h1>
-        <p class="lead text-secondary">
-            Nền tảng kết nối các nhà hảo tâm với các dự án thiện nguyện ý nghĩa.
-        </p>
-    </div>
-
     <hr class="my-4" />
 
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-primary">Các Dự Án</h5>
-                    <p class="card-text">Xem tất cả các dự án đang kêu gọi, từ giáo dục đến cứu trợ thiên tai.</p>
-                    <a href="#" class="btn btn-outline-primary">Xem Chi Tiết</a>
-                </div>
-            </div>
+    <div class="card shadow-sm p-4">
+        <h4 class="mb-3">Thử nghiệm Chat Trực tuyến</h4>
+        <div id="status" class="mb-3 text-muted">Trạng thái: <span class="text-warning">Đang kết nối...</span></div>
+
+        <div id="messages" class="border rounded p-3 mb-3 bg-light" style="max-height: 400px; overflow-y: auto;">
         </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-warning">Quyên Góp</h5>
-                    <p class="card-text">Bạn có thể dễ dàng quyên góp bằng tiền mặt hoặc vật phẩm cho các dự án.</p>
-                    @* Nút Quyên góp (có thể dẫn đến trang Đăng nhập nếu chưa xác thực) *@
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success">Quyên Góp Ngay</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-danger">Theo Dõi Minh Bạch</h5>
-                    <p class="card-text">Mọi giao dịch đều được ghi lại. Bạn có thể theo dõi vật phẩm đến tay người nhận.</p>
-                    <a href="#" class="btn btn-outline-secondary">Xem Hướng Dẫn</a>
-                </div>
-            </div>
+
+        <div class="input-group mb-3">
+            <input type="text" id="receiverIdInput" class="form-control me-2" placeholder="ID người nhận..." style="max-width: 150px;">
+            <input type="text" id="contentInput" class="form-control" placeholder="Nội dung tin nhắn..." />
+            <button onclick="sendMessage()" class="btn btn-primary ms-2">Gửi</button>
         </div>
     </div>
 
-    <hr class="my-4" />
     @if (User.Identity.IsAuthenticated)
     {
-        // Lấy ID người dùng hiện tại từ Claims
-        var currentUserIdString = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        int.TryParse(currentUserIdString, out int currentUserId);
-
-        // CHỈ HIỂN THỊ NÚT CHAT NẾU ĐANG CHAT VỚI NGƯỜI KHÁC (không phải chính mình)
-       
-            <div class="mt-4">
-                <a asp-area="User"
-                   asp-controller="Chat"
-                   asp-action="Index"
-                   asp-route-receiverId="2"
-                   class="btn btn-lg btn-warning shadow-sm">
-                    <i class="fas fa-comments"></i> Chat với 
-                </a>
-                <small class="text-muted d-block mt-2">
-                    Bạn sẽ được chuyển đến hộp thoại trò chuyện riêng tư.
-                </small>
-            </div>
-        
-    }
-    else
-    {
-        <div class="alert alert-warning">
-            <a asp-area="User" asp-controller="Account" asp-action="Login">Đăng nhập</a> để có thể trò chuyện với người quản lý dự án.
-        </div>
-    }
-    @* Phần chào mừng/thông tin thêm nếu người dùng đã đăng nhập *@
-    @if (User.Identity.IsAuthenticated)
-    {
-        <div class="alert alert-success text-center" role="alert">
-            Chào mừng trở lại, **@User.Identity.Name**! Hãy xem có dự án mới nào cần giúp đỡ không nhé.
+        <div class="alert alert-success text-center mt-3" role="alert">
+            Chào mừng trở lại, <strong>@User.Identity.Name</strong>!
         </div>
     }
     else
     {
-        <div class="alert alert-info text-center" role="alert">
-            <a asp-controller="Account" asp-action="Login" class="alert-link">Đăng nhập</a> hoặc <a asp-controller="Account" asp-action="Register" class="alert-link">Đăng ký</a> để bắt đầu hành trình thiện nguyện của bạn.
+        <div class="alert alert-info text-center mt-3" role="alert">
+            <a asp-controller="Account" asp-action="Login" class="alert-link">Đăng nhập</a> để bắt đầu chat.
         </div>
     }
 </div>
+
+<script>
+    const socket = new WebSocket("wss://localhost:7052/ws");
+    const messagesDiv = document.getElementById('messages');
+    const receiverIdInput = document.getElementById('receiverIdInput');
+    const contentInput = document.getElementById('contentInput');
+    const statusDiv = document.getElementById('status');
+
+    // LẤY ID NGƯỜI DÙNG HIỆN TẠI TỪ RAZOR
+    const currentUserId = @(Html.Raw(currentUserId != null ? currentUserId : "null"));
+    async function loadChatHistory(receiverId) {
+        if (!receiverId) return;
+
+        // Gọi API để lấy lịch sử chat
+        // (Bạn cần xây dựng API này ở Bước 4)
+        const response = await fetch(`/api/Chat/History/${receiverId}`);
+        const messages = await response.json();
+
+        messagesDiv.innerHTML = ''; // Xóa tin nhắn cũ trước khi tải lại
+
+        messages.forEach(msg => {
+            const isMyMessage = (msg.senderId === currentUserId);
+            const messageHtml = `
+                <div class="d-flex ${isMyMessage ? 'justify-content-end' : ''} mb-2">
+                    <div class="card p-2 shadow-sm" style="max-width: 70%; ${isMyMessage ? 'background-color: #d1e7dd;' : 'background-color: #f8f9fa;'}">
+                        <strong>${isMyMessage ? 'Bạn' : `User ${msg.senderId}`}:</strong> ${msg.content}
+                    </div>
+                </div>
+            `;
+            messagesDiv.innerHTML += messageHtml;
+        });
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    socket.onopen = function(e) {
+        statusDiv.innerHTML = "Trạng thái: <span class='text-success'>ĐÃ KẾT NỐI</span>";
+        // Tải lịch sử chat khi kết nối thành công
+        
+    };
+    
+
+    socket.onmessage = function(event) {
+        try {
+             const receiverId = receiverIdInput.value;
+        if (receiverId) {
+            loadChatHistory(parseInt(receiverId));
+        }
+        console.log("id :", receiverId);
+            const receivedData = JSON.parse(event.data);
+            console.log("Nhận tin nhắn JSON:", receivedData);
+
+            if (receivedData.type === "CHAT") {
+                const senderId = receivedData.senderId || 0;
+                const content = receivedData.content || 'Nội dung rỗng';
+
+                const isMyMessage = (senderId === currentUserId);
+
+                const messageHtml = `
+                    <div class="d-flex ${isMyMessage ? 'justify-content-end' : ''} mb-2">
+                        <div class="card p-2 shadow-sm" style="max-width: 70%; ${isMyMessage ? 'background-color: #d1e7dd;' : 'background-color: #f8f9fa;'}">
+                            <strong>${isMyMessage ? 'Bạn' : `User ${senderId}`}:</strong> ${content}
+                        </div>
+                    </div>
+                `;
+                messagesDiv.innerHTML += messageHtml;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            } else {
+                console.log("Nhận tin nhắn JSON khác:", receivedData);
+            }
+        } catch (e) {
+            console.error("Lỗi phân tích JSON:", event.data, e);
+        }
+    };
+
+    function sendMessage() {
+        const receiverId = parseInt(receiverIdInput.value);
+        const content = contentInput.value;
+
+        if (socket.readyState === WebSocket.OPEN && content) {
+            const messageObject = {
+                type: "CHAT",
+                receiverId: receiverId,
+                content: content
+            };
+
+            socket.send(JSON.stringify(messageObject));
+            contentInput.value = '';
+        } else {
+            alert("Vui lòng nhập nội dung tin nhắn.");
+        }
+    }
+</script>
