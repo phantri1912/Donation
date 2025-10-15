@@ -1,0 +1,122 @@
+﻿@using ProjectNamespace = global::Donation;
+@model IEnumerable<ProjectNamespace.Areas.User.ViewModels.InboxViewModel>
+
+@{
+    ViewData["Title"] = "Hộp thư đến";
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<style>
+    /* ========== GIAO DIỆN HỘP CHAT ========== */
+    #messages {
+        background-color: #f9f9f9;
+        padding: 15px;
+        border-radius: 10px;
+        max-height: 500px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .chat-message {
+        display: flex;
+        width: 100%;
+    }
+
+        .chat-message.left {
+            justify-content: flex-start;
+        }
+
+        .chat-message.right {
+            justify-content: flex-end;
+        }
+
+    .chat-bubble {
+        padding: 10px 15px;
+        border-radius: 20px;
+        max-width: 70%;
+        word-wrap: break-word;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        font-size: 15px;
+        line-height: 1.4;
+        position: relative;
+    }
+
+        .chat-bubble.left {
+            background-color: #ffffff;
+            color: #333;
+            border-top-left-radius: 5px;
+        }
+
+        .chat-bubble.right {
+            background-color: #d1e7dd;
+            color: #155724;
+            border-top-right-radius: 5px;
+        }
+
+    .chat-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 5px;
+        text-align: right;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <h4 class="mb-3 text-primary">Hộp thư đến</h4>
+            <div id="inboxList" class="list-group">
+                @if (!Model.Any())
+                {
+                    <div class="alert alert-info" role="alert">
+                        Bạn chưa có cuộc trò chuyện nào.
+                    </div>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <a href="#" class="list-group-item list-group-item-action @(item.HasUnreadMessages ? "active" : "")"
+                           data-partner-id="@item.PartnerId">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">@item.PartnerName</h5>
+                                <small>@item.LastMessageTime.ToString("dd/MM HH:mm")</small>
+                            </div>
+                            <p class="mb-1 text-truncate">
+                                @(string.IsNullOrEmpty(item.LastMessageContent) ? "Bắt đầu cuộc trò chuyện..." : item.LastMessageContent)
+                            </p>
+                            @if (item.HasUnreadMessages)
+                            {
+                                <span class="badge bg-danger rounded-pill">Mới</span>
+                            }
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <h4 id="chatPartnerName" class="mb-3 text-primary">Chọn một cuộc trò chuyện</h4>
+            <div class="card shadow-sm p-4">
+                <div id="messages" class="border rounded p-3 mb-3 bg-light" style="max-height: 500px; overflow-y: auto;">
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn..." />
+                    <button class="btn btn-primary" id="sendButton">Gửi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Gửi UserId sang chat.js -->
+    <script>
+        const currentUserId = parseInt('@currentUserId');
+    </script>
+
+    <script src="~/js/chat.js"></script>
+}

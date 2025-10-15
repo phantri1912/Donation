@@ -81,7 +81,8 @@ namespace Donation.Controllers
                         // Chuyển hướng đến Admin Area
                         return RedirectToAction("Index", "Home", new { Area = "Admin" });
                     }
-                    return RedirectToAction("Index", "Account"); // Chuyển hướng User thường
+                    //return RedirectToAction("Index", "Account");
+                    return RedirectToAction("Index", "Inbox", new { area = "User" }); // Chuyển hướng User thường
                 }
 
                 ModelState.AddModelError(string.Empty, "Tài khoản hoặc mật khẩu không đúng.");
