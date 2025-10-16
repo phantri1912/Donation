@@ -1,7 +1,11 @@
 ﻿using CharityDonation.Data;
+using CharityDonation.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-
+using CharityDonation.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 namespace Donation.Areas.Project.Controllers
 {
     [Area("Project")]
@@ -15,12 +19,10 @@ namespace Donation.Areas.Project.Controllers
             _context = context;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var projects = _context.Projects
-                .ToList();
-
-            return View(projects);
+            var projects = await _context.Projects.ToListAsync();
+            return View("~/Areas/Project/Views/Project/Index.cshtml", projects);
         }
 
         public IActionResult Details(int id)

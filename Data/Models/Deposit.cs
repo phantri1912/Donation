@@ -11,6 +11,6 @@ public partial class Deposit
     public int UserId { get; set; }
     public decimal Amount { get; set; }
     public DateTime? CreatedAt { get; set; }
-    public virtual UserAccount UserAccount { get; set; } = null!;
+    public virtual UserAccount User { get; set; } = null!;
     public string? PayPalTransactionId { get; set; }
 }

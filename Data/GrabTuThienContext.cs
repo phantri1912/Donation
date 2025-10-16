@@ -93,7 +93,7 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.PayPalTransactionId).HasMaxLength(100).HasColumnName("PayPalTransactionID");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
 
-            entity.HasOne(d => d.UserAccount)
+            entity.HasOne(d => d.User)
                 .WithMany(p => p.Deposits)
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -212,7 +212,6 @@ public partial class GrabTuThienContext : DbContext
             entity.ToTable("Project");
 
             entity.HasIndex(e => e.OrganizationId, "IX_Project_Organization");
-
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
             entity.Property(e => e.Address).HasMaxLength(500);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
@@ -372,18 +371,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_UserRole_User");
         });
 
-        modelBuilder.Entity<Deposit>(entity =>
-        {
-            entity.HasKey(e => e.DepositId);           // Khóa chính
-            entity.Property(e => e.DepositId)
-                  .ValueGeneratedOnAdd();             // Tự tăng khi insert
-
-            entity.Property(e => e.Amount)
-                  .HasColumnType("decimal(18,2)");   // Nếu là decimal
-
-            entity.Property(e => e.CreatedAt)
-                  .HasDefaultValueSql("GETDATE()");  // Tự set thời gian hiện tại
-        });
+        
         OnModelCreatingPartial(modelBuilder);
     }
 
