@@ -1,71 +1,60 @@
-﻿@using CharityDonation.Data.Models
-@{
-	ViewData["Title"] = "Project";
-}
-<div class="container-fluid px-4">
-	<h1 class="mt-4">Project List</h1>
+﻿@model List<CharityDonation.Data.Models.Project>
 
-	<div class="card mb-4">
-		<div class="card-header">
-			<i class="fas fa-table me-1"></i>
-			DataTable Example
-			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-action="AddProject">Add New</a>
-		</div>
-		<div class="card-body">
-			<table id="datatablesSimple">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Type</th>
-						<th>Description</th>
-						<th>Fund</th>
-						<th>Start date</th>
-						<th>End date</th>
-						<th>Organization</th>
-						<th>Area</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tfoot>
-					<tr>
-						<th>Name</th>
-						<th>Type</th>
-						<th>Description</th>
-						<th>Fund</th>
-						<th>Start date</th>
-						<th>End date</th>
-						<th>Organization</th>
-						<th>Area</th>
-						<th></th>
-					</tr>
-				</tfoot>
-				<tbody>
-					@foreach (var item in Model.ProjectList ?? Enumerable.Empty<CharityDonation.ViewModels.ProjectVM>())
-					{
-						@if (item.ProjectStatusId == 2)
-						{
-							<tr>
-								<td>@item.ProjectName</td>
-								<td>@item.ProjectTypeId</td>
-								<td>@item.Description</td>
-								<td>@item.Fund</td>
-								<td>@item.StartTime</td>
-								<td>@item.EndTime</td>
-								<td>@item.OrganizationId</td>
-								<td>@item.Address</td>
-								<td>
-									<form asp-action="Details" method="get" style="display:inline;">
-										<input type="hidden" name="projectId" value="@item.ProjectId" />
-										<button type="submit" class="btn btn-danger btn-sm">
-											Delete
-										</button>
-									</form>
-								</td>
-							</tr>
-						}
-					}
-				</tbody>
-			</table>
-		</div>
-	</div>
+@{
+    ViewData["Title"] = "Project";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Project List</h1>
+    <div class="card mb-4">
+        <div class="card-body">
+            <table id="datatablesSimple" class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Fund</th>
+                        <th>Start date</th>
+                        <th>End date</th>
+                        <th>Organization</th>
+                        <th>Area</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model ?? Enumerable.Empty<CharityDonation.Data.Models.Project>())
+                    {
+                        <tr>
+                            <td>@item.ProjectName</td>
+
+                            <!-- ưu tiên hiển thị tên nếu navigation property có, ngược lại hiển thị id -->
+                            <td>
+                                @(item.ProjectType?.TypeName ?? item.ProjectTypeId.ToString())
+                            </td>
+
+                            <td>
+                                @Html.Raw((item.Description ?? "").Length > 120 ?
+                                         (item.Description.Substring(0, 120) + "...") : item.Description)
+                            </td>
+
+                            <td>@string.Format("{0:N0}", item.Fund)</td>
+                            <td>@item.StartTime?.ToString("yyyy-MM-dd")</td>
+                            <td>@item.EndTime?.ToString("yyyy-MM-dd")</td>
+
+                            <td>
+                                @(item.Organization?.Name ?? item.OrganizationId?.ToString())
+                            </td>
+
+                            <td>@item.Address</td>
+
+                            <td>
+                                <a asp-area="Project" asp-controller="Project" asp-action="Details" asp-route-id="@item.ProjectId" class="btn btn-info btn-sm">Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

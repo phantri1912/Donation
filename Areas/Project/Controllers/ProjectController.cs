@@ -1,13 +1,9 @@
 ﻿using CharityDonation.Data;
-using CharityDonation.Services;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
-using CharityDonation.ViewModels;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-namespace Donation.Areas.Project.Controllers
+namespace CharityDonation.Areas.Project.Controllers
 {
+
     [Area("Project")]
     [Route("Project/[controller]/[action]")]
     public class ProjectController : Controller
@@ -21,27 +17,33 @@ namespace Donation.Areas.Project.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var projects = await _context.Projects.ToListAsync();
+            // include để có tên Type/Status/Organization tránh N+1 và để view hiển thị tên thay vì ID
+            var projects = await _context.Projects
+                .Include(p => p.ProjectType)      // navigation property tên có thể khác trong model của bạn
+                .Include(p => p.ProjectStatus)
+                .Include(p => p.Organization)
+                .ToListAsync();
+
             return View("~/Areas/Project/Views/Project/Index.cshtml", projects);
         }
 
         public IActionResult Details(int id)
         {
-            var project = _context.Projects.Find(id);
-            
+            var project = _context.Projects
+                .Include(p => p.ProjectType)
+                .Include(p => p.ProjectStatus)
+                .Include(p => p.Organization)
+                .FirstOrDefault(p => p.ProjectId == id);
+
             if (project == null) return NotFound();
             return View("~/Areas/Project/Views/Project/Details.cshtml", project);
         }
-        // GET: /Project/Projects/Donate/5
         public IActionResult Donate(int id)
         {
             var project = _context.Projects.Find(id);
             if (project == null) return NotFound();
-
-            ViewBag.IsLoggedIn = User.Identity.IsAuthenticated;
-
+            ViewBag.IsLoggedIn = User.Identity.IsAuthenticated; 
             return View(project);
         }
-
     }
 }

@@ -19,5 +19,5 @@ public partial class DonationMoney
 
     public virtual Project Project { get; set; } = null!;
 
-    public virtual UserAccount User { get; set; } = null!;
+    public virtual UserAccount? User { get; set; } = null!;
 }

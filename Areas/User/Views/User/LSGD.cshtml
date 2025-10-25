@@ -1,0 +1,46 @@
+﻿@model List<CharityDonation.ViewModels.LSGDVM>
+
+@{
+    ViewData["Title"] = "Lịch sử giao dịch";
+    Layout = "~/Areas/User/Views/Shared/_LayoutUser.cshtml";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <h2 class="mb-4">Lịch sử giao dịch của bạn</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-warning">Bạn chưa có giao dịch nào.</div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Mã giao dịch</th>
+                    <th>Dự án</th>
+                    <th>Số tiền (VNĐ)</th>
+                    <th>Ngày giao dịch</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.PayPalTransactionId</td>
+                        <td>@item.ProjectName</td>
+                        <td>@string.Format("{0:N0}", item.Amount)</td>
+                        <td>@item.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

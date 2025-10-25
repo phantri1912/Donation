@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-
+using CharityDonation.ViewModels;
 namespace Donation.Areas.User.Controllers
 {
     [Area("User")]
@@ -46,6 +46,25 @@ namespace Donation.Areas.User.Controllers
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             TempData["Success"] = "Đăng xuất thành công!";
             return RedirectToAction("Login");
+        }
+        [HttpGet]
+        public async Task<IActionResult> LSGD()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            int userId = int.Parse(userIdClaim.Value);
+            var LSGD = await _context.DonationMoneys
+                .Where(d => d.UserId == userId)
+                .Include(d => d.Project) 
+                .Select(d => new LSGDVM
+                {
+                    DonationId = d.DonationId,
+                    PayPalTransactionId = d.PayPalTransactionId,
+                    ProjectName = d.Project.ProjectName, // lấy tên dự án
+                    Amount = d.Amount,
+                    CreatedAt = d.CreatedAt
+                })
+                .ToListAsync();
+            return View(LSGD);  
         }
     }
 }

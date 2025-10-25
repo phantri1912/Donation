@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System;
-using Microsoft.EntityFrameworkCore;
+using CharityDonation.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,16 +33,13 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("RequireUser", policy => policy.RequireRole("User"));
     options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
 });
-
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddTransient<EmailService>();
+builder.Services.AddSession();
 // DbContext
 builder.Services.AddDbContext<GrabTuThienContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddDbContext<GrabTuThienContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
-
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -53,18 +50,25 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Areas
+// ✅ Route cho Areas
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
-// Default
+// ✅ Mặc định vào trang Project/Index trong Area Project
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{area=Project}/{controller=Project}/{action=Index}/{id?}");
+
+// ✅ Redirect "/" sang Project/Index
+app.MapGet("/", context =>
+{
+    context.Response.Redirect("/Project/Project/Index");
+    return Task.CompletedTask;
+});
 
 app.Run();

@@ -1,5 +1,6 @@
 ﻿using CharityDonation.Data;
 using CharityDonation.Data.Models;
+using CharityDonation.Services;
 using CharityDonation.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +14,122 @@ namespace CharityDonation.Areas.User.Controllers
     public class AccountController : Controller
     {
         private readonly GrabTuThienContext _context;
+        private readonly EmailService _emailService;
         private const string AuthScheme = "MyCookieAuth";
 
-        public AccountController(GrabTuThienContext context)
+        public AccountController(GrabTuThienContext context, EmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
+        }
+
+        // ---------------- REGISTER ----------------
+        [HttpGet]
+        public IActionResult Register() => View(new RegisterViewModel());
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            bool emailExists = await _context.UserAccounts.AnyAsync(u => u.Email == model.Email);
+            if (emailExists)
+            {
+                ModelState.AddModelError("Email", "Email đã được sử dụng.");
+                return View(model);
+            }
+
+            // ✅ Tạo mã OTP 6 số
+            var otp = new Random().Next(100000, 999999).ToString();
+
+            // ✅ Lưu dữ liệu tạm vào Session
+            HttpContext.Session.SetString("PendingFullName", model.FullName);
+            HttpContext.Session.SetString("PendingEmail", model.Email);
+            HttpContext.Session.SetString("PendingPassword", model.Password);
+            HttpContext.Session.SetString("PendingAddress", model.Address ?? "");
+            HttpContext.Session.SetString("PendingPhone", model.Phone ?? "");
+            HttpContext.Session.SetString("PendingOTP", otp);
+            HttpContext.Session.SetString("OTPCreatedAt", DateTime.Now.ToString());
+
+            // ✅ Gửi email chứa OTP
+            await _emailService.SendEmailAsync(
+                model.Email,
+                "Mã xác nhận đăng ký Charity Donation",
+                $"<p>Xin chào {model.FullName},</p><p>Mã xác nhận của bạn là: <b>{otp}</b></p><p>Mã có hiệu lực trong 5 phút.</p>"
+            );
+
+            return RedirectToAction("ConfirmEmail");
+        }
+
+        // ---------------- CONFIRM EMAIL ----------------
+        [HttpGet]
+        public IActionResult ConfirmEmail()
+        {
+            return View(new ConfirmEmailViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmEmail(ConfirmEmailViewModel model)
+        {
+            var storedOtp = HttpContext.Session.GetString("PendingOTP");
+            var email = HttpContext.Session.GetString("PendingEmail");
+            var createdAt = HttpContext.Session.GetString("OTPCreatedAt");
+
+            if (storedOtp == null || email == null || createdAt == null)
+            {
+                TempData["Error"] = "Phiên xác nhận đã hết hạn. Vui lòng đăng ký lại.";
+                return RedirectToAction("Register");
+            }
+
+            // ✅ Kiểm tra hết hạn (5 phút)
+            if (DateTime.TryParse(createdAt, out var otpTime))
+            {
+                if (DateTime.Now - otpTime > TimeSpan.FromMinutes(5))
+                {
+                    TempData["Error"] = "Mã xác nhận đã hết hạn. Vui lòng đăng ký lại.";
+                    HttpContext.Session.Clear();
+                    return RedirectToAction("Register");
+                }
+            }
+
+            // ✅ Kiểm tra OTP
+            if (model.Code != storedOtp)
+            {
+                ModelState.AddModelError("Code", "Mã xác nhận không đúng.");
+                return View(model);
+            }
+
+            // ✅ Tạo user thật trong DB
+            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(HttpContext.Session.GetString("PendingPassword"));
+
+            var newUser = new UserAccount
+            {
+                FullName = HttpContext.Session.GetString("PendingFullName"),
+                Email = email,
+                PasswordHash = hashedPassword,
+                CreatedAt = DateTime.Now,
+                Address = HttpContext.Session.GetString("PendingAddress"),
+                Phone = HttpContext.Session.GetString("PendingPhone"),
+                Wallet = 0
+            };
+            _context.UserAccounts.Add(newUser);
+            await _context.SaveChangesAsync();
+
+            // ✅ Gán role mặc định "User"
+            var userRole = new UserRole
+            {
+                UserId = newUser.UserId,
+                RoleId = 1
+            };
+            _context.UserRoles.Add(userRole);
+            await _context.SaveChangesAsync();
+
+            HttpContext.Session.Clear();
+
+            TempData["Success"] = "Xác nhận thành công! Bạn có thể đăng nhập.";
+            return RedirectToAction("Login");
         }
 
         // ---------------- LOGIN ----------------
@@ -44,10 +156,8 @@ namespace CharityDonation.Areas.User.Controllers
                 return View(model);
             }
 
-            // ✅ Lấy danh sách role name
             var roles = user.UserRoles.Select(ur => ur.Role.RoleName).ToList();
 
-            // ✅ Tạo claims
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
@@ -58,64 +168,15 @@ namespace CharityDonation.Areas.User.Controllers
             foreach (var role in roles)
                 claims.Add(new Claim(ClaimTypes.Role, role));
 
-            // ✅ Tạo ClaimsIdentity
             var identity = new ClaimsIdentity(claims, AuthScheme);
             await HttpContext.SignInAsync(AuthScheme, new ClaimsPrincipal(identity));
 
-            // ✅ Điều hướng theo quyền
             if (roles.Contains("Admin"))
                 return RedirectToAction("Index", "Home", new { area = "Admin" });
 
-            return RedirectToAction("Index", "Home", new { area = "User" });
+            return RedirectToAction("Index", "User", new { area = "User" });
         }
 
-        // ---------------- REGISTER ----------------
-        [HttpGet]
-        public IActionResult Register() => View(new RegisterViewModel());
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(RegisterViewModel model)
-        {
-            if (!ModelState.IsValid) return View(model);
-
-            bool emailExists = await _context.UserAccounts.AnyAsync(u => u.Email == model.Email);
-            if (emailExists)
-            {
-                ModelState.AddModelError("Email", "Email đã được sử dụng.");
-                return View(model);
-            }
-
-            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.Password);
-
-            var newUser = new UserAccount
-            {
-                FullName = model.FullName,
-                Email = model.Email,
-                PasswordHash = hashedPassword,
-                CreatedAt = DateTime.Now,
-                Address = model.Address,
-                Phone = model.Phone,
-                Wallet = 0
-            };
-            _context.UserAccounts.Add(newUser);
-            await _context.SaveChangesAsync();
-            // ✅ Gán role mặc định là "User"
-            var userRole = new UserRole
-            {
-                UserId = newUser.UserId,
-                RoleId = 1, // Giả sử RoleId 2 là "User"
-            }; 
-            _context.UserRoles.Add(userRole);
-
-            
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = "Đăng ký thành công! Vui lòng đăng nhập.";
-            return RedirectToAction("Login");
-        }
-
-        // ---------------- LOGOUT ----------------
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
@@ -123,8 +184,6 @@ namespace CharityDonation.Areas.User.Controllers
             TempData["Success"] = "Đăng xuất thành công!";
             return RedirectToAction("Login");
         }
-
-        // ---------------- ACCESS DENIED ----------------
         [HttpGet]
         public IActionResult AccessDenied()
         {

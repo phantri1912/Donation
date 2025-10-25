@@ -16,7 +16,7 @@ public partial class Transaction
 
     public virtual ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 
-    public virtual Project Project { get; set; } = null!;
+    public virtual Project? Project { get; set; } = null!;
 
     public virtual ICollection<TransactionProof> TransactionProofs { get; set; } = new List<TransactionProof>();
 

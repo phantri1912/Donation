@@ -3,10 +3,6 @@
     ViewBag.Title = "Quyên góp cho " + Model.ProjectName;
     bool isLoggedIn = ViewBag.IsLoggedIn ?? false;
 }
-@{
-    Layout = "~Views/Shared/_Layout.cshtml";
-}
-
 <div class="container mt-4">
     <h2 class="mb-3">Quyên góp cho: @Model.ProjectName</h2>
     <p>@Model.Description</p>

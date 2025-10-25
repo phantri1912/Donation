@@ -1,0 +1,19 @@
+﻿@model CharityDonation.ViewModels.ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "Xác nhận Email";
+}
+<div class="container mt-5">
+    <div class="card p-4 shadow">
+        <h3 class="mb-3 text-center">Xác nhận Email</h3>
+        <p class="text-center">Nhập mã xác nhận đã gửi đến email của bạn.</p>
+
+        <form asp-action="ConfirmEmail" method="post">
+            <div class="form-group mb-3">
+                <label for="Code">Mã xác nhận</label>
+                <input asp-for="Code" class="form-control text-center" maxlength="6" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Xác nhận</button>
+        </form>
+    </div>
+</div>

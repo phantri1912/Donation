@@ -25,6 +25,8 @@ public partial class GrabTuThienContext : DbContext
 
     public virtual DbSet<Organization> Organizations { get; set; }
 
+    public DbSet<PaymentOrder> PaymentOrders { get; set; }
+
     public virtual DbSet<OrganizationBankAccount> OrganizationBankAccounts { get; set; }
 
     public virtual DbSet<Project> Projects { get; set; }
@@ -96,7 +98,6 @@ public partial class GrabTuThienContext : DbContext
             entity.HasOne(d => d.User)
                 .WithMany(p => p.Deposits)
                 .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Deposit_User");
         });
 
@@ -260,6 +261,40 @@ public partial class GrabTuThienContext : DbContext
 
             entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
             entity.Property(e => e.TypeName).HasMaxLength(100);
+        });
+        // ===== PaymentOrder =====
+        modelBuilder.Entity<PaymentOrder>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_PaymentOrder");
+            entity.ToTable("PaymentOrder");
+
+            entity.Property(e => e.Id).HasColumnName("PaymentOrderID");
+            entity.Property(e => e.PayPalOrderId)
+                .HasMaxLength(100)
+                .HasColumnName("PayPalOrderID");
+            entity.Property(e => e.PayPalCaptureId)
+                .HasMaxLength(100)
+                .HasColumnName("PayPalCaptureID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
+            entity.Property(e => e.AmountVND).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.AmountUSD).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Purpose).HasMaxLength(50);
+            entity.Property(e => e.Status).HasMaxLength(50);
+            entity.Property(e => e.CreatedAtUtc)
+                .HasDefaultValueSql("(sysutcdatetime())")
+                .HasColumnName("CreatedAtUtc");
+            entity.Property(e => e.CompletedAtUtc).HasColumnName("CompletedAtUtc");
+
+            entity.HasOne<UserAccount>()
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .HasConstraintName("FK_PaymentOrder_User");
+
+            entity.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(e => e.ProjectId)
+                .HasConstraintName("FK_PaymentOrder_Project");
         });
 
         modelBuilder.Entity<Role>(entity =>

@@ -40,28 +40,32 @@ namespace CharityDonation.Areas.Admin.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> AddProjectAsync(ProjectPageVM viewModel)
+        [HttpPost]
+        public async Task<IActionResult> AddProject(ProjectPageVM viewModel)
         {
             try
             {
+                // Kiểm tra đầu vào
                 if (viewModel.newProject == null ||
                     viewModel.newProject.ProjectTypeId == 0 ||
                     viewModel.newProject.OrganizationId == 0 ||
                     viewModel.newProject.ProjectStatusId == 0 ||
                     string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
-                    ViewBag.Error = "Vui lòng chọn đầy đủ thông tin";
-                    return View(viewModel); 
+                    TempData["ErrorMessage"] = "Vui lòng chọn đầy đủ thông tin.";
+                    return RedirectToAction("Index");
                 }
 
+                // Kiểm tra trùng tên dự án
                 var projects = await projectBLL.getProjectByNameAsync(viewModel.newProject.ProjectName);
                 if (projects != null)
                 {
-                    ViewBag.Error = "Dự án đã tồn tại";
-                    return View(viewModel); 
+                    TempData["ErrorMessage"] = "Dự án đã tồn tại.";
+                    return RedirectToAction("Index");
                 }
 
-                Project project = new Project()
+                // Lưu dự án mới
+                var project = new Data.Models.Project()
                 {
                     Description = viewModel.newProject.Description,
                     ProjectTypeId = viewModel.newProject.ProjectTypeId,
@@ -77,13 +81,17 @@ namespace CharityDonation.Areas.Admin.Controllers
                 };
 
                 await projectBLL.AddProjectAsync(project);
+
+                TempData["SuccessMessage"] = "Thêm dự án thành công!";
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                throw new Exception(ex.Message);
+                TempData["ErrorMessage"] = "Có lỗi xảy ra: " + ex.Message;
+                return RedirectToAction("Index");
             }
         }
+
         [HttpGet]
         public IActionResult DeleteProject()
         {
