@@ -1,29 +1,92 @@
 ﻿@model CharityDonation.Data.Models.UserAccount
 
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Trang cá nhân";
     Layout = "~/Areas/User/Views/Shared/_LayoutUser.cshtml";
 }
 
-<div class="container-fluid px-4">
+<div class="container mt-5">
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success">
+        <div class="alert alert-success text-center fw-semibold animate__animated animate__fadeInDown">
             @TempData["SuccessMessage"]
         </div>
     }
 
     @if (Model == null)
     {
-        <div class="alert alert-warning">Không tìm thấy người dùng.</div>
+        <div class="alert alert-warning text-center mt-5">Không tìm thấy người dùng.</div>
     }
     else
     {
-        <div class="card shadow-sm p-4">
-            <h2 class="mb-3 text-primary">Thông tin người dùng</h2>
-            <p><strong>ID:</strong> @Model.UserId</p>
-            <p><strong>Tên:</strong> @Model.FullName</p>
-            <p><strong>Email:</strong> @Model.Email</p>
+        <div class="card user-card shadow-lg border-0 p-5 mx-auto animate__animated animate__fadeIn" style="max-width: 650px;">
+            <div class="text-center mb-4">
+                <div class="avatar-circle mx-auto mb-3">
+                    <i class="bi bi-person-circle fs-1 text-light"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-0">@Model.FullName</h2>
+                <p class="text-muted">@Model.Email</p>
+            </div>
+
+            <hr />
+
+            <div class="row text-start mb-3">
+                <div class="col-md-6 mb-3">
+                    <p><strong><i class="bi bi-person-badge me-2 text-primary"></i>ID người dùng:</strong> @Model.UserId</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <p><strong><i class="bi bi-wallet2 me-2 text-success"></i>Số dư ví:</strong> @String.Format("{0:N0}", Model.Wallet) VNĐ</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <p><strong><i class="bi bi-telephone me-2 text-info"></i>Điện thoại:</strong> @(Model.Phone ?? "Chưa cập nhật")</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <p><strong><i class="bi bi-geo-alt me-2 text-danger"></i>Địa chỉ:</strong> @(Model.Address ?? "Chưa cập nhật")</p>
+                </div>
+            </div>
         </div>
     }
 </div>
+
+<!-- 🎨 CSS -->
+<style>
+    body {
+        background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .user-card {
+        border-radius: 20px;
+        background: #fff;
+        transition: all 0.4s ease;
+    }
+
+        .user-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .avatar-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #20c997);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 18px rgba(13, 110, 253, 0.3);
+    }
+
+    .btn-gradient {
+        background: linear-gradient(45deg, #0d6efd, #20c997);
+        border: none;
+        color: #fff;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(13, 110, 253, 0.3);
+        }
+</style>

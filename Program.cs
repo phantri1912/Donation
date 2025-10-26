@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System;
 using CharityDonation.Services;
+using Microsoft.AspNetCore.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +70,16 @@ app.MapGet("/", context =>
 {
     context.Response.Redirect("/Project/Project/Index");
     return Task.CompletedTask;
+});
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var error = context.Features.Get<IExceptionHandlerFeature>();
+        Console.WriteLine($"🔥 ERROR: {error?.Error?.Message}");
+        Console.WriteLine($"🔥 STACK: {error?.Error?.StackTrace}");
+        await context.Response.WriteAsync("Internal Server Error");
+    });
 });
 
 app.Run();
