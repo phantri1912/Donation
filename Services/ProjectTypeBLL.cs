@@ -4,7 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Services
 {
-    public class ProjectTypeBLL
+    public interface IProjectTypeBLL
+    {
+        public Task<List<ProjectType>> GetAllProjectTypesAsync();
+        public Task<ProjectType?> GetProjectTypeByNameAsync(string name);
+    }
+    public class ProjectTypeBLL : IProjectTypeBLL
     {
         private readonly GrabTuThienContext db;
         public ProjectTypeBLL(GrabTuThienContext context)

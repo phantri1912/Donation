@@ -3,25 +3,26 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CharityDonation.Services
 {
-    public interface IBuildProjectVM
+    public interface IBuildProjectBLL
     {
-        ProjectPageVM BuildProjectPageVM();
+        public Task<ProjectPageVM> BuildProject();
+        public Task<ProjectPageVM> BuildProject(int id);
     }
-    public class BuildProjectBLL
+    public class BuildProjectBLL : IBuildProjectBLL
     {
-        private readonly ProjectBLL projectBLL;
-        private readonly ProjectTypeBLL projectTypeBLL;
-        private readonly OrganizationBLL organizationBLL;
-        private readonly ProjectStatusBLL projectStatusBLL;
+        private readonly IProjectBLL projectBLL;
+        private readonly IProjectTypeBLL projectTypeBLL;
+        private readonly IOrganizationBLL organizationBLL;
+        private readonly IProjectStatusBLL projectStatusBLL;
 
-        public BuildProjectBLL(ProjectBLL projectBLL, ProjectTypeBLL projectTypeBLL, OrganizationBLL organizationBLL, ProjectStatusBLL projectStatusBLL)
+        public BuildProjectBLL(IProjectBLL projectBLL, IProjectTypeBLL projectTypeBLL, IOrganizationBLL organizationBLL, IProjectStatusBLL projectStatusBLL)
         {
             this.projectBLL = projectBLL;
             this.projectTypeBLL = projectTypeBLL;
             this.organizationBLL = organizationBLL;
             this.projectStatusBLL = projectStatusBLL;
         }
-        public async Task<ProjectPageVM> BuildProjectPageVM()
+        public async Task<ProjectPageVM> BuildProject()
         {
             // Lấy dữ liệu từ DB (I/O-bound) bằng async
             var projectsData = await projectBLL.GetAllProjectsAsync();
@@ -69,6 +70,16 @@ namespace CharityDonation.Services
                 },
                 ProjectList = projects
             };
+        }
+
+        public async Task<ProjectPageVM> BuildProject(int id)
+        {
+            var projectPageVM = await BuildProject();
+
+            var projectList = (projectPageVM.ProjectList ?? Enumerable.Empty<ProjectVM>()).FirstOrDefault(p => p.ProjectId == id);
+
+            projectPageVM.newProject = projectList;
+            return projectPageVM;
         }
     }
 }

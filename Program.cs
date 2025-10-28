@@ -1,4 +1,5 @@
 ﻿using CharityDonation.Data;
+using CharityDonation.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +7,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<GrabTuThienContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
+
+builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();
+builder.Services.AddScoped<IProjectBLL, ProjectBLL>();
+builder.Services.AddScoped<IProjectTypeBLL, ProjectTypeBLL>();
+builder.Services.AddScoped<IProjectStatusBLL, ProjectStatusBLL>();
+builder.Services.AddScoped<IOrganizationBLL, OrganizationBLL>();
+builder.Services.AddScoped<IBuildOrganizationBLL, BuildOrganizationBLL>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

@@ -24,7 +24,7 @@
 						<th>End date</th>
 						<th>Organization</th>
 						<th>Area</th>
-						<th></th>
+						<th>Action</th>
 					</tr>
 				</thead>
 				<tfoot>
@@ -37,7 +37,7 @@
 						<th>End date</th>
 						<th>Organization</th>
 						<th>Area</th>
-						<th></th>
+						<th>Action</th>
 					</tr>
 				</tfoot>
 				<tbody>
@@ -55,12 +55,37 @@
 								<td>@item.OrganizationId</td>
 								<td>@item.Address</td>
 								<td>
-									<form asp-action="DeleteProject" method="post" style="display:inline;">
-										<input type="hidden" name="projectId" value="@item.ProjectId" />
-										<button type="submit" class="btn btn-danger btn-sm">
-											Delete
+									<div class="dropdown">
+										<button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+											Action
 										</button>
-									</form>
+										<ul class="dropdown-menu">
+											<li>
+												<a href="#" class="dropdown-item btn-edit"
+												   data-bs-toggle="modal"
+												   data-bs-target="#myEditModal"
+												   data-id="@item.ProjectId"
+												   data-name="@item.ProjectName"
+												   data-type="@item.ProjectTypeId"
+												   data-desc="@item.Description"
+												   data-address="@item.Address"
+												   data-fund="@item.Fund"
+												   data-start="@item.StartTime?.ToString("yyyy-MM-dd")"
+												   data-end="@item.EndTime?.ToString("yyyy-MM-dd")"
+												   data-org="@item.OrganizationId"
+												   data-status="@item.ProjectStatusId">Edit
+												</a>
+											</li>
+											<li>
+												<form asp-action="DeleteProject" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
+													<input type="hidden" name="projectId" value="@item.ProjectId" />
+													<button type="submit" class="dropdown-item text-danger">
+														<i class="bi bi-trash3 me-2"></i>Delete
+													</button>
+												</form>
+											</li>
+										</ul>
+									</div>
 								</td>
 							</tr>
 						}
@@ -70,4 +95,28 @@
 		</div>
 	</div>
 </div>
-@await Html.PartialAsync("AddModel", Model)
+
+@await Html.PartialAsync("AddProject", Model)
+@await Html.PartialAsync("EditProject", Model)
+
+@section Scripts {
+	<script>
+		$(document).ready(function () {
+			$('.btn-edit').on('click', function (e) {
+				e.preventDefault();
+				var modal = $('#myEditModal');
+				modal.find('#newProject_ProjectId').val($(this).data('id'));
+				modal.find('#newProject_ProjectName').val($(this).data('name'));
+				modal.find('#newProject_ProjectTypeId').val($(this).data('type'));
+				modal.find('#newProject_Description').val($(this).data('desc'));
+				modal.find('#newProject_Address').val($(this).data('address'));
+				modal.find('#newProject_Fund').val($(this).data('fund'));
+				modal.find('#newProject_StartTime').val($(this).data('start'));
+				modal.find('#newProject_EndTime').val($(this).data('end'));
+				modal.find('#newProject_OrganizationId').val($(this).data('org'));
+				modal.find('#newProject_ProjectStatusId').val($(this).data('status'));
+			});
+		});
+	</script>
+}
+

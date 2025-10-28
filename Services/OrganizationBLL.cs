@@ -5,7 +5,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Services
 {
-    public class OrganizationBLL
+    public interface IOrganizationBLL
+    {
+        public Task<List<Organization>> GetAllOrganizationsAsync();
+        public Task<Organization?> GetOrganizationByIdAsync(int organizationId);
+        public Task<Organization?> getOrgByNameAsync(string name);
+        public Task AddOrganizationAsync(Organization org);
+        public Task UpdateOrganizationAsync(Organization org);
+        public Task DeleteOrganizationAsync(int organizationId);
+    }
+    public class OrganizationBLL : IOrganizationBLL
     {
         private readonly GrabTuThienContext db;
         public OrganizationBLL(GrabTuThienContext context)

@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CharityDonation.Services
 {
-    public class ProjectStatusBLL
+    public interface IProjectStatusBLL
+    {
+        public Task<List<ProjectStatus>> GetAllProjectStatusAsync();
+    }
+    public class ProjectStatusBLL : IProjectStatusBLL
     {
         private readonly GrabTuThienContext db;
         public ProjectStatusBLL(GrabTuThienContext context)
