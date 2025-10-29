@@ -1,8 +1,8 @@
-﻿using CharityDonation.Data;
+﻿using Donation.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace CharityDonation.Areas.Admin.Controllers
+namespace Donation.Areas.Admin.Controllers
 {
     public class StatisticController : Controller
     {

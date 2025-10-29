@@ -1,4 +1,4 @@
-﻿@using CharityDonation.ViewModels
+﻿@using Donation.ViewModels
 @model OrgPageVM
 @{
 	ViewData["Title"] = "Organization";
@@ -33,7 +33,7 @@
 					</tr>
 				</tfoot>
 				<tbody>
-					@foreach (var item in Model.OrgList ?? Enumerable.Empty<CharityDonation.ViewModels.OrganizationVM>())
+					@foreach (var item in Model.OrgList ?? Enumerable.Empty<OrganizationVM>())
 					{
 						<tr>
 							<td>@item.Name</td>

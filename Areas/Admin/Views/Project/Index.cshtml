@@ -1,4 +1,4 @@
-﻿@using CharityDonation.ViewModels
+﻿@using Donation.ViewModels
 @model ProjectPageVM
 @{
 	ViewData["Title"] = "Project";
@@ -41,7 +41,7 @@
 					</tr>
 				</tfoot>
 				<tbody>
-					@foreach (var item in Model.ProjectList ?? Enumerable.Empty<CharityDonation.ViewModels.ProjectVM>())
+					@foreach (var item in Model.ProjectList ?? Enumerable.Empty<ProjectVM>())
 					{
 						@if (item.ProjectStatusId == 2)
 						{

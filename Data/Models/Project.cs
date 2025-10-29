@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace CharityDonation.Data.Models;
+namespace Donation.Data.Models;
 
 public partial class Project
 {
     public int ProjectId { get; set; }
+
+    public int UserId { get; set; }
 
     public int ProjectTypeId { get; set; }
 
@@ -38,4 +40,6 @@ public partial class Project
     public virtual ProjectType ProjectType { get; set; } = null!;
 
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+
+    public virtual UserAccount User { get; set; } = null!;
 }

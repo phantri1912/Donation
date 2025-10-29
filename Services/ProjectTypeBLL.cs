@@ -1,8 +1,8 @@
-﻿using CharityDonation.Data;
-using CharityDonation.Data.Models;
+﻿using Donation.Data;
+using Donation.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
     public interface IProjectTypeBLL
     {

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace CharityDonation.ViewModels
+namespace Donation.ViewModels
 {
     public class ProjectVM
     {

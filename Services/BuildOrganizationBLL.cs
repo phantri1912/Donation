@@ -1,7 +1,7 @@
-﻿using CharityDonation.ViewModels;
+﻿using Donation.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
     public interface IBuildOrganizationBLL
     {

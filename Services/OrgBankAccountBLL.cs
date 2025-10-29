@@ -1,8 +1,8 @@
-﻿using CharityDonation.Data.Models;
-using CharityDonation.Data;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Donation.Data;
+using Donation.Data.Models;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
     public class OrgBankAccountBLL
     {

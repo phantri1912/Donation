@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "Trang Chủ";
+    // Giả sử bạn đã có biến này trong View để Client-side có thể dùng
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<div class="container mt-5">
+    <hr class="my-4" />
+
+    <div class="card shadow-sm p-4">
+        <h4 class="mb-3">Thử nghiệm Chat Trực tuyến</h4>
+        <div id="status" class="mb-3 text-muted">Trạng thái: <span class="text-warning">Đang kết nối...</span></div>
+
+        <div id="messages" class="border rounded p-3 mb-3 bg-light" style="max-height: 400px; overflow-y: auto;">
+        </div>
+
+        <div class="input-group mb-3">
+            <input type="text" id="receiverIdInput" class="form-control me-2" placeholder="ID người nhận..." style="max-width: 150px;">
+            <input type="text" id="contentInput" class="form-control" placeholder="Nội dung tin nhắn..." />
+            <button onclick="sendMessage()" class="btn btn-primary ms-2">Gửi</button>
+        </div>
+    </div>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="alert alert-success text-center mt-3" role="alert">
+            Chào mừng trở lại, <strong>@User.Identity.Name</strong>!
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center mt-3" role="alert">
+            <a asp-controller="Account" asp-action="Login" class="alert-link">Đăng nhập</a> để bắt đầu chat.
+        </div>
+    }
+</div>
+
+<script>
+    const socket = new WebSocket("wss://localhost:7052/ws");
+    const messagesDiv = document.getElementById('messages');
+    const receiverIdInput = document.getElementById('receiverIdInput');
+    const contentInput = document.getElementById('contentInput');
+    const statusDiv = document.getElementById('status');
+
+    // LẤY ID NGƯỜI DÙNG HIỆN TẠI TỪ RAZOR
+    const currentUserId = @(Html.Raw(currentUserId != null ? currentUserId : "null"));
+    async function loadChatHistory(receiverId) {
+        if (!receiverId) return;
+
+        // Gọi API để lấy lịch sử chat
+        // (Bạn cần xây dựng API này ở Bước 4)
+        const response = await fetch(`/api/Chat/History/${receiverId}`);
+        const messages = await response.json();
+
+        messagesDiv.innerHTML = ''; // Xóa tin nhắn cũ trước khi tải lại
+
+        messages.forEach(msg => {
+            const isMyMessage = (msg.senderId === currentUserId);
+            const messageHtml = `
+                <div class="d-flex ${isMyMessage ? 'justify-content-end' : ''} mb-2">
+                    <div class="card p-2 shadow-sm" style="max-width: 70%; ${isMyMessage ? 'background-color: #d1e7dd;' : 'background-color: #f8f9fa;'}">
+                        <strong>${isMyMessage ? 'Bạn' : `User ${msg.senderId}`}:</strong> ${msg.content}
+                    </div>
+                </div>
+            `;
+            messagesDiv.innerHTML += messageHtml;
+        });
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    socket.onopen = function(e) {
+        statusDiv.innerHTML = "Trạng thái: <span class='text-success'>ĐÃ KẾT NỐI</span>";
+        // Tải lịch sử chat khi kết nối thành công
+        
+    };
+    
+
+    socket.onmessage = function(event) {
+        try {
+             const receiverId = receiverIdInput.value;
+        if (receiverId) {
+            loadChatHistory(parseInt(receiverId));
+        }
+        console.log("id :", receiverId);
+            const receivedData = JSON.parse(event.data);
+            console.log("Nhận tin nhắn JSON:", receivedData);
+
+            if (receivedData.type === "CHAT") {
+                const senderId = receivedData.senderId || 0;
+                const content = receivedData.content || 'Nội dung rỗng';
+
+                const isMyMessage = (senderId === currentUserId);
+
+                const messageHtml = `
+                    <div class="d-flex ${isMyMessage ? 'justify-content-end' : ''} mb-2">
+                        <div class="card p-2 shadow-sm" style="max-width: 70%; ${isMyMessage ? 'background-color: #d1e7dd;' : 'background-color: #f8f9fa;'}">
+                            <strong>${isMyMessage ? 'Bạn' : `User ${senderId}`}:</strong> ${content}
+                        </div>
+                    </div>
+                `;
+                messagesDiv.innerHTML += messageHtml;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            } else {
+                console.log("Nhận tin nhắn JSON khác:", receivedData);
+            }
+        } catch (e) {
+            console.error("Lỗi phân tích JSON:", event.data, e);
+        }
+    };
+
+    function sendMessage() {
+        const receiverId = parseInt(receiverIdInput.value);
+        const content = contentInput.value;
+
+        if (socket.readyState === WebSocket.OPEN && content) {
+            const messageObject = {
+                type: "CHAT",
+                receiverId: receiverId,
+                content: content
+            };
+
+            socket.send(JSON.stringify(messageObject));
+            contentInput.value = '';
+        } else {
+            alert("Vui lòng nhập nội dung tin nhắn.");
+        }
+    }
+</script>

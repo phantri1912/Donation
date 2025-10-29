@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using CharityDonation.Data.Models;
+using Donation.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CharityDonation.Data;
+namespace Donation.Data;
 
 public partial class GrabTuThienContext : DbContext
 {
@@ -16,11 +16,15 @@ public partial class GrabTuThienContext : DbContext
     {
     }
 
-    public virtual DbSet<Donation> Donations { get; set; }
+    public virtual DbSet<Conversation> Conversations { get; set; }
+
+    public virtual DbSet<Models.Donation> Donations { get; set; }
 
     public virtual DbSet<Feedback> Feedbacks { get; set; }
 
     public virtual DbSet<Guest> Guests { get; set; }
+
+    public virtual DbSet<Message> Messages { get; set; }
 
     public virtual DbSet<Organization> Organizations { get; set; }
 
@@ -46,11 +50,39 @@ public partial class GrabTuThienContext : DbContext
 
     public virtual DbSet<WalletTransaction> WalletTransactions { get; set; }
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Data Source=Laptop-p2bhoif3;Initial Catalog=GrabTuThien;Integrated Security=True;Encrypt=True;Trust Server Certificate=True");
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Donation>(entity =>
+        modelBuilder.Entity<Conversation>(entity =>
         {
-            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB2E1BA39C");
+            entity.HasKey(e => e.ConversationId).HasName("PK__Conversa__C050D897BE7E1109");
+
+            entity.ToTable("Conversation");
+
+            entity.HasIndex(e => new { e.User1Id, e.User2Id }, "UQ_Conversation_Pair").IsUnique();
+
+            entity.Property(e => e.ConversationId).HasColumnName("ConversationID");
+            entity.Property(e => e.StartedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.Property(e => e.User1Id).HasColumnName("User1ID");
+            entity.Property(e => e.User2Id).HasColumnName("User2ID");
+
+            entity.HasOne(d => d.User1).WithMany(p => p.ConversationUser1s)
+                .HasForeignKey(d => d.User1Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Conversation_User1");
+
+            entity.HasOne(d => d.User2).WithMany(p => p.ConversationUser2s)
+                .HasForeignKey(d => d.User2Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Conversation_User2");
+        });
+
+        modelBuilder.Entity<Models.Donation>(entity =>
+        {
+            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB5BE3B317");
 
             entity.ToTable("Donation");
 
@@ -79,7 +111,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<Feedback>(entity =>
         {
-            entity.HasKey(e => e.FeedbackId).HasName("PK__Feedback__6A4BEDF606BDE71B");
+            entity.HasKey(e => e.FeedbackId).HasName("PK__Feedback__6A4BEDF6BC7375AF");
 
             entity.ToTable("Feedback");
 
@@ -106,7 +138,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<Guest>(entity =>
         {
-            entity.HasKey(e => e.GuestId).HasName("PK__Guest__0C423C324FF35574");
+            entity.HasKey(e => e.GuestId).HasName("PK__Guest__0C423C3285E6D4C4");
 
             entity.ToTable("Guest");
 
@@ -116,9 +148,34 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.FullName).HasMaxLength(100);
         });
 
+        modelBuilder.Entity<Message>(entity =>
+        {
+            entity.HasKey(e => e.MessageId).HasName("PK__Message__C87C037C3184E379");
+
+            entity.ToTable("Message");
+
+            entity.HasIndex(e => new { e.ConversationId, e.SentAt }, "IX_Message_Conversation");
+
+            entity.Property(e => e.MessageId).HasColumnName("MessageID");
+            entity.Property(e => e.ConversationId).HasColumnName("ConversationID");
+            entity.Property(e => e.MessageType).HasMaxLength(50);
+            entity.Property(e => e.SenderId).HasColumnName("SenderID");
+            entity.Property(e => e.SentAt).HasDefaultValueSql("(sysutcdatetime())");
+
+            entity.HasOne(d => d.Conversation).WithMany(p => p.Messages)
+                .HasForeignKey(d => d.ConversationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Message_Conversation");
+
+            entity.HasOne(d => d.Sender).WithMany(p => p.Messages)
+                .HasForeignKey(d => d.SenderId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Message_Sender");
+        });
+
         modelBuilder.Entity<Organization>(entity =>
         {
-            entity.HasKey(e => e.OrganizationId).HasName("PK__Organiza__CADB0B720DF760B7");
+            entity.HasKey(e => e.OrganizationId).HasName("PK__Organiza__CADB0B7202E579AC");
 
             entity.ToTable("Organization");
 
@@ -140,7 +197,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<OrganizationBankAccount>(entity =>
         {
-            entity.HasKey(e => e.OrgBankAccountId).HasName("PK__Organiza__0DAFB86FBD1CF98B");
+            entity.HasKey(e => e.OrgBankAccountId).HasName("PK__Organiza__0DAFB86FA842F020");
 
             entity.ToTable("OrganizationBankAccount");
 
@@ -158,7 +215,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<Project>(entity =>
         {
-            entity.HasKey(e => e.ProjectId).HasName("PK__Project__761ABED0777E40BA");
+            entity.HasKey(e => e.ProjectId).HasName("PK__Project__761ABED04C111E05");
 
             entity.ToTable("Project");
 
@@ -174,6 +231,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasDefaultValue(1)
                 .HasColumnName("ProjectStatusID");
             entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
 
             entity.HasOne(d => d.Organization).WithMany(p => p.Projects)
                 .HasForeignKey(d => d.OrganizationId)
@@ -188,15 +246,20 @@ public partial class GrabTuThienContext : DbContext
                 .HasForeignKey(d => d.ProjectTypeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Project_Type");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Projects)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Project_User");
         });
 
         modelBuilder.Entity<ProjectStatus>(entity =>
         {
-            entity.HasKey(e => e.ProjectStatusId).HasName("PK__ProjectS__F3B67D2D435AFF1F");
+            entity.HasKey(e => e.ProjectStatusId).HasName("PK__ProjectS__F3B67D2DD3052952");
 
             entity.ToTable("ProjectStatus");
 
-            entity.HasIndex(e => e.StatusName, "UQ__ProjectS__05E7698A24D4050B").IsUnique();
+            entity.HasIndex(e => e.StatusName, "UQ__ProjectS__05E7698A84E469D3").IsUnique();
 
             entity.Property(e => e.ProjectStatusId).HasColumnName("ProjectStatusID");
             entity.Property(e => e.StatusName).HasMaxLength(50);
@@ -204,11 +267,11 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<ProjectType>(entity =>
         {
-            entity.HasKey(e => e.ProjectTypeId).HasName("PK__ProjectT__6F245E4379475436");
+            entity.HasKey(e => e.ProjectTypeId).HasName("PK__ProjectT__6F245E43FFD69C84");
 
             entity.ToTable("ProjectType");
 
-            entity.HasIndex(e => e.TypeName, "UQ__ProjectT__D4E7DFA86CFF039E").IsUnique();
+            entity.HasIndex(e => e.TypeName, "UQ__ProjectT__D4E7DFA88ADDBDE5").IsUnique();
 
             entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
             entity.Property(e => e.TypeName).HasMaxLength(100);
@@ -216,11 +279,11 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<Role>(entity =>
         {
-            entity.HasKey(e => e.RoleId).HasName("PK__Role__8AFACE3AA9847AC8");
+            entity.HasKey(e => e.RoleId).HasName("PK__Role__8AFACE3AA45D555B");
 
             entity.ToTable("Role");
 
-            entity.HasIndex(e => e.RoleName, "UQ__Role__8A2B616004409274").IsUnique();
+            entity.HasIndex(e => e.RoleName, "UQ__Role__8A2B6160D36CDD7A").IsUnique();
 
             entity.Property(e => e.RoleId).HasColumnName("RoleID");
             entity.Property(e => e.RoleName).HasMaxLength(50);
@@ -228,7 +291,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<Transaction>(entity =>
         {
-            entity.HasKey(e => e.TransactionId).HasName("PK__Transact__55433A4BACA21EFC");
+            entity.HasKey(e => e.TransactionId).HasName("PK__Transact__55433A4B3EA3368F");
 
             entity.ToTable("Transaction");
 
@@ -255,7 +318,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<TransactionProof>(entity =>
         {
-            entity.HasKey(e => e.ProofId).HasName("PK__Transact__E33C702CA437C5E6");
+            entity.HasKey(e => e.ProofId).HasName("PK__Transact__E33C702C99336279");
 
             entity.ToTable("TransactionProof");
 
@@ -272,11 +335,11 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<TransactionStatus>(entity =>
         {
-            entity.HasKey(e => e.TransactionStatusId).HasName("PK__Transact__57B5E1A3FCEA789F");
+            entity.HasKey(e => e.TransactionStatusId).HasName("PK__Transact__57B5E1A31F5ECD8F");
 
             entity.ToTable("TransactionStatus");
 
-            entity.HasIndex(e => e.StatusName, "UQ__Transact__05E7698A67460FAA").IsUnique();
+            entity.HasIndex(e => e.StatusName, "UQ__Transact__05E7698AE2148EE5").IsUnique();
 
             entity.Property(e => e.TransactionStatusId).HasColumnName("TransactionStatusID");
             entity.Property(e => e.StatusName).HasMaxLength(50);
@@ -284,11 +347,11 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<UserAccount>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__UserAcco__1788CCAC0A996D35");
+            entity.HasKey(e => e.UserId).HasName("PK__UserAcco__1788CCAC33FF96FF");
 
             entity.ToTable("UserAccount");
 
-            entity.HasIndex(e => e.Email, "UQ__UserAcco__A9D10534BA99D1FB").IsUnique();
+            entity.HasIndex(e => e.Email, "UQ__UserAcco__A9D10534A4D06BFD").IsUnique();
 
             entity.HasIndex(e => e.Phone, "UX_User_Phone")
                 .IsUnique()
@@ -305,7 +368,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<UserRole>(entity =>
         {
-            entity.HasKey(e => new { e.UserId, e.RoleId }).HasName("PK__UserRole__AF27604F4451DEAA");
+            entity.HasKey(e => new { e.UserId, e.RoleId }).HasName("PK__UserRole__AF27604F5817D919");
 
             entity.ToTable("UserRole");
 
@@ -326,7 +389,7 @@ public partial class GrabTuThienContext : DbContext
 
         modelBuilder.Entity<WalletTransaction>(entity =>
         {
-            entity.HasKey(e => e.WalletTransactionId).HasName("PK__WalletTr__7184AECFBAC2ACCC");
+            entity.HasKey(e => e.WalletTransactionId).HasName("PK__WalletTr__7184AECFB3461A01");
 
             entity.ToTable("WalletTransaction");
 

@@ -1,8 +1,8 @@
-using CharityDonation.Services;
-using CharityDonation.Data;
 using Microsoft.AspNetCore.Mvc;
+using Donation.Data;
+using Donation.Services;
 
-namespace CharityDonation.Areas.Admin.Controllers
+namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
     public class HomeController : Controller

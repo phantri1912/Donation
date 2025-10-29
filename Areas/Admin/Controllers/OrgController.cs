@@ -1,11 +1,11 @@
-﻿using CharityDonation.ViewModels;
-using CharityDonation.Data.Models;
-using CharityDonation.Data;
-using CharityDonation.Services;
+﻿using Donation.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Donation.ViewModels;
+using Donation.Data.Models;
+using Donation.Services;
 
-namespace CharityDonation.Areas.Admin.Controllers
+namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
     public class OrgController : Controller
