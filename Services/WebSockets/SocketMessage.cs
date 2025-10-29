@@ -15,6 +15,11 @@ namespace Donation.Services.WebSockets
 
         [JsonPropertyName("content")]
         public string Content { get; set; }
+        [JsonPropertyName("fileName")]
+        public string? FileName { get; set; }
+
+        [JsonPropertyName("mimeType")]
+        public string? MimeType { get; set; }
 
         // Thêm các thuộc tính sau để lưu trữ thông tin về cuộc trò chuyện và thời gian gửi
         [JsonPropertyName("conversationId")]
@@ -29,6 +34,8 @@ namespace Donation.Services.WebSockets
     public enum MessageType
     {
         CHAT,
+        IMAGE,
+        FILE,
         PING,
         PONG
     }

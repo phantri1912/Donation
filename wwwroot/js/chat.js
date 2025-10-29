@@ -1,10 +1,14 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+﻿
+document.addEventListener('DOMContentLoaded', () => {
     // === 1. KHOI TAO BIEN & KET NOI WEBSOCKET ===
     const messagesDiv = document.getElementById('messages');
     const inboxList = document.getElementById('inboxList');
     const messageInput = document.getElementById('messageInput');
     const sendButton = document.getElementById('sendButton');
+    const imageButton = document.getElementById('imageButton');
     const chatPartnerName = document.getElementById('chatPartnerName');
+    const fileInput = document.getElementById('fileInput');
+    //const currentUserId = parseInt(document.getElementById('currentUserId').value);
 
     let currentPartnerId = null;
 
@@ -15,10 +19,10 @@
     socket.onmessage = (event) => {
         try {
             const data = JSON.parse(event.data);
-            if (data.type == 'CHAT' ) {
-;              
-                displayMessage(data);
-            }
+            console.log(data);
+            console.log(currentUserId);
+             display(data);
+            
         } catch (e) {
             console.error('Loi JSON:', event.data, e);
         }
@@ -43,10 +47,13 @@
         if (!partnerId) return;
         try {
             const res = await fetch(`/api/Chat/History/${partnerId}`);
+            
+            
             const messages = await res.json();
+           
 
             messagesDiv.innerHTML = '';
-            messages.forEach(msg => displayMessage(msg));
+            messages.forEach(msg => display(msg));
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         } catch (e) {
             console.error('Loi khi tai lich su:', e);
@@ -54,6 +61,16 @@
     }
 
     // === 5. HIEN THI TIN NHAN ===
+    function display(msg) {
+        const type = msg.type || msg.messageType;  // dung cho ca truong hop tu WS va DB
+        
+
+        if (type === 'CHAT') {
+            displayMessage(msg);
+        } else if (type === 'IMAGE') {
+            displayImageMessage(msg);
+        }
+    }
     function displayMessage(msg) {
         const isMyMessage = (msg.senderId === currentUserId);
         const side = isMyMessage ? 'right' : 'left';
@@ -64,6 +81,23 @@
             <div class="chat-message ${side}">
                 <div class="chat-bubble ${bubbleClass}">
                     <strong>${senderName}:</strong> ${msg.content}
+                    <div class="chat-time">${new Date(msg.sentAt).toLocaleTimeString()}</div>
+                </div>
+            </div>
+        `;
+        messagesDiv.innerHTML += messageHtml;
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    function displayImageMessage(msg) {
+        const isMyMessage = (msg.senderId === currentUserId);
+        const side = isMyMessage ? 'right' : 'left';
+        const bubbleClass = isMyMessage ? 'right' : 'left';
+        const senderName = isMyMessage ? 'Bạn' : `User ${msg.senderId}`;
+        const messageHtml = `
+            <div class="chat-message ${side}">
+                <div class="chat-bubble ${bubbleClass}">
+                    <strong>${senderName}:</strong> <br/>
+                    <img src="${msg.content}" alt="Image" style="max-width: 200px; max-height: 200px;"/>
                     <div class="chat-time">${new Date(msg.sentAt).toLocaleTimeString()}</div>
                 </div>
             </div>
@@ -89,10 +123,36 @@
         };
 
         if (socket.readyState === WebSocket.OPEN) {
+            console.log(JSON.stringify(messageObject));
             socket.send(JSON.stringify(messageObject));
             messageInput.value = '';
         } else {
             console.error('WebSocket chua mo.');
         }
     }
+    // === 7. GUI ANH ===
+    imageButton.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        console.log("da vao", fileInput);
+        const file = fileInput.files[0];
+
+        if (!file || !currentPartnerId) return;
+        const meta = {
+            type: "IMAGE",
+            senderId: currentUserId,
+            receiverId: currentPartnerId,
+            fileName: file.name,
+        };
+        console.log(meta);
+        socket.send(JSON.stringify(meta));
+        const reader = new FileReader();
+        reader.onload = () => {
+           
+             console.log(reader.result) 
+             socket.send(reader.result); // gửi nhị phân
+        };
+
+        reader.readAsArrayBuffer(file);
+        fileInput.value = '';
+    });
 });

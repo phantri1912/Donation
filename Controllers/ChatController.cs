@@ -40,7 +40,7 @@ public class ChatController : ControllerBase
         var messages = await _dbContext.Messages
             .Where(m => m.ConversationId == conversation.ConversationId)
             .OrderBy(m => m.SentAt)
-            .Select(m => new { m.Content, m.SenderId, m.SentAt })
+            .Select(m => new { m.Content, m.SenderId, m.SentAt , m.MessageType })
             .ToListAsync();
 
         return Ok(messages);

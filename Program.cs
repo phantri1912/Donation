@@ -74,8 +74,10 @@ app.Use(async (context, next) =>
     // Chỉ xử lý các yêu cầu đến endpoint "/ws" và là WebSocket request
     if (context.Request.Path == "/ws")
     {
+        Console.WriteLine("1");
         if (context.WebSockets.IsWebSocketRequest)
         {
+            Console.WriteLine("2");
             var user = context.User;
             var userIdString = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -91,11 +93,12 @@ app.Use(async (context, next) =>
 
             using (var webSocket = await context.WebSockets.AcceptWebSocketAsync())
             {
+                Console.WriteLine("3");
                 // Thêm WebSocket vào Manager
                 connectionManager.AddSocket(userId, webSocket);
 
                 // Lắng nghe và xử lý tin nhắn
-                await HandleWebSocketMessages(webSocket, userId, connectionManager);
+                await HandleWebSocketMessages(context, webSocket, userId, connectionManager);
             }
         }
         else
@@ -128,79 +131,155 @@ if (!app.Environment.IsDevelopment())
 app.Run();
 
 // Hàm xử lý chính cho WebSocket
-async Task HandleWebSocketMessages(WebSocket webSocket, int userId, IWebSocketConnectionManager connectionManager)
+async Task HandleWebSocketMessages(HttpContext context, WebSocket webSocket, int userId, IWebSocketConnectionManager connectionManager)
 {
-    var buffer = new byte[1024 * 4];
+    var buffer = new byte[1024 * 8];
     var receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+    Console.WriteLine("🔹 WebSocket started for user " + userId);
+
+    // Bộ nhớ tạm để lưu metadata của file đang chờ
+    Dictionary<int, PendingFileInfo> pendingFiles = new();
 
     while (!receiveResult.CloseStatus.HasValue)
     {
-        // 1. Tạo scope cho DbContext
-        using (var scope = app.Services.CreateScope())
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<GrabTuThienContext>();
+
+        using var ms = new MemoryStream();
+        do
         {
-            var dbContext = scope.ServiceProvider.GetRequiredService<GrabTuThienContext>();
-            
-            var receivedJson = Encoding.UTF8.GetString(buffer, 0, receiveResult.Count);
-            
-            SocketMessage incomingMessage;
+            ms.Write(buffer, 0, receiveResult.Count);
+            if (receiveResult.EndOfMessage) break;
+            receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+        }
+        while (!receiveResult.CloseStatus.HasValue);
+
+        // --- 1️⃣ Nếu là tin nhắn dạng Text (metadata hoặc chat)
+        if (receiveResult.MessageType == WebSocketMessageType.Text)
+        {
+            var text = Encoding.UTF8.GetString(ms.ToArray());
             try
             {
-                // Sử dụng JsonSerializerOptions để tự động xử lý PascalCase/camelCase
-                incomingMessage = JsonSerializer.Deserialize<SocketMessage>(
-                    receivedJson, 
+                var meta = JsonSerializer.Deserialize<SocketMessage>(
+                    text,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
                 );
-                incomingMessage.SenderId = userId;
-                incomingMessage.SentAt = DateTime.UtcNow;
+                meta.SenderId = userId;
+                meta.SentAt = DateTime.UtcNow;
+
+                if (meta.Type == MessageType.CHAT)
+                {
+                    await SaveChatMessage(dbContext, meta, webSocket, connectionManager);
+                }
+                else if (meta.Type == MessageType.IMAGE || meta.Type == MessageType.FILE)
+                {
+                    pendingFiles[userId] = new PendingFileInfo
+                    {
+                        Metadata = meta,
+                        Timestamp = DateTime.UtcNow
+                    };
+                    Console.WriteLine($"🟡 Metadata file nhận từ user {userId}: {meta.FileName}");
+                }
             }
-            catch (JsonException)
+            catch
             {
+                Console.WriteLine("❌ Không parse được JSON");
+            }
+        }
+        // --- 2️⃣ Nếu là dữ liệu Binary (ảnh hoặc file)
+        else if (receiveResult.MessageType == WebSocketMessageType.Binary)
+        {
+            if (!pendingFiles.TryGetValue(userId, out var info))
+            {
+                Console.WriteLine($"⚠️ Nhận binary mà không có metadata — bỏ qua (user {userId})");
                 receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
                 continue;
             }
 
-            if (incomingMessage.Type == MessageType.CHAT)
-            {
-                // 2. Tìm hoặc tạo ConversationId
-                var conversationId = await GetOrCreateConversation(dbContext, incomingMessage.SenderId, incomingMessage.ReceiverId);
-                
-                // 3. Lưu tin nhắn vào database
-                var message = new Message
-                {
-                    ConversationId = conversationId,
-                    SenderId = incomingMessage.SenderId,
-                    Content = incomingMessage.Content,
-                    SentAt = incomingMessage.SentAt,
-                    IsRead = false
-                };
-                dbContext.Messages.Add(message);
-                await dbContext.SaveChangesAsync();
-                
-                // Cập nhật ConversationId cho tin nhắn gửi đi
-                incomingMessage.ConversationId = conversationId;
+            var meta = info.Metadata;
+            var uploads = Path.Combine("wwwroot", "uploads");
+            Directory.CreateDirectory(uploads);
 
-                // 4. Định tuyến và gửi tin nhắn (logic giữ nguyên)
-                var messageToSendJson = JsonSerializer.Serialize(incomingMessage, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
-                var messageToSendBytes = Encoding.UTF8.GetBytes(messageToSendJson);
+            var ext = Path.GetExtension(meta.FileName ?? ".png");
+            var fileName = $"{Guid.NewGuid()}{ext}";
+            var filePath = Path.Combine(uploads, fileName);
 
-                var receiverSocket = connectionManager.GetSocketById(incomingMessage.ReceiverId);
-                if (receiverSocket != null && receiverSocket.State == WebSocketState.Open)
-                {
-                    await receiverSocket.SendAsync(
-                        new ArraySegment<byte>(messageToSendBytes, 0, messageToSendBytes.Length),
-                        receiveResult.MessageType, true, CancellationToken.None);
-                }
-                await webSocket.SendAsync(
-                    new ArraySegment<byte>(messageToSendBytes, 0, messageToSendBytes.Length),
-                    receiveResult.MessageType, true, CancellationToken.None);
-            }
+            await File.WriteAllBytesAsync(filePath, ms.ToArray());
+
+            meta.Content = $"/uploads/{fileName}";
+            meta.SentAt = DateTime.UtcNow;
+
+            await SaveAndBroadcastImage(dbContext, meta, webSocket, connectionManager);
+            pendingFiles.Remove(userId);
+
+            Console.WriteLine($"✅ Đã lưu file {fileName} từ user {userId}");
         }
+
         receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
     }
+
     await connectionManager.RemoveSocket(userId);
+    Console.WriteLine($"🔻 WebSocket đóng: user {userId}");
 }
 
-// Thêm hàm hỗ trợ GetOrCreateConversation vào Program.cs
+
+// === HÀM LƯU VÀ GỬI TIN NHẮN TEXT ===
+async Task SaveChatMessage(GrabTuThienContext db, SocketMessage msg, WebSocket socket, IWebSocketConnectionManager mgr)
+{
+    var conversationId = await GetOrCreateConversation(db, msg.SenderId, msg.ReceiverId);
+    var message = new Message
+    {
+        ConversationId = conversationId,
+        SenderId = msg.SenderId,
+        Content = msg.Content,
+        MessageType = msg.Type.ToString(),
+        SentAt = msg.SentAt,
+        IsRead = false
+    };
+    db.Messages.Add(message);
+    await db.SaveChangesAsync();
+
+    msg.ConversationId = conversationId;
+    var json = JsonSerializer.Serialize(msg, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+    var bytes = Encoding.UTF8.GetBytes(json);
+
+    var receiverSocket = mgr.GetSocketById(msg.ReceiverId);
+    if (receiverSocket != null && receiverSocket.State == WebSocketState.Open)
+        await receiverSocket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+
+    await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+}
+
+
+// === HÀM LƯU VÀ GỬI TIN NHẮN ẢNH ===
+async Task SaveAndBroadcastImage(GrabTuThienContext db, SocketMessage msg, WebSocket socket, IWebSocketConnectionManager mgr)
+{
+    var conversationId = await GetOrCreateConversation(db, msg.SenderId, msg.ReceiverId);
+    var message = new Message
+    {
+        ConversationId = conversationId,
+        SenderId = msg.SenderId,
+        Content = msg.Content,
+        MessageType = msg.Type.ToString(),
+        SentAt = msg.SentAt,
+        IsRead = false
+    };
+    db.Messages.Add(message);
+    await db.SaveChangesAsync();
+
+    msg.ConversationId = conversationId;
+    var json = JsonSerializer.Serialize(msg, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+    var bytes = Encoding.UTF8.GetBytes(json);
+
+    var receiverSocket = mgr.GetSocketById(msg.ReceiverId);
+    if (receiverSocket != null && receiverSocket.State == WebSocketState.Open)
+        await receiverSocket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+
+    await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+}
+
+
+// === HÀM HỖ TRỢ ===
 async Task<int> GetOrCreateConversation(GrabTuThienContext dbContext, int userId1, int userId2)
 {
     var idA = Math.Min(userId1, userId2);
@@ -216,4 +295,12 @@ async Task<int> GetOrCreateConversation(GrabTuThienContext dbContext, int userId
         await dbContext.SaveChangesAsync();
     }
     return conversation.ConversationId;
+}
+
+
+// === CLASS PHỤ ===
+class PendingFileInfo
+{
+    public SocketMessage Metadata { get; set; }
+    public DateTime Timestamp { get; set; }
 }

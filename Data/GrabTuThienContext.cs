@@ -158,6 +158,7 @@ public partial class GrabTuThienContext : DbContext
 
             entity.Property(e => e.MessageId).HasColumnName("MessageID");
             entity.Property(e => e.ConversationId).HasColumnName("ConversationID");
+            entity.Property(e => e.MessageType).HasMaxLength(50);
             entity.Property(e => e.SenderId).HasColumnName("SenderID");
             entity.Property(e => e.SentAt).HasDefaultValueSql("(sysutcdatetime())");
 

@@ -17,6 +17,8 @@ public partial class Message
 
     public bool IsRead { get; set; }
 
+    public string? MessageType { get; set; }
+
     public virtual Conversation Conversation { get; set; } = null!;
 
     public virtual UserAccount Sender { get; set; } = null!;
