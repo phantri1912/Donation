@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BCrypt.Net;
 using Donation.Data;
-using Donation.ViewModels; // Thư viện Băm Mật khẩu
+using Donation.ViewModels;
 
 namespace Donation.Controllers
 {

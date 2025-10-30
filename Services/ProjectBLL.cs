@@ -6,7 +6,7 @@ namespace Donation.Services
 {
     public interface IProjectBLL 
     {
-        public Task<Project?> getProjectByNameAsync(string projectName);
+        public Task<Project?> GetProjectByNameAsync(string projectName);
         public Task<List<Project>> GetProjectByTypeAsync(string type);
         public Task<Project?> GetProjectByIdAsync(int projectId);
         public Task<List<Project>> GetAllProjectsAsync();
@@ -25,7 +25,7 @@ namespace Donation.Services
             projectTypeBLL = _projectTypeBLL;
         }
 
-        public async Task<Project?> getProjectByNameAsync(string projectName)
+        public async Task<Project?> GetProjectByNameAsync(string projectName)
         {
             return await db.Projects.FirstOrDefaultAsync(p => p.ProjectName == projectName);
         }

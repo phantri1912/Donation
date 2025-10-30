@@ -43,7 +43,7 @@ namespace Donation.Areas.Admin.Controllers
                     return View("Index", model);
                 }
 
-                var projects = await _projectBLL.getProjectByNameAsync(viewModel.newProject.ProjectName);
+                var projects = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
                 if (projects != null)
                 {
                     ViewBag.Error = "Dự án đã tồn tại";
@@ -92,7 +92,7 @@ namespace Donation.Areas.Admin.Controllers
                     model.newProject = viewModel.newProject;
                     return View("Index", model);
                 }
-                var projects = await _projectBLL.getProjectByNameAsync(viewModel.newProject.ProjectName);
+                var projects = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
                 if (projects != null && projects.ProjectId != viewModel.newProject.ProjectId)
                 {
                     ViewBag.Error = "Dự án đã tồn tại";
