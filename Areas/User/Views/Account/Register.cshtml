@@ -1,0 +1,172 @@
+﻿@using CharityDonation.ViewModels
+@model RegisterViewModel
+@{
+    ViewBag.Title = "Đăng ký";
+}
+
+<div class="register-container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card register-card shadow-lg border-0 p-5 text-center animate__animated animate__fadeIn">
+        <div class="icon-wrapper mx-auto mb-4">
+            <i class="bi bi-person-plus-fill text-primary fs-1"></i>
+        </div>
+
+        <h2 class="fw-bold mb-3 text-dark">Tạo tài khoản mới</h2>
+        <p class="text-muted mb-4">Tham gia <strong>ChariTeam</strong> và bắt đầu hành trình thiện nguyện của bạn 💙</p>
+
+        <form method="post" asp-action="Register" class="text-start mx-auto" style="max-width: 420px;">
+            @Html.AntiForgeryToken()
+
+            <div class="form-floating mb-3">
+                <input asp-for="FullName" class="form-control" placeholder="Họ và tên" required />
+                <label asp-for="FullName"><i class="bi bi-person me-2"></i>Họ và tên</label>
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Email" class="form-control" placeholder="Email" type="email" required />
+                <label asp-for="Email"><i class="bi bi-envelope me-2"></i>Email</label>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="form-floating mb-3 position-relative">
+                <input asp-for="Password" class="form-control" type="password" placeholder="Mật khẩu" id="password" required />
+                <label asp-for="Password"><i class="bi bi-lock me-2"></i>Mật khẩu</label>
+                <button type="button" class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-3"
+                        id="togglePassword">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-floating mb-3 position-relative">
+                <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Xác nhận mật khẩu" id="confirmPassword" required />
+                <label asp-for="ConfirmPassword"><i class="bi bi-lock-fill me-2"></i>Xác nhận mật khẩu</label>
+                <button type="button" class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-3"
+                        id="toggleConfirmPassword">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Address" class="form-control" placeholder="Địa chỉ" />
+                <label asp-for="Address"><i class="bi bi-geo-alt me-2"></i>Địa chỉ</label>
+                <span asp-validation-for="Address" class="text-danger small"></span>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input asp-for="Phone" class="form-control" placeholder="Số điện thoại" />
+                <label asp-for="Phone"><i class="bi bi-telephone me-2"></i>Số điện thoại</label>
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-gradient w-100 py-2 fw-semibold">
+                <i class="bi bi-person-check me-2"></i>Đăng ký
+            </button>
+        </form>
+
+        <div class="mt-4 text-muted small">
+            Đã có tài khoản?
+            <a asp-action="Login" asp-controller="Account" class="text-decoration-none fw-semibold text-primary">Đăng nhập ngay</a>
+        </div>
+    </div>
+</div>
+
+<!-- 🌟 CSS -->
+<style>
+    body {
+        background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .register-card {
+        max-width: 500px;
+        border-radius: 18px;
+        background: #fff;
+        transition: all 0.4s ease;
+    }
+
+        .register-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .icon-wrapper {
+        background: linear-gradient(135deg, #0d6efd, #20c997);
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+    }
+
+    .form-control {
+        border: 2px solid #dee2e6;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.2);
+        }
+
+    .btn-gradient {
+        background: linear-gradient(45deg, #0d6efd, #20c997);
+        border: none;
+        color: #fff;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(13, 110, 253, 0.3);
+        }
+
+    #togglePassword, #toggleConfirmPassword {
+        border-radius: 50%;
+        height: 34px;
+        width: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+<!-- 👁 Toggle Password Scripts -->
+@section Scripts {
+    <script>
+        const togglePassword = document.getElementById("togglePassword");
+        const toggleConfirm = document.getElementById("toggleConfirmPassword");
+        const pwd = document.getElementById("password");
+        const confirm = document.getElementById("confirmPassword");
+
+        togglePassword.addEventListener("click", () => {
+            const icon = togglePassword.querySelector("i");
+            if (pwd.type === "password") {
+                pwd.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            } else {
+                pwd.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        });
+
+        toggleConfirm.addEventListener("click", () => {
+            const icon = toggleConfirm.querySelector("i");
+            if (confirm.type === "password") {
+                confirm.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            } else {
+                confirm.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        });
+    </script>
+
+    <partial name="_ValidationScriptsPartial" />
+}

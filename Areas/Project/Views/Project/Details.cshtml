@@ -1,0 +1,141 @@
+﻿@model CharityDonation.Data.Models.Project
+@{
+    ViewBag.Title = "Chi tiết dự án";
+}
+
+<div class="project-details-container py-5">
+    <div class="project-card shadow-lg border-0 mx-auto">
+        <div class="row g-0">
+            <!-- Ảnh dự án -->
+            <div class="col-md-6 position-relative">
+                <img src="@(Model.Image != null ? $"data:image/jpeg;base64,{Convert.ToBase64String(Model.Image)}" : "/images/no-image.jpg")"
+                      alt="@Model.ProjectName"
+                      class="img-fluid project-image" />
+
+                <div class="image-overlay">
+                    <div class="overlay-text">
+                        <i class="bi bi-heart-fill text-danger fs-2 me-2"></i>
+                        <span class="fw-semibold">Chung tay cùng @Model.ProjectName</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin dự án -->
+            <div class="col-md-6 p-5 d-flex flex-column justify-content-center">
+                <h2 class="fw-bold text-primary mb-3">@Model.ProjectName</h2>
+                <p class="text-muted mb-4">@Model.Description</p>
+
+                <div class="fund-info bg-light rounded-3 p-3 mb-4">
+                    <p class="mb-2 fw-semibold text-dark">
+                        🎯 Mục tiêu: <span class="text-primary">@String.Format("{0:N0}", Model.Fund) VNĐ</span>
+                    </p>
+                    <p class="mb-0 fw-semibold text-success">
+                        💚 Đã nhận: @String.Format("{0:N0}", Model.TotalDonated) VNĐ
+                    </p>
+                    <p class="mt-2 text-muted small">
+                        Số tiền quyên góp tối thiểu: <strong>1 USD</strong>
+                    </p>
+                </div>
+
+                <div class="d-flex gap-3 mt-3">
+                    <a href="@Url.Action("Donate", "Project", new { area = "Project", id = Model.ProjectId })"
+                       class="btn btn-gradient px-4 py-2 flex-grow-1">
+                        <i class="bi bi-cash-coin me-2"></i>Quyên góp ngay
+                    </a>
+
+                    <a href="@Url.Action("Index", "Project", new { area = "Project" })"
+                       class="btn btn-outline-secondary px-4 py-2 flex-grow-1">
+                        <i class="bi bi-arrow-left-circle me-1"></i> Quay lại danh sách
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🌈 CSS nâng cấp -->
+<style>
+    body {
+        background: linear-gradient(135deg, #f8f9fc 0%, #eef3fa 100%);
+    }
+
+    .project-details-container {
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .project-card {
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fff;
+        max-width: 1000px;
+        transition: all 0.4s ease;
+    }
+
+        .project-card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            transform: translateY(-3px);
+        }
+
+    .project-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .project-card:hover .project-image {
+        transform: scale(1.05);
+    }
+
+    .image-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+        display: flex;
+        align-items: end;
+        justify-content: start;
+        padding: 1.5rem;
+    }
+
+    .overlay-text {
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+    }
+
+    .fund-info {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-gradient {
+        background: linear-gradient(45deg, #0d6efd, #20c997);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-gradient:hover {
+            box-shadow: 0 6px 18px rgba(13, 110, 253, 0.3);
+            transform: translateY(-2px);
+        }
+
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+</style>

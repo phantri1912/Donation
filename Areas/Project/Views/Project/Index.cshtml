@@ -1,0 +1,117 @@
+﻿@model List<CharityDonation.Data.Models.Project>
+
+@{
+    ViewData["Title"] = "Project";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4 fw-bold text-primary">
+        <i class="bi bi-card-checklist me-2"></i>Project List
+    </h1>
+
+    <div class="card shadow-lg border-0 mt-4">
+        <div class="card-body">
+            <table id="datatablesSimple" class="table align-middle table-hover table-striped mb-0">
+                <thead class="table-primary text-center">
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Fund</th>
+                        <th>TotalDonated</th>
+                        <th>Start date</th>
+                        <th>End date</th>
+                        <th>Organization</th>
+                        <th>Area</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model ?? Enumerable.Empty<CharityDonation.Data.Models.Project>())
+                    {
+                        <tr class="align-middle">
+                            <td class="fw-semibold">@item.ProjectName</td>
+
+                            <!-- Ưu tiên hiển thị tên nếu navigation property có -->
+                            <td>@(item.ProjectType?.TypeName ?? item.ProjectTypeId.ToString())</td>
+
+                            <td class="text-muted">
+                                @Html.Raw((item.Description ?? "").Length > 120
+                                         ? (item.Description.Substring(0, 120) + "...")
+                                         : item.Description)
+                            </td>
+
+                            <td class="text-success fw-bold">@string.Format("{0:N0}", item.Fund)</td>
+                            <td class="text-danger fw-bold">@string.Format("{0:N0}", item.TotalDonated)</td>
+
+                            <td>@item.StartTime?.ToString("yyyy-MM-dd")</td>
+                            <td>@item.EndTime?.ToString("yyyy-MM-dd")</td>
+
+                            <td>@(item.Organization?.Name ?? item.OrganizationId?.ToString())</td>
+
+                            <td>@item.Address</td>
+
+                            <td class="text-center">
+                                <a asp-area="Project"
+                                   asp-controller="Project"
+                                   asp-action="Details"
+                                   asp-route-id="@item.ProjectId"
+                                   class="btn btn-outline-primary btn-sm px-3 rounded-pill">
+                                    <i class="bi bi-eye-fill me-1"></i> Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 🎨 CSS nâng cấp nhẹ -->
+<style>
+    /* Card sang trọng hơn */
+    .card {
+        border-radius: 14px;
+        transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+    /* Bảng trông tinh tế */
+    table thead th {
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05rem;
+        font-weight: 600;
+    }
+
+    table tbody tr:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s;
+    }
+
+    table td, table th {
+        vertical-align: middle !important;
+    }
+
+    /* Nút chi tiết */
+    .btn-outline-primary {
+        transition: all 0.2s ease;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: #0d6efd;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+    /* Tiêu đề */
+    h1 {
+        border-left: 4px solid #0d6efd;
+        padding-left: 10px;
+    }
+</style>

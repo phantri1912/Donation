@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Donation.Areas.Admin.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class StatisticController : Controller
     {
         private readonly GrabTuThienContext db;

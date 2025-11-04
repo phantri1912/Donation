@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 using Donation.ViewModels;
 using Donation.Data;
 using Donation.Services;
@@ -8,6 +9,7 @@ using Donation.Data.Models;
 namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class ProjectController : Controller
     {
         public readonly IProjectBLL _projectBLL;
@@ -31,6 +33,7 @@ namespace Donation.Areas.Admin.Controllers
         {
             try
             {
+                // Kiểm tra đầu vào
                 if (viewModel.newProject == null ||
                     viewModel.newProject.ProjectTypeId == 0 ||
                     viewModel.newProject.OrganizationId == 0 ||
@@ -52,7 +55,8 @@ namespace Donation.Areas.Admin.Controllers
                     return View("Index", model);
                 }
 
-                Project project = new Project()
+                // Lưu dự án mới
+                var project = new Data.Models.Project()
                 {
                     Description = viewModel.newProject.Description,
                     ProjectTypeId = viewModel.newProject.ProjectTypeId,
@@ -72,7 +76,8 @@ namespace Donation.Areas.Admin.Controllers
             }
             catch (Exception ex)
             {
-                throw new Exception(ex.Message);
+                TempData["ErrorMessage"] = "Có lỗi xảy ra: " + ex.Message;
+                return RedirectToAction("Index");
             }
         }
 

@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Donation.ViewModels;
 using Donation.Data.Models;
 using Donation.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class OrgController : Controller
     {
         private readonly IOrganizationBLL _organizationBLL;

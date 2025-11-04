@@ -1,0 +1,188 @@
+﻿@model CharityDonation.Data.Models.Project
+@{
+    ViewBag.Title = "Quyên góp cho " + Model.ProjectName;
+    bool isLoggedIn = ViewBag.IsLoggedIn ?? false;
+}
+
+<div class="donate-container py-5">
+    <div class="donate-card shadow-lg p-5 mx-auto">
+        <div class="text-center mb-4">
+            <div class="donate-icon mb-3">
+                <i class="bi bi-heart-fill text-danger fs-1"></i>
+            </div>
+            <h2 class="fw-bold text-primary mb-2">Quyên góp cho dự án</h2>
+            <h3 class="fw-semibold text-dark">@Model.ProjectName</h3>
+            <p class="text-muted">@Model.Description</p>
+        </div>
+
+        <div class="donate-form mt-4">
+            @if (isLoggedIn)
+            {
+                <!-- ✅ Nếu đã đăng nhập -->
+                <form asp-area="User" asp-controller="Payment" asp-action="DonateToProject" method="post" class="needs-validation">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="projectId" value="@Model.ProjectId" />
+
+                    <div class="form-floating mb-3">
+                        <input type="number" class="form-control" id="amount" name="amount"
+                               min="1000" step="1000" required placeholder="Nhập số tiền muốn quyên góp" />
+                        <label for="amount">Số tiền (VNĐ)</label>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input type="checkbox" class="form-check-input" id="anonymous" name="anonymous" />
+                        <label class="form-check-label text-muted" for="anonymous">Donate ẩn danh</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-2">
+                        <i class="bi bi-wallet2 me-2"></i>Xác nhận quyên góp từ ví
+                    </button>
+                </form>
+            }
+            else
+            {
+                <!-- 💳 Nếu chưa đăng nhập -->
+                <form asp-area="User" asp-controller="Payment" asp-action="DonateWithPayPal" method="post" class="needs-validation">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="projectId" value="@Model.ProjectId" />
+
+                    <div class="form-floating mb-3">
+                        <input type="number" class="form-control" id="amount" name="amount"
+                               min="10000" step="1000" required placeholder="Nhập số tiền muốn quyên góp" />
+                        <label for="amount">Nhập số tiền muốn quyên góp (VNĐ)</label>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input type="checkbox" class="form-check-input" id="anonymous" name="anonymous" />
+                        <label class="form-check-label text-muted" for="anonymous">Donate ẩn danh</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-2">
+                        <i class="bi bi-paypal me-2"></i>Quyên góp qua PayPal
+                    </button>
+
+                    <p class="text-muted small mt-2 text-center">
+                        Bạn chưa đăng nhập, khoản donate này sẽ được xử lý trực tiếp qua PayPal.
+                    </p>
+                </form>
+            }
+        </div>
+
+        <div class="text-center mt-4">
+            <a asp-action="Details" asp-controller="Project" asp-area="Project" asp-route-id="@Model.ProjectId"
+               class="btn btn-outline-secondary px-4">
+                <i class="bi bi-arrow-left-circle me-1"></i> Quay lại dự án
+            </a>
+        </div>
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger mt-4 shadow-sm text-center">@TempData["ErrorMessage"]</div>
+        }
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success mt-4 shadow-sm text-center">@TempData["SuccessMessage"]</div>
+        }
+    </div>
+</div>
+
+<!-- 🌈 CSS Nâng cấp đồ họa -->
+<style>
+    body {
+        background: linear-gradient(135deg, #f9fafc 0%, #eef2f9 100%);
+    }
+
+    .donate-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .donate-card {
+        max-width: 600px;
+        background: #fff;
+        border-radius: 18px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .donate-card::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -40%;
+            width: 180%;
+            height: 180%;
+            background: radial-gradient(circle at center, rgba(13,110,253,0.05) 0%, transparent 70%);
+            z-index: 0;
+            transition: 0.4s ease;
+        }
+
+        .donate-card:hover::before {
+            transform: scale(1.1);
+            opacity: 0.8;
+        }
+
+        .donate-card h2, .donate-card h3, .donate-card p, form, .btn {
+            position: relative;
+            z-index: 2;
+        }
+
+    .donate-icon {
+        animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(45deg, #0d6efd, #20c997);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.3);
+        }
+
+    .form-floating input {
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        box-shadow: none;
+        transition: all 0.2s ease;
+    }
+
+        .form-floating input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 10px rgba(13, 110, 253, 0.2);
+        }
+
+    {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+
+    }
+
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+</style>

@@ -1,68 +1,59 @@
 ﻿@using Donation.ViewModels
 @model IEnumerable<DonateHistoryVM>
 @{
-	ViewData["Title"] = "Donate History";
+    ViewData["Title"] = "Donate History";
 }
 
 <div class="container-fluid px-4">
-	<h1 class="mt-4">Donate History</h1>
+    <h1 class="mt-4">Donate History</h1>
 
-	<div class="card mb-4">
-		<div class="card-header">
-			<i class="fas fa-table me-1"></i>
-			DataTable Example
-		</div>
-		<div class="card-body">
-			<table id="datatablesSimple">
-				<thead>
-					<tr>
-						<th>DonateId</th>
-						<th>UserName</th>
-						<th>Email</th>
-						<th>ProjectName</th>
-						<th>Amount</th>
-						<th>DonateAt</th>
-					</tr>
-				</thead>
-				<tfoot>
-					<tr>
-						<th>DonateId</th>
-						<th>UserName</th>
-						<th>Email</th>
-						<th>ProjectName</th>
-						<th>Amount</th>
-						<th>DonateAt</th>
-					</tr>
-				</tfoot>
-				<tbody>
-					@foreach (var item in Model)
-					{
-						<tr>
-							<td>@item.DonateId</td>
-							@if (item.User == null)
-							{
-								@if (item.Guest != null)
-								{
-									<td>@item.Guest.FullName</td>
-									<td>@item.Guest.Email</td>
-								}
-								else
-								{
-									<td>Unknown</td>
-								}
-							}
-							else
-							{
-								<td>@item.User.FullName</td>
-								<td>@item.User.Email</td>
-							}
-							<td>@item.Project?.ProjectName</td>
-							<td>@item.Amount</td>
-							<td>@item.DonateDate</td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div>
-	</div>
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table me-1"></i>
+            DataTable Example
+        </div>
+        <div class="card-body">
+            <table id="datatablesSimple">
+                <thead>
+                    <tr>
+                        <th>DonateId</th>
+                        <th>UserName</th>
+                        <th>Email</th>
+                        <th>ProjectName</th>
+                        <th>Amount</th>
+                        <th>DonateAt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.DonateId</td>
+                            @if (item.User == null)
+                            {
+                                @if (item.Guest != null)
+                                {
+                                    <td>@item.Guest.FullName</td>
+                                    <td>@item.Guest.Email</td>
+                                }
+                                else
+                                {
+                                    <td>Unknown</td>
+                                    <td>Unknown</td>
+                                }
+                            }
+                            else
+                            {
+                                <td>@item.User.FullName</td>
+                                <td>@item.User.Email</td>
+                            }
+                            <td>@item.Project?.ProjectName</td>
+                            <td>@item.Amount</td>
+                            <td>@item.DonateDate</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

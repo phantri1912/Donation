@@ -1,11 +1,13 @@
-﻿using Donation.ViewModels;
-using Donation.Data;
-using Donation.Services;
+﻿using CharityDonation.Data;
+using CharityDonation.Services;
+using CharityDonation.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class AccountController : Controller
     {
         private readonly GrabTuThienContext _context;
