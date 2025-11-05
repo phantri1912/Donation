@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace CharityDonation.Data.Models;
+namespace Donation.Data.Models;
 
 public partial class ProjectType
 {

@@ -1,37 +1,31 @@
-﻿using CharityDonation.ViewModels;
-using CharityDonation.Data.Models;
-using CharityDonation.Data;
-using CharityDonation.Services;
+﻿using Donation.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Donation.ViewModels;
+using Donation.Data.Models;
+using Donation.Services;
 
-namespace CharityDonation.Areas.Admin.Controllers
+namespace Donation.Areas.Admin.Controllers
 {
     [Area("Admin")]
     public class OrgController : Controller
     {
-        private readonly GrabTuThienContext db;
-        private readonly OrganizationBLL organizationBLL;
-        private readonly BuildOrganizationBLL buildOrganizationVM;
-        public OrgController(GrabTuThienContext _context)
+        private readonly IOrganizationBLL _organizationBLL;
+        private readonly IBuildOrganizationBLL _buildOrganizationBLL;
+        public OrgController(IOrganizationBLL organizationBLL, IBuildOrganizationBLL buildOrganizationBLL)
         {
-            db = _context;
-            organizationBLL = new OrganizationBLL(db);
-            buildOrganizationVM = new BuildOrganizationBLL(organizationBLL);
+            _organizationBLL = organizationBLL;
+            _buildOrganizationBLL = buildOrganizationBLL;
         }
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var model = await buildOrganizationVM.BuildOrganizationPageVM();
+            var model = await _buildOrganizationBLL.BuildOrganization();
             return View(model);
-        }
-        [HttpGet]
-        public IActionResult AddOrg()
-        {
-            return View();
         }
 
         [HttpPost]
+        [ActionName("AddOrg")]
         public async Task<IActionResult> AddOrgAsync(OrgPageVM viewModel, IFormFile? LogoFile)
         {
             try
@@ -46,7 +40,7 @@ namespace CharityDonation.Areas.Admin.Controllers
                     return View("AddOrg");
                 }
 
-                var orgs = await organizationBLL.getOrgByNameAsync(viewModel.newOrg.Name);
+                var orgs = await _organizationBLL.getOrgByNameAsync(viewModel.newOrg.Name);
                 if (orgs != null)
                 {
                     ViewBag.Error = "Tổ chức đã tồn tại";
@@ -71,10 +65,10 @@ namespace CharityDonation.Areas.Admin.Controllers
                     Phone = viewModel.newOrg.Phone,
                     Email = viewModel.newOrg.Email,
                     Logo = viewModel.newOrg.Logo,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = viewModel.newOrg.CreateAt,
                 };
 
-                await organizationBLL.AddOrganizationAsync(organization);
+                await _organizationBLL.AddOrganizationAsync(organization);
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
@@ -82,17 +76,54 @@ namespace CharityDonation.Areas.Admin.Controllers
                 throw new Exception(ex.Message);
             }
         }
-        [HttpGet]
-        public IActionResult DeleteOrg()
+        [HttpPost]
+        [ActionName("EditOrg")]
+        public async Task<IActionResult> EditOrgAsync(OrgPageVM viewModel, IFormFile? LogoFile)
         {
-            return View();
+            try
+            {
+                if (viewModel.newOrg == null ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Name) ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Address) ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Phone) ||
+                    string.IsNullOrWhiteSpace(viewModel.newOrg.Email))
+                {
+                    ViewBag.Error = "Vui lòng nhập đầy đủ thông tin";
+                    return View("Index");
+                }
+                if (LogoFile != null && LogoFile.Length > 0)
+                {
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        await LogoFile.CopyToAsync(memoryStream);
+                        viewModel.newOrg.Logo = memoryStream.ToArray();
+                    }
+                }
+                Organization organization = new Organization
+                {
+                    OrganizationId = viewModel.newOrg.OrganizationId,
+                    Name = viewModel.newOrg.Name!,
+                    Address = viewModel.newOrg.Address,
+                    Phone = viewModel.newOrg.Phone,
+                    Email = viewModel.newOrg.Email,
+                    Logo = viewModel.newOrg.Logo,
+                    CreatedAt = viewModel.newOrg.CreateAt
+                };
+                await _organizationBLL.UpdateOrganizationAsync(organization);
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
         }
         [HttpPost]
+        [ActionName("DeleteOrg")]
         public async Task<IActionResult> DeleteOrgAsync(int organizationId)
         {
             try
             {
-                await organizationBLL.DeleteOrganizationAsync(organizationId);
+                await _organizationBLL.DeleteOrganizationAsync(organizationId);
                 return RedirectToAction("Index");
             }
             catch (Exception ex)

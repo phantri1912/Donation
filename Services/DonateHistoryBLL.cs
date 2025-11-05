@@ -1,7 +1,7 @@
-﻿using CharityDonation.Data;
-using CharityDonation.ViewModels;
+﻿using Donation.Data;
+using Donation.ViewModels;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
     public class DonateHistoryBLL
     {

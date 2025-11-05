@@ -1,23 +1,23 @@
-﻿using CharityDonation.ViewModels;
+﻿using Donation.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
-    public interface IBuildOrganizationVM
+    public interface IBuildOrganizationBLL
     {
-        BuildOrganizationBLL BuildOrganizationPageVM();
+        public Task<OrgPageVM> BuildOrganization();
     }
-    public class BuildOrganizationBLL
+    public class BuildOrganizationBLL : IBuildOrganizationBLL
     {
-        private readonly OrganizationBLL organizationBLL;
-        public BuildOrganizationBLL(OrganizationBLL organizationBLL)
+        private readonly IOrganizationBLL _organizationBLL;
+        public BuildOrganizationBLL(IOrganizationBLL organizationBLL)
         {
-            this.organizationBLL = organizationBLL;
+            _organizationBLL = organizationBLL;
         }
-        public async Task<OrgPageVM> BuildOrganizationPageVM()
+        public async Task<OrgPageVM> BuildOrganization()
         {
             // Lấy dữ liệu từ DB (I/O-bound) bằng async
-            var organizationsData = await organizationBLL.GetAllOrganizationsAsync();
+            var organizationsData = await _organizationBLL.GetAllOrganizationsAsync();
             // Chuyển đổi trong memory (CPU-bound)
             var organizations = organizationsData.Select(o => new OrganizationVM
             {
@@ -31,6 +31,7 @@ namespace CharityDonation.Services
 
             return new OrgPageVM
             {
+                newOrg = new OrganizationVM(),
                 OrgList = organizations
             };
         }

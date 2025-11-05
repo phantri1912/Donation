@@ -1,4 +1,4 @@
-﻿@using CharityDonation.ViewModels
+﻿@using Donation.ViewModels
 @model ProjectPageVM
 <!-- Modal -->
 <div class="modal fade" id="myModal" tabindex="-1">
@@ -49,8 +49,8 @@
 					</select>
 					<span asp-validation-for="newProject.ProjectStatusId" class="text-danger"></span>
 
-					<button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-					<button name="btnSubmit" asp-controller="Project" asp-action="AddProject" class="btn btn-primary">Submit</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="submit" name="btnSubmit" class="btn btn-primary">Submit</button>
 				</form>
 			</div>
 		</div>

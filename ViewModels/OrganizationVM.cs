@@ -1,4 +1,4 @@
-﻿namespace CharityDonation.ViewModels
+﻿namespace Donation.ViewModels
 {
     public class OrganizationVM
     {
@@ -8,5 +8,6 @@
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public byte[]? Logo { get; set; }
-    }
+        public DateTime CreateAt { get; set; } = DateTime.Now;
+        }
 }

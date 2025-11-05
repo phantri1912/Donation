@@ -1,9 +1,8 @@
-﻿using CharityDonation.Data;
-using CharityDonation.Data.Models;
-using CharityDonation.ViewModels;
+﻿using Donation.Data;
+using Donation.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
     public class UserAccountBLL
     {

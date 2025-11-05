@@ -1,16 +1,31 @@
-﻿using CharityDonation.Data;
-using CharityDonation.Data.Models;
-using CharityDonation.ViewModels;
+﻿using Donation.Data;
+using Donation.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
-    public class ProjectBLL(GrabTuThienContext context)
+    public interface IProjectBLL 
     {
-        public readonly GrabTuThienContext db = context;
+        public Task<Project?> GetProjectByNameAsync(string projectName);
+        public Task<List<Project>> GetProjectByTypeAsync(string type);
+        public Task<Project?> GetProjectByIdAsync(int projectId);
+        public Task<List<Project>> GetAllProjectsAsync();
+        public Task AddProjectAsync(Project project);
+        public Task UpdateProjectAsync(Project project);
+        public Task DeleteProjectAsync(int projectId);
+        public Task ChangeStatusAsync(int projectId, int statusId);
+    }
+    public class ProjectBLL : IProjectBLL
+    {
+        public readonly GrabTuThienContext db;
         public readonly ProjectTypeBLL? projectTypeBLL;
+        public ProjectBLL(GrabTuThienContext _context, ProjectTypeBLL? _projectTypeBLL = null)
+        {
+            db = _context;
+            projectTypeBLL = _projectTypeBLL;
+        }
 
-        public async Task<Project?> getProjectByNameAsync(string projectName)
+        public async Task<Project?> GetProjectByNameAsync(string projectName)
         {
             return await db.Projects.FirstOrDefaultAsync(p => p.ProjectName == projectName);
         }

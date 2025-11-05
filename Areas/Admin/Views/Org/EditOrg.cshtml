@@ -1,0 +1,36 @@
+﻿@using Donation.ViewModels
+@model OrgPageVM
+<div class="modal fade" id="myEditModal" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Edit organization</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<div class="modal-body">
+				<form asp-action="EditOrg" name="myForm" method="post" enctype="multipart/form-data">
+					<input asp-for="newOrg.OrganizationId" type="hidden" />
+					
+					<label asp-for="newOrg.Name">Organization Name:</label>
+					<input asp-for="newOrg.Name" type="text" class="form-control">
+
+					<label asp-for="newOrg.Address">Address:</label>
+					<input asp-for="newOrg.Address" type="text" class="form-control">
+
+					<label asp-for="newOrg.Phone">Phone:</label>
+					<input asp-for="newOrg.Phone" type="number" class="form-control">
+
+					<label asp-for="newOrg.Email">Email:</label>
+					<input asp-for="newOrg.Email" type="text" class="form-control">
+
+					<label asp-for="newOrg.Logo">Image:</label>
+					<input asp-for="newOrg.Logo" name="LogoFile" type="file" class="form-control">
+
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="submit" name="btnSubmit" class="btn btn-primary">Submit</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+

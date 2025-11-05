@@ -1,6 +1,6 @@
-﻿using CharityDonation.Data.Models;
+﻿using Donation.Data.Models;
 
-namespace CharityDonation.ViewModels
+namespace Donation.ViewModels
 {
     public class DonateHistoryVM
     {

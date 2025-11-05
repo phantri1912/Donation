@@ -1,10 +1,14 @@
-﻿using CharityDonation.Data.Models;
-using CharityDonation.Data;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Donation.Data;
+using Donation.Data.Models;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
-    public class ProjectStatusBLL
+    public interface IProjectStatusBLL
+    {
+        public Task<List<ProjectStatus>> GetAllProjectStatusAsync();
+    }
+    public class ProjectStatusBLL : IProjectStatusBLL
     {
         private readonly GrabTuThienContext db;
         public ProjectStatusBLL(GrabTuThienContext context)

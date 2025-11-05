@@ -1,4 +1,4 @@
-﻿@using CharityDonation.ViewModels
+﻿@using Donation.ViewModels
 @model OrgPageVM
 @{
 	ViewData["Title"] = "Organization";
@@ -21,7 +21,6 @@
 						<th>Phone</th>
 						<th>Email</th>
 						<th></th>
-						<th></th>
 					</tr>
 				</thead>
 				<tfoot>
@@ -31,25 +30,45 @@
 						<th>Phone</th>
 						<th>Email</th>
 						<th></th>
-						<th></th>
 					</tr>
 				</tfoot>
 				<tbody>
-					@foreach (var item in Model.OrgList ?? Enumerable.Empty<CharityDonation.ViewModels.OrganizationVM>())
+					@foreach (var item in Model.OrgList ?? Enumerable.Empty<OrganizationVM>())
 					{
 						<tr>
 							<td>@item.Name</td>
 							<td>@item.Address</td>
 							<td>@item.Phone</td>
 							<td>@item.Email</td>
-							<td>@item.Logo</td>
 							<td>
-								<form asp-action="DeleteOrg" method="post" style="display:inline;">
-									<input type="hidden" name="organizationId" value="@item.OrganizationId" />
-									<button type="submit" class="btn btn-danger btn-sm">
-										Delete
+								<div class="dropdown">
+									<button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+										Action
 									</button>
-								</form>
+									<ul class="dropdown-menu">
+										<li>
+											<a href="#" class="dropdown-item btn-edit"
+											   data-bs-toggle="modal"
+											   data-bs-target="#myEditModal"
+											   data-id="@item.OrganizationId"
+											   data-name="@item.Name"
+											   data-address="@item.Address"
+											   data-phone="@item.Phone"
+											   data-email="@item.Email"
+											   data-logo="@item.Logo">
+											Edit
+											</a>
+										</li>
+										<li>
+											<form asp-action="DeleteOrg" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa tổ chức này?');">
+												<input type="hidden" name="organizationId" value="@item.OrganizationId" />
+												<button type="submit" class="dropdown-item text-danger">
+													<i class="bi bi-trash3 me-2"></i>Delete
+												</button>
+											</form>
+										</li>
+									</ul>
+								</div>
 							</td>
 						</tr>
 					}
@@ -59,3 +78,20 @@
 	</div>
 </div>
 @await Html.PartialAsync("AddOrg", Model)
+@await Html.PartialAsync("EditOrg", Model)
+
+@section Scripts {
+	<script>
+		$(document).ready(function () {
+			$('.btn-edit').on('click', function (e) {
+				e.preventDefault();
+				var modal = $('#myEditModal');
+				modal.find('#newOrg_OrganizationId').val($(this).data('id'));
+				modal.find('#newOrg_Name').val($(this).data('name'));
+				modal.find('#newOrg_Address').val($(this).data('address'));
+				modal.find('#newOrg_Phone').val($(this).data('phone'));
+				modal.find('#newOrg_Email').val($(this).data('email'));
+			});
+		});
+	</script>
+}

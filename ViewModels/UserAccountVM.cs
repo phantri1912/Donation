@@ -1,4 +1,4 @@
-﻿namespace CharityDonation.ViewModels
+﻿namespace Donation.ViewModels
 {
     public class UserAccountVM
     {

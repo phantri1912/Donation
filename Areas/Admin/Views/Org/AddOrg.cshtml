@@ -1,4 +1,4 @@
-﻿@using CharityDonation.ViewModels
+﻿@using Donation.ViewModels
 @model OrgPageVM
 <div class="modal fade" id="myModal" tabindex="-1">
 	<div class="modal-dialog">
@@ -8,7 +8,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 			</div>
 			<div class="modal-body">
-				<form asp-action="AddOrg" name="myForm">
+				<form asp-action="AddOrg" name="myForm" method="post" enctype="multipart/form-data">
 					<label asp-for="newOrg.Name">Organization Name:</label>
 					<input asp-for="newOrg.Name" type="text" class="form-control">
 
@@ -22,10 +22,10 @@
 					<input asp-for="newOrg.Email" type="text" class="form-control">
 
 					<label asp-for="newOrg.Logo">Image:</label>
-					<input asp-for="newOrg.Logo" type="file" class="form-control">
+					<input asp-for="newOrg.Logo" name="LogoFile" type="file" class="form-control">
 
-					<button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-					<button name="btnSubmit" asp-action="AddOrg" class="btn btn-primary">Submit</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="submit" name="btnSubmit" class="btn btn-primary">Submit</button>
 				</form>
 			</div>
 		</div>
