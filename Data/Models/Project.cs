@@ -7,8 +7,6 @@ public partial class Project
 {
     public int ProjectId { get; set; }
 
-    public int UserId { get; set; }
-
     public int ProjectTypeId { get; set; }
 
     public string ProjectName { get; set; } = null!;
@@ -44,5 +42,4 @@ public partial class Project
 
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 
-    public virtual UserAccount User { get; set; } = null!;
 }

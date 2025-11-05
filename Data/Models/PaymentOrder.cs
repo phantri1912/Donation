@@ -1,7 +1,7 @@
 ﻿// Models/PaymentOrder.cs
 using System;
 
-namespace CharityDonation.Data.Models
+namespace Donation.Data.Models
 {
     public class PaymentOrder
     {

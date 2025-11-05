@@ -105,7 +105,7 @@ namespace Donation.Areas.Admin.Controllers
                     model.newProject = viewModel.newProject;
                     return View("Index", model);
                 }
-                var project = new Project()
+                var project = new Donation.Data.Models.Project()
                 {
                     ProjectId = viewModel.newProject.ProjectId,
                     Description = viewModel.newProject.Description,

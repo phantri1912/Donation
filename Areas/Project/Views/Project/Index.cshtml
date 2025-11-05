@@ -1,4 +1,5 @@
-﻿@model List<CharityDonation.Data.Models.Project>
+﻿@model IEnumerable<Donation.Data.Models.Project>
+
 
 @{
     ViewData["Title"] = "Project";
@@ -27,7 +28,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model ?? Enumerable.Empty<CharityDonation.Data.Models.Project>())
+                    @foreach (var item in Model ?? Enumerable.Empty<Donation.Data.Models.Project>())
                     {
                         <tr class="align-middle">
                             <td class="fw-semibold">@item.ProjectName</td>

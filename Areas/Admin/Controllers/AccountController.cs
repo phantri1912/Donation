@@ -1,6 +1,6 @@
-﻿using CharityDonation.Data;
-using CharityDonation.Services;
-using CharityDonation.ViewModels;
+﻿using Donation.Data;
+using Donation.Services;
+using Donation.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

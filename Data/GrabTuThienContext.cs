@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Donation.Data.Models;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.Extensions.Configuration;
 namespace Donation.Data;
 
 public partial class GrabTuThienContext : DbContext
@@ -18,9 +18,6 @@ public partial class GrabTuThienContext : DbContext
 
     public virtual DbSet<Conversation> Conversations { get; set; }
     public virtual DbSet<Data.Models.Donation> Donations { get; set; }
-
-    public virtual DbSet<Models.Donation> Donations { get; set; }
-
     public virtual DbSet<Data.Models.DonationMoney> DonationMoneys { get; set; }
     public virtual DbSet<Feedback> Feedbacks { get; set; }
 
@@ -58,9 +55,19 @@ public partial class GrabTuThienContext : DbContext
     //public virtual DbSet<WalletTransaction> WalletTransactions { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=Laptop-p2bhoif3;Initial Catalog=GrabTuThien;Integrated Security=True;Encrypt=True;Trust Server Certificate=True");
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            // Đọc chuỗi kết nối từ appsettings.json
+            var config = new ConfigurationBuilder()
+                .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .Build();
 
+            var connectionString = config.GetConnectionString("DefaultConnection");
+            optionsBuilder.UseSqlServer(connectionString);
+        }
+    }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Conversation>(entity =>
@@ -86,8 +93,6 @@ public partial class GrabTuThienContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Conversation_User2");
         });
-
-        modelBuilder.Entity<Models.Donation>(entity =>
         modelBuilder.Entity<Models.Donation>(entity =>
         {
             entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB5BE3B317");
@@ -282,7 +287,6 @@ public partial class GrabTuThienContext : DbContext
                 .HasDefaultValue(1)
                 .HasColumnName("ProjectStatusID");
             entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
-            entity.Property(e => e.UserId).HasColumnName("UserID");
 
             entity.HasOne(d => d.Organization).WithMany(p => p.Projects)
                 .HasForeignKey(d => d.OrganizationId)
@@ -298,10 +302,6 @@ public partial class GrabTuThienContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Project_Type");
 
-            entity.HasOne(d => d.User).WithMany(p => p.Projects)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Project_User");
         });
 
         modelBuilder.Entity<ProjectStatus>(entity =>
@@ -469,27 +469,6 @@ public partial class GrabTuThienContext : DbContext
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_UserRole_User");
-        });
-
-        modelBuilder.Entity<WalletTransaction>(entity =>
-        {
-            entity.HasKey(e => e.WalletTransactionId).HasName("PK__WalletTr__7184AECFB3461A01");
-
-            entity.ToTable("WalletTransaction");
-
-            entity.Property(e => e.WalletTransactionId).HasColumnName("WalletTransactionID");
-            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-            entity.Property(e => e.ReferenceId)
-                .HasMaxLength(100)
-                .HasColumnName("ReferenceID");
-            entity.Property(e => e.TransactionType).HasMaxLength(50);
-            entity.Property(e => e.UserId).HasColumnName("UserID");
-
-            entity.HasOne(d => d.User).WithMany(p => p.WalletTransactions)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Wallet_User");
         });
 
         

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using CharityDonation.Data.Models;
+using Donation.Data.Models;
 
 public partial class Deposit
 {

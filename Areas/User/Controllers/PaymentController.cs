@@ -1,15 +1,15 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using CharityDonation.Data;
-using CharityDonation.Data.Models;
+using Donation.Data;
+using Donation.Data.Models;
 using PayPalCheckoutSdk.Core;
 using PayPalCheckoutSdk.Orders;
 using PayPalHttp;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
-namespace CharityDonation.Areas.User.Controllers
+namespace Donation.Areas.User.Controllers
 {
     [Area("User")]
     [Authorize(Roles = "User")]
@@ -134,7 +134,7 @@ namespace CharityDonation.Areas.User.Controllers
             }
 
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            int? userId = string.IsNullOrEmpty(userIdClaim) ? (int?)null : int.Parse(userIdClaim);
+            int? userId = string.IsNullOrEmpty(userIdClaim) ? null : int.Parse(userIdClaim);
 
             var rate = GetVndToUsdRate();
             var amountUsd = Math.Round(amount / rate, 2, MidpointRounding.AwayFromZero);

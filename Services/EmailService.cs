@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using MimeKit;
 using MimeKit.Text;
 
-namespace CharityDonation.Services
+namespace Donation.Services
 {
     public class EmailSettings
     {

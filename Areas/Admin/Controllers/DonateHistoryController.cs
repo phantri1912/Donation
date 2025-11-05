@@ -1,5 +1,5 @@
-﻿using CharityDonation.Data;
-using CharityDonation.Services;
+﻿using Donation.Data;
+using Donation.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

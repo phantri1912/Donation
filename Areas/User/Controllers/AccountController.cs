@@ -1,13 +1,14 @@
-﻿using CharityDonation.Data;
-using CharityDonation.Data.Models;
-using CharityDonation.Services;
-using CharityDonation.ViewModels;
+﻿using Donation.ViewModels;
+using Donation.Data;
+using Donation.Data.Models;
+using Donation.Services;
+using Donation.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
-namespace CharityDonation.Areas.User.Controllers
+namespace Donation.Areas.User.Controllers
 {
     [Area("User")]
     [Route("User/[controller]/[action]")]

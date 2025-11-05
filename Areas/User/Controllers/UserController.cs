@@ -1,5 +1,5 @@
-﻿using CharityDonation.Data;
-using CharityDonation.ViewModels;
+﻿using Donation.Data;
+using Donation.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using CharityDonation.ViewModels;
+using Donation.ViewModels;
 namespace Donation.Areas.User.Controllers
 {
     [Area("User")]

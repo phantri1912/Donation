@@ -139,7 +139,6 @@ namespace Donation.Controllers
                     {
                         UserId = newUser.UserId, // Dùng UserId
                         RoleId = userRole.RoleId, // Dùng RoleId
-                        AssignedAt = DateTime.UtcNow
                     });
                     await _context.SaveChangesAsync();
                 }

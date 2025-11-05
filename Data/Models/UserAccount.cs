@@ -33,10 +33,6 @@ public partial class UserAccount
     public virtual ICollection<Feedback> FeedbackToUsers { get; set; } = new List<Feedback>();
 
     public virtual ICollection<Message> Messages { get; set; } = new List<Message>();
-
-    public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
-
-    public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
     public virtual ICollection<Deposit> Deposits { get; set; } = new List<Deposit>();
     public virtual ICollection<DonationMoney> DonationMoneys { get; set; } = new List<DonationMoney>();
     public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();

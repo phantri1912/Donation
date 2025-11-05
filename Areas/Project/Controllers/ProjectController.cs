@@ -1,7 +1,7 @@
-﻿using CharityDonation.Data;
+﻿using Donation.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-namespace CharityDonation.Areas.Project.Controllers
+namespace Donation.Areas.Project.Controllers
 {
 
     [Area("Project")]

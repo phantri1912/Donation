@@ -1,4 +1,5 @@
 ﻿using Donation.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,8 +16,9 @@ namespace Donation.Areas.Admin.Controllers
         [HttpGet]
         public IActionResult DonationByMonth()
         {
+            // Explicitly specify the namespace to resolve ambiguity
             var data = db.Donations
-            .AsEnumerable() 
+            .AsEnumerable()
             .GroupBy(d => new { d.CreatedAt.Year, d.CreatedAt.Month })
             .Select(g => new
             {
