@@ -11,6 +11,7 @@ namespace Donation.ViewModels
         public string? ProjectName { get; set; }
         public decimal? Fund { get; set; }
         public byte[]? Image { get; set; }
+        public IFormFile? ImageFile { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
         public int? OrganizationId { get; set; }

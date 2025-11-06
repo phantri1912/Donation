@@ -1,89 +1,102 @@
-﻿@* @model IEnumerable<Donation.ViewModels.DonateHistoryVM> *@
+﻿@using Donation.ViewModels
+@model AdminDashboardVM
+
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
 <div class="container-fluid px-4">
     <h1 class="mt-4">Dashboard</h1>
     <ol class="breadcrumb mb-4">
-        <li class="breadcrumb-item active">statistics</li>
+        <li class="breadcrumb-item active">Statistics Overview</li>
     </ol>
-    <div class="row">
-        <div class="col-xl-6">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-area me-1"></i>
-                    Area Chart Example
+
+    <!-- Tổng quan -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Tổng tiền quyên góp</h6>
+                    <h3 class="card-text text-primary">@Model.TotalAmount.ToString("N0") ₫</h3>
                 </div>
-                <div class="card-body"><canvas id="myAreaChart" width="100%" height="40"></canvas></div>
             </div>
         </div>
-        <div class="col-xl-6">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar me-1"></i>
-                    Bar Chart Example
+
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Số dự án đã nhận tiền</h6>
+                    <h3 class="card-text text-success">@Model.TotalProjects</h3>
                 </div>
-                <div class="card-body"><canvas id="myBarChart" width="100%" height="40"></canvas></div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="container-fluid px-4">
-    <h1 class="mt-4">Donate History</h1>
+    <!-- Biểu đồ -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <i class="fas fa-chart-area me-1"></i> Thống kê quyên góp theo tháng
+        </div>
+        <div class="card-body" style="height:400px;">
+            <canvas id="donationChart" width="100%" height="320"></canvas>
+        </div>
+    </div>
 
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="fas fa-table me-1"></i>
-            DataTable Example
+    <!-- Bảng thống kê theo tháng -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <i class="fas fa-table me-1"></i> Bảng thống kê theo tháng
         </div>
         <div class="card-body">
-            <table id="datatablesSimple">
-                <thead>
+            <table class="table table-bordered table-striped text-center align-middle">
+                <thead class="table-light">
                     <tr>
-                        <th>DonateId</th>
-                        <th>UserName</th>
-                        <th>Email</th>
-                        <th>ProjectName</th>
-                        <th>Amount</th>
-                        <th>DonateAt</th>
+                        <th>Tháng</th>
+                        <th>Số dự án</th>
                     </tr>
                 </thead>
-                <tfoot>
-                    <tr>
-                        <th>DonateId</th>
-                        <th>UserName</th>
-                        <th>Email</th>
-                        <th>ProjectName</th>
-                        <th>Amount</th>
-                        <th>DonateAt</th>
-                    </tr>
-                </tfoot>
                 <tbody>
-                    @foreach (var item in Model)
+                    @for (int i = 0; i < Model.ChartLabels.Count; i++)
+                    {
+                        <tr>
+                            <td>@Model.ChartLabels[i]</td>
+                            <td>@Model.ChartDataProjectCounts[i]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Lịch sử quyên góp -->
+    <div class="card mb-5 shadow-sm">
+        <div class="card-header bg-light">
+            <i class="fas fa-history me-1"></i> Donation History
+        </div>
+        <div class="card-body">
+            <table class="table table-hover table-striped table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Donate ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Project</th>
+                        <th>Amount</th>
+                        <th>Donate Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Donations)
                     {
                         <tr>
                             <td>@item.DonateId</td>
-                            @if (item.User == null)
-                            {
-                                @if (item.Guest != null)
-                                {
-                                    <td>@item.Guest.FullName</td>
-                                    <td>@item.Guest.Email</td>
-                                }
-                                else
-                                {
-                                    <td>Unknown</td>
-                                }
-                            }
-                            else
-                            {
-                                <td>@item.User.FullName</td>
-                                <td>@item.User.Email</td>
-                            }
-                            <td>@item.Project?.ProjectName</td>
-                            <td>@item.Amount</td>
-                            <td>@item.DonateDate</td>
+                            <td>@(item.UserFullName ?? "Unknown")</td>
+                            <td>@item.UserEmail</td>
+                            <td>@item.ProjectName</td>
+                            <td class="text-end">@item.Amount.ToString("N0") ₫</td>
+                            <td>@(item.DonateDate?.ToString("yyyy-MM-dd HH:mm") ?? "")</td>
                         </tr>
                     }
                 </tbody>
@@ -91,3 +104,73 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartLabels ?? new List<string>()));
+            const amounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartDataAmounts ?? new List<decimal>()));
+            const projects = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartDataProjectCounts ?? new List<int>()));
+
+            console.log("Chart labels:", labels);
+            console.log("Amounts:", amounts);
+            console.log("Projects:", projects);
+
+            const ctx = document.getElementById('donationChart').getContext('2d');
+
+            new Chart(ctx, {
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Tổng tiền (₫)',
+                            data: amounts,
+                            yAxisID: 'yAmount',
+                            backgroundColor: 'rgba(54,162,235,0.6)',
+                            borderColor: 'rgba(54,162,235,1)',
+                            borderWidth: 1
+                        },
+                        {
+                            type: 'line',
+                            label: 'Số dự án',
+                            data: projects,
+                            yAxisID: 'yProjects',
+                            borderColor: 'rgba(255,99,132,1)',
+                            backgroundColor: 'rgba(255,99,132,0.2)',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Thống kê theo tháng: Tổng tiền & Số dự án' },
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        yAmount: {
+                            type: 'linear',
+                            position: 'left',
+                            beginAtZero: true,
+                            ticks: {
+                                callback: val => val.toLocaleString() + ' ₫'
+                            }
+                        },
+                        yProjects: {
+                            type: 'linear',
+                            position: 'right',
+                            beginAtZero: true,
+                            grid: { drawOnChartArea: false },
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

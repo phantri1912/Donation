@@ -40,6 +40,19 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("RequireUser", policy => policy.RequireRole("User"));
     options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
 });
+// đăng ký các business services
+builder.Services.AddScoped<IProjectBLL, ProjectBLL>();
+builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();
+
+// <-- thêm dòng này -->
+builder.Services.AddScoped<IOrganizationBLL, OrganizationBLL>();
+
+builder.Services.AddScoped<IBuildOrganizationBLL, BuildOrganizationBLL>();
+builder.Services.AddScoped<IProjectTypeBLL, ProjectTypeBLL>();
+builder.Services.AddScoped<IProjectStatusBLL, ProjectStatusBLL>();
+
+// after configuring DbContext
+builder.Services.AddScoped<DonateHistoryBLL>();
 
 // Email
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));

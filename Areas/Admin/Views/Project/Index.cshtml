@@ -1,122 +1,136 @@
 ﻿@using Donation.ViewModels
 @model ProjectPageVM
 @{
-	ViewData["Title"] = "Project";
+    ViewData["Title"] = "Project";
 }
-<div class="container-fluid px-4">
-	<h1 class="mt-4">Project List</h1>
 
-	<div class="card mb-4">
-		<div class="card-header">
-			<i class="fas fa-table me-1"></i>
-			DataTable Example
-			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-action="AddProject">Add New</a>
-		</div>
-		<div class="card-body">
-			<table id="datatablesSimple">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Type</th>
-						<th>Description</th>
-						<th>Fund</th>
-						<th>Start date</th>
-						<th>End date</th>
-						<th>Organization</th>
-						<th>Area</th>
-						<th>Action</th>
-					</tr>
-				</thead>
-				<tfoot>
-					<tr>
-						<th>Name</th>
-						<th>Type</th>
-						<th>Description</th>
-						<th>Fund</th>
-						<th>Start date</th>
-						<th>End date</th>
-						<th>Organization</th>
-						<th>Area</th>
-						<th>Action</th>
-					</tr>
-				</tfoot>
-				<tbody>
-					@foreach (var item in Model.ProjectList ?? Enumerable.Empty<ProjectVM>())
-					{
-						@if (item.ProjectStatusId == 2)
-						{
-							<tr>
-								<td>@item.ProjectName</td>
-								<td>@item.ProjectTypeId</td>
-								<td>@item.Description</td>
-								<td>@item.Fund</td>
-								<td>@item.StartTime</td>
-								<td>@item.EndTime</td>
-								<td>@item.OrganizationId</td>
-								<td>@item.Address</td>
-								<td>
-									<div class="dropdown">
-										<button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-											Action
-										</button>
-										<ul class="dropdown-menu">
-											<li>
-												<a href="#" class="dropdown-item btn-edit"
-												   data-bs-toggle="modal"
-												   data-bs-target="#myEditModal"
-												   data-id="@item.ProjectId"
-												   data-name="@item.ProjectName"
-												   data-type="@item.ProjectTypeId"
-												   data-desc="@item.Description"
-												   data-address="@item.Address"
-												   data-fund="@item.Fund"
-												   data-start="@item.StartTime?.ToString("yyyy-MM-dd")"
-												   data-end="@item.EndTime?.ToString("yyyy-MM-dd")"
-												   data-org="@item.OrganizationId"
-												   data-status="@item.ProjectStatusId">Edit
-												</a>
-											</li>
-											<li>
-												<form asp-action="DeleteProject" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
-													<input type="hidden" name="projectId" value="@item.ProjectId" />
-													<button type="submit" class="dropdown-item text-danger">
-														<i class="bi bi-trash3 me-2"></i>Delete
-													</button>
-												</form>
-											</li>
-										</ul>
-									</div>
-								</td>
-							</tr>
-						}
-					}
-				</tbody>
-			</table>
-		</div>
-	</div>
+<div class="container-fluid px-4">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Project List</h1>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#myModal">
+            <i class="fas fa-plus me-2"></i> Add New
+        </button>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div><i class="fas fa-table me-1"></i> Projects</div>
+            <small class="text-muted">Quản lý dự án</small>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="datatablesSimple" class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Fund</th>
+                            <th>Start date</th>
+                            <th>End date</th>
+                            <th>Organization</th>
+                            <th>Area</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Fund</th>
+                            <th>Start date</th>
+                            <th>End date</th>
+                            <th>Organization</th>
+                            <th>Area</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </tfoot>
+                    <tbody>
+                        @foreach (var item in Model.ProjectList ?? Enumerable.Empty<ProjectVM>())
+                        {
+                            <tr>
+                                <td>@item.ProjectName</td>
+                                <td>@(item.ProjectTypeList?.FirstOrDefault(x => x.Value == item.ProjectTypeId.ToString())?.Text ?? item.ProjectTypeId.ToString())</td>
+                                <td class="text-truncate" style="max-width:240px;">@item.Description</td>
+                                <td>@(item.Fund?.ToString("N0") ?? "-")</td>
+                                <td>@(item.StartTime?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>@(item.EndTime?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>@(item.OrganizationList?.FirstOrDefault(x => x.Value == item.OrganizationId?.ToString())?.Text ?? (item.OrganizationId?.ToString() ?? "-"))</td>
+                                <td>@(item.Address ?? "-")</td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-outline-primary btn-edit"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#myEditModal"
+                                                data-id="@item.ProjectId"
+                                                data-name="@item.ProjectName"
+                                                data-type="@item.ProjectTypeId"
+                                                data-desc="@item.Description"
+                                                data-address="@item.Address"
+                                                data-fund="@item.Fund"
+                                                data-start="@(item.StartTime?.ToString("yyyy-MM-dd"))"
+                                                data-end="@(item.EndTime?.ToString("yyyy-MM-dd"))"
+                                                data-org="@item.OrganizationId"
+                                                data-status="@item.ProjectStatusId">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+
+                                        <form asp-area="Admin" asp-controller="Project" asp-action="DeleteProject" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
+                                            <input type="hidden" name="projectId" value="@item.ProjectId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-1">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
+@* Partial: AddProject (nếu bạn có) *@
 @await Html.PartialAsync("AddProject", Model)
+
+@* Partial edit modal *@
 @await Html.PartialAsync("EditProject", Model)
 
 @section Scripts {
-	<script>
-		$(document).ready(function () {
-			$('.btn-edit').on('click', function (e) {
-				e.preventDefault();
-				var modal = $('#myEditModal');
-				modal.find('#newProject_ProjectId').val($(this).data('id'));
-				modal.find('#newProject_ProjectName').val($(this).data('name'));
-				modal.find('#newProject_ProjectTypeId').val($(this).data('type'));
-				modal.find('#newProject_Description').val($(this).data('desc'));
-				modal.find('#newProject_Address').val($(this).data('address'));
-				modal.find('#newProject_Fund').val($(this).data('fund'));
-				modal.find('#newProject_StartTime').val($(this).data('start'));
-				modal.find('#newProject_EndTime').val($(this).data('end'));
-				modal.find('#newProject_OrganizationId').val($(this).data('org'));
-				modal.find('#newProject_ProjectStatusId').val($(this).data('status'));
-			});
-		});
-	</script>
-}
+    <script>
+        // Fill edit modal fields when Edit button clicked
+        $(document).ready(function () {
+            $('.btn-edit').on('click', function (e) {
+                e.preventDefault();
+                var btn = $(this);
+                var modal = $('#myEditModal');
 
+                // set values (match asp-for ids in partial)
+                modal.find('#newProject_ProjectId').val(btn.data('id'));
+                modal.find('#newProject_ProjectName').val(btn.data('name'));
+                modal.find('#newProject_ProjectTypeId').val(btn.data('type'));
+                modal.find('#newProject_Description').val(btn.data('desc'));
+                modal.find('#newProject_Address').val(btn.data('address'));
+                modal.find('#newProject_Fund').val(btn.data('fund'));
+                modal.find('#newProject_StartTime').val(btn.data('start'));
+                modal.find('#newProject_EndTime').val(btn.data('end'));
+                modal.find('#newProject_OrganizationId').val(btn.data('org'));
+                modal.find('#newProject_ProjectStatusId').val(btn.data('status'));
+
+                // trigger change in case selects use plugins
+                modal.find('select').trigger('change');
+            });
+
+            // init simple-datatables if available
+            try {
+                const dataTable = new simpleDatatables.DataTable("#datatablesSimple");
+            } catch (err) {
+                console.warn("datatables init failed:", err);
+            }
+        });
+    </script>
+}
