@@ -1,58 +1,88 @@
 ﻿@using Donation.ViewModels
 @model ProjectPageVM
-<!-- Modal -->
-<div class="modal fade" id="myModal" tabindex="-1">
-	<div class="modal-dialog">
+
+<div class="modal fade" id="myModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
 		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title">Add new charity project</h5>
-				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-			</div>
-			<div class="modal-body">
-				<form asp-controller="Project" asp-action="AddProject" name="myForm" method="post" enctype="multipart/form-data">
-					<label asp-for="newProject.ProjectName">Project Name:</label>
-					<input asp-for="newProject.ProjectName" type="text" class="form-control">
+			<form asp-area="Admin" asp-controller="Project" asp-action="AddProject" method="post" enctype="multipart/form-data">
+				<div class="modal-header">
+					<h5 class="modal-title">Add new charity project</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<div class="mb-3">
+						<label asp-for="newProject.ProjectName" class="form-label">Project Name:</label>
+						<input asp-for="newProject.ProjectName" class="form-control" />
+						<span asp-validation-for="newProject.ProjectName" class="text-danger"></span>
+					</div>
 
-					<label asp-for="newProject.ProjectTypeId">Project Type:</label>
-					<select asp-for="newProject.ProjectTypeId" asp-items="Model.newProject?.ProjectTypeList" class="form-control">
-						<option value="">-- Select Project Type --</option>
-					</select>
-					<span asp-validation-for="newProject.ProjectTypeId" class="text-danger"></span>
+					<div class="mb-3 row">
+						<div class="col-md-6">
+							<label asp-for="newProject.ProjectTypeId" class="form-label">Project Type:</label>
+							<select asp-for="newProject.ProjectTypeId" asp-items="Model.newProject?.ProjectTypeList" class="form-select">
+								<option value="">-- Select Project Type --</option>
+							</select>
+							<span asp-validation-for="newProject.ProjectTypeId" class="text-danger"></span>
+						</div>
 
-					<label asp-for="newProject.Description">Description:</label>
-					<textarea asp-for="newProject.Description" type="text" class="form-control"></textarea>
+						<div class="col-md-6">
+							<label asp-for="newProject.OrganizationId" class="form-label">Organization:</label>
+							<select asp-for="newProject.OrganizationId" asp-items="Model.newProject?.OrganizationList" class="form-select">
+								<option value="">-- Select Organization --</option>
+							</select>
+							<span asp-validation-for="newProject.OrganizationId" class="text-danger"></span>
+						</div>
+					</div>
 
-					<label asp-for="newProject.Address">Address:</label>
-					<input asp-for="newProject.Address" type="text" class="form-control">
+					<div class="mb-3">
+						<label asp-for="newProject.Description" class="form-label">Description:</label>
+						<textarea asp-for="newProject.Description" class="form-control" rows="3"></textarea>
+					</div>
 
-					<label asp-for="newProject.Fund">Fund:</label>
-					<input asp-for="newProject.Fund" type="number" class="form-control">
+					<div class="mb-3 row">
+						<div class="col-md-6">
+							<label asp-for="newProject.Address" class="form-label">Address:</label>
+							<input asp-for="newProject.Address" class="form-control" />
+						</div>
 
-					<label asp-for="newProject.Image">Image:</label>
-					<input asp-for="newProject.Image" type="file" class="form-control">
+						<div class="col-md-6">
+							<label asp-for="newProject.Fund" class="form-label">Fund:</label>
+							<input asp-for="newProject.Fund" class="form-control" type="number" step="0.01" />
+						</div>
+					</div>
 
-					<label asp-for="newProject.StartTime">StartTime:</label>
-					<input asp-for="newProject.StartTime" type="date" class="form-control">
+					<div class="mb-3">
+						<label asp-for="newProject.ImageFile" class="form-label">Image:</label>
+						<input asp-for="newProject.ImageFile" class="form-control" type="file" id="newProject_Image_Add" data-preview="#addImagePreview" />
+						<small class="form-text text-muted">Upload an image (optional).</small>
+						<div class="mt-2">
+							<img id="addImagePreview" src="~/images/no-image.jpg" alt="preview" style="max-width:160px;max-height:120px;object-fit:cover;border-radius:6px;" />
+						</div>
+					</div>
 
-					<label asp-for="newProject.EndTime">EndTime:</label>
-					<input asp-for="newProject.EndTime" type="date" class="form-control">
+					<div class="mb-3 row">
+						<div class="col-md-6">
+							<label asp-for="newProject.StartTime" class="form-label">Start Time:</label>
+							<input asp-for="newProject.StartTime" type="date" class="form-control" />
+						</div>
+						<div class="col-md-6">
+							<label asp-for="newProject.EndTime" class="form-label">End Time:</label>
+							<input asp-for="newProject.EndTime" type="date" class="form-control" />
+						</div>
+					</div>
+					<div class="col-md-6">
+						<label asp-for="newProject.ProjectStatusId" class="form-label">Status</label>
+						<select asp-for="newProject.ProjectStatusId" id="newProject_ProjectStatusId" asp-items="Model.newProject?.ProjectStatusList" class="form-select">
+							<option value="">-- Select --</option>
+						</select>
+					</div>
+				</div>
 
-					<label asp-for="newProject.OrganizationId">Organization:</label>
-					<select asp-for="newProject.OrganizationId" asp-items="Model.newProject?.OrganizationList" class="form-control">
-						<option value="">-- Select Organization --</option>
-					</select>
-					<span asp-validation-for="newProject.OrganizationId" class="text-danger"></span>
-
-					<label asp-for="newProject.ProjectStatusId">Status:</label>
-					<select asp-for="newProject.ProjectStatusId" asp-items="Model.newProject?.ProjectStatusList" class="form-control">
-						<option value="">-- Select Status --</option>
-					</select>
-					<span asp-validation-for="newProject.ProjectStatusId" class="text-danger"></span>
-
+				<div class="modal-footer">
 					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-					<button type="submit" name="btnSubmit" class="btn btn-primary">Submit</button>
-				</form>
-			</div>
+					<button type="submit" class="btn btn-primary">Submit</button>
+				</div>
+			</form>
 		</div>
 	</div>
 </div>

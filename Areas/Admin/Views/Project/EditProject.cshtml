@@ -1,16 +1,15 @@
 ﻿@using Donation.ViewModels
 @model ProjectPageVM
 
-<!-- Edit Modal -->
 <div class="modal fade" id="myEditModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Edit Project</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-
             <form asp-area="Admin" asp-controller="Project" asp-action="EditProject" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
                 <div class="modal-body">
                     <input asp-for="newProject.ProjectId" id="newProject_ProjectId" type="hidden" />
 
@@ -40,9 +39,13 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label asp-for="newProject.Image" class="form-label">Image (optional)</label>
-                            <input asp-for="newProject.Image" id="newProject_Image" class="form-control" type="file" />
+                            <label asp-for="newProject.ImageFile" class="form-label">Image (optional)</label>
+                            <input asp-for="newProject.ImageFile" id="newProject_Image" class="form-control" type="file" data-preview="#existingImagePreview" />
                             <small class="form-text text-muted">Upload only if you want to replace the existing image.</small>
+
+                            <div class="mt-2">
+                                <img id="existingImagePreview" src="~/images/no-image.jpg" alt="current image" style="max-width:200px;max-height:150px;object-fit:cover;border-radius:6px;" />
+                            </div>
                         </div>
 
                         <div class="col-md-6">

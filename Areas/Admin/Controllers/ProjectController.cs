@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using Donation.ViewModels;
-using Donation.Data;
 using Donation.Services;
 using Donation.Data.Models;
 
@@ -12,14 +10,16 @@ namespace Donation.Areas.Admin.Controllers
     [Authorize(Roles = "Admin")]
     public class ProjectController : Controller
     {
-        public readonly IProjectBLL _projectBLL;
-        public readonly IBuildProjectBLL _buildProject;
-        public ProjectController(GrabTuThienContext _context, IBuildProjectBLL buildProjectBLL, IProjectBLL projectBLL)
+        private readonly IProjectBLL _projectBLL;
+        private readonly IBuildProjectBLL _buildProject;
+
+        public ProjectController(IBuildProjectBLL buildProjectBLL, IProjectBLL projectBLL)
         {
             _projectBLL = projectBLL;
             _buildProject = buildProjectBLL;
         }
 
+        // ======== GET: Admin/Project =========
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -27,42 +27,50 @@ namespace Donation.Areas.Admin.Controllers
             return View(model);
         }
 
+        // ======== POST: Add Project =========
         [HttpPost]
         [ActionName("AddProject")]
         public async Task<IActionResult> AddProjectAsync(ProjectPageVM viewModel)
         {
             try
             {
-                // Kiểm tra đầu vào
                 if (viewModel.newProject == null ||
                     viewModel.newProject.ProjectTypeId == 0 ||
                     viewModel.newProject.OrganizationId == 0 ||
                     viewModel.newProject.ProjectStatusId == 0 ||
                     string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
-                    ViewBag.Error = "Vui lòng chọn đầy đủ thông tin";
+                    ViewBag.Error = "Vui lòng nhập đầy đủ thông tin dự án.";
                     var model = await _buildProject.BuildProject();
                     model.newProject = viewModel.newProject;
                     return View("Index", model);
                 }
 
-                var projects = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
-                if (projects != null)
+                var exists = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
+                if (exists != null)
                 {
-                    ViewBag.Error = "Dự án đã tồn tại";
+                    ViewBag.Error = "Dự án đã tồn tại.";
                     var model = await _buildProject.BuildProject();
                     model.newProject = viewModel.newProject;
                     return View("Index", model);
                 }
 
-                // Lưu dự án mới
+                // --- Xử lý ảnh upload ---
+                byte[]? imageBytes = null;
+                if (viewModel.newProject.ImageFile != null && viewModel.newProject.ImageFile.Length > 0)
+                {
+                    using var ms = new MemoryStream();
+                    await viewModel.newProject.ImageFile.CopyToAsync(ms);
+                    imageBytes = ms.ToArray();
+                }
+
                 var project = new Data.Models.Project()
                 {
                     Description = viewModel.newProject.Description,
                     ProjectTypeId = viewModel.newProject.ProjectTypeId,
                     ProjectName = viewModel.newProject.ProjectName ?? string.Empty,
                     Fund = viewModel.newProject.Fund,
-                    Image = viewModel.newProject.Image,
+                    Image = imageBytes,
                     StartTime = viewModel.newProject.StartTime,
                     EndTime = viewModel.newProject.EndTime,
                     OrganizationId = viewModel.newProject.OrganizationId,
@@ -72,15 +80,17 @@ namespace Donation.Areas.Admin.Controllers
                 };
 
                 await _projectBLL.AddProjectAsync(project);
+                TempData["SuccessMessage"] = "Thêm dự án thành công!";
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = "Có lỗi xảy ra: " + ex.Message;
+                TempData["ErrorMessage"] = "Lỗi khi thêm dự án: " + ex.Message;
                 return RedirectToAction("Index");
             }
         }
 
+        // ======== POST: Edit Project =========
         [HttpPost]
         public async Task<IActionResult> EditProject(ProjectPageVM viewModel)
         {
@@ -92,55 +102,85 @@ namespace Donation.Areas.Admin.Controllers
                     viewModel.newProject.ProjectStatusId == 0 ||
                     string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
-                    ViewBag.Error = "Vui lòng chọn đầy đủ thông tin";
+                    ViewBag.Error = "Vui lòng nhập đầy đủ thông tin.";
                     var model = await _buildProject.BuildProject();
                     model.newProject = viewModel.newProject;
                     return View("Index", model);
                 }
-                var projects = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
-                if (projects != null && projects.ProjectId != viewModel.newProject.ProjectId)
+
+                var existing = await _projectBLL.GetProjectByIdAsync(viewModel.newProject.ProjectId);
+                if (existing == null)
                 {
-                    ViewBag.Error = "Dự án đã tồn tại";
+                    TempData["ErrorMessage"] = "Không tìm thấy dự án để sửa.";
+                    return RedirectToAction("Index");
+                }
+
+                // Kiểm tra trùng tên
+                var duplicate = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
+                if (duplicate != null && duplicate.ProjectId != viewModel.newProject.ProjectId)
+                {
+                    ViewBag.Error = "Tên dự án đã tồn tại.";
                     var model = await _buildProject.BuildProject();
                     model.newProject = viewModel.newProject;
                     return View("Index", model);
                 }
-                var project = new Donation.Data.Models.Project()
+
+                // Cập nhật các trường
+                existing.ProjectName = viewModel.newProject.ProjectName ?? string.Empty;
+                existing.Description = viewModel.newProject.Description;
+                existing.ProjectTypeId = viewModel.newProject.ProjectTypeId;
+                existing.OrganizationId = viewModel.newProject.OrganizationId;
+                existing.ProjectStatusId = viewModel.newProject.ProjectStatusId;
+                existing.Fund = viewModel.newProject.Fund;
+                existing.StartTime = viewModel.newProject.StartTime;
+                existing.EndTime = viewModel.newProject.EndTime;
+                existing.Address = viewModel.newProject.Address;
+
+                // Nếu có upload ảnh mới
+                if (viewModel.newProject.ImageFile != null && viewModel.newProject.ImageFile.Length > 0)
                 {
-                    ProjectId = viewModel.newProject.ProjectId,
-                    Description = viewModel.newProject.Description,
-                    ProjectTypeId = viewModel.newProject.ProjectTypeId,
-                    ProjectName = viewModel.newProject.ProjectName ?? string.Empty,
-                    Fund = viewModel.newProject.Fund,
-                    Image = viewModel.newProject.Image,
-                    StartTime = viewModel.newProject.StartTime,
-                    EndTime = viewModel.newProject.EndTime,
-                    OrganizationId = viewModel.newProject.OrganizationId,
-                    Address = viewModel.newProject.Address,
-                    ProjectStatusId = viewModel.newProject.ProjectStatusId,
-                    CreatedAt = DateTime.Now,
-                };
-                await _projectBLL.UpdateProjectAsync(project);
+                    using var ms = new MemoryStream();
+                    await viewModel.newProject.ImageFile.CopyToAsync(ms);
+                    existing.Image = ms.ToArray();
+                }
+
+                await _projectBLL.UpdateProjectAsync(existing);
+                TempData["SuccessMessage"] = "Cập nhật dự án thành công!";
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                throw new Exception(ex.Message);
+                TempData["ErrorMessage"] = "Lỗi khi chỉnh sửa: " + ex.Message;
+                return RedirectToAction("Index");
             }
         }
 
+        // ======== POST: Delete Project =========
         [HttpPost]
         public async Task<IActionResult> DeleteProject(int projectId)
         {
             try
             {
                 await _projectBLL.DeleteProjectAsync(projectId);
+                TempData["SuccessMessage"] = "Xóa dự án thành công!";
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                throw new Exception(ex.Message);
+                TempData["ErrorMessage"] = "Lỗi khi xóa: " + ex.Message;
+                return RedirectToAction("Index");
             }
+        }
+
+        // ======== GET: Load ảnh từ DB =========
+        [HttpGet]
+        public async Task<IActionResult> GetImage(int id)
+        {
+            var project = await _projectBLL.GetProjectByIdAsync(id);
+            if (project?.Image == null)
+                return File("~/images/no-image.jpg", "image/jpeg");
+
+            return File(project.Image, "image/jpeg");
         }
     }
 }
