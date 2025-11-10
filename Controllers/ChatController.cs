@@ -45,4 +45,48 @@ public class ChatController : ControllerBase
 
         return Ok(messages);
     }
+    [HttpPost("MarkAsRead")]
+    public async Task<IActionResult> MarkMessagesAsRead([FromBody] MarkReadRequest request)
+    {
+        var currentUserIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(currentUserIdString, out int currentUserId))
+            return Unauthorized();
+
+        // Bảo vệ: chỉ cho phép currentUserId khớp với request.currentUserId
+        if (currentUserId != request.CurrentUserId)
+            return Forbid();
+
+        // Tìm cuộc hội thoại giữa 2 người (thứ tự bất kỳ)
+        var idA = Math.Min(currentUserId, request.PartnerId);
+        var idB = Math.Max(currentUserId, request.PartnerId);
+
+        var conversation = await _dbContext.Conversations
+            .FirstOrDefaultAsync(c => c.User1Id == idA && c.User2Id == idB);
+
+        if (conversation == null)
+            return Ok(new { success = false, updated = 0, message = "Không tìm thấy cuộc trò chuyện." });
+
+#if NET7_0_OR_GREATER
+        var updatedCount = await _dbContext.Messages
+            .Where(m => m.ConversationId == conversation.ConversationId
+                        && m.SenderId == request.PartnerId
+                        && !m.IsRead)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(m => m.IsRead, true)
+            );
+#else
+    var updatedCount = await _dbContext.Database.ExecuteSqlRawAsync(
+        "UPDATE Messages SET IsRead = 1 WHERE ConversationId = {0} AND SenderId = {1} AND IsRead = 0",
+        conversation.ConversationId, request.PartnerId
+    );
+#endif
+
+        return Ok(new { success = true, updated = updatedCount });
+    }
+
+    public class MarkReadRequest
+    {
+        public int CurrentUserId { get; set; }
+        public int PartnerId { get; set; }
+    }
 }

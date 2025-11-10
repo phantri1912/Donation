@@ -1,5 +1,6 @@
 ﻿
 document.addEventListener('DOMContentLoaded', () => {
+
     // === 1. KHOI TAO BIEN & KET NOI WEBSOCKET ===
     const messagesDiv = document.getElementById('messages');
     const inboxList = document.getElementById('inboxList');
@@ -8,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const imageButton = document.getElementById('imageButton');
     const chatPartnerName = document.getElementById('chatPartnerName');
     const fileInput = document.getElementById('fileInput');
+    
     //const currentUserId = parseInt(document.getElementById('currentUserId').value);
 
     let currentPartnerId = null;
@@ -30,6 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // === 3. CHON DOI TAC CHAT ===
     inboxList.addEventListener('click', async (e) => {
+       
+        //document.getElementById("chatPanel").classList.remove(" d-none");
+
         const targetLink = e.target.closest('a');
         if (!targetLink) return;
 
@@ -46,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadChatHistory(partnerId) {
         if (!partnerId) return;
         try {
+            
             const res = await fetch(`/api/Chat/History/${partnerId}`);
             
             
@@ -55,6 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
             messagesDiv.innerHTML = '';
             messages.forEach(msg => display(msg));
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
+           
+            await markMessagesAsRead(messages, partnerId);
+
         } catch (e) {
             console.error('Loi khi tai lich su:', e);
         }
@@ -156,3 +165,30 @@ document.addEventListener('DOMContentLoaded', () => {
         fileInput.value = '';
     });
 });
+// === HÀM GỌI API ĐÁNH DẤU ĐÃ ĐỌC ===
+async function markMessagesAsRead(messages, currentPartnerId) {
+    if (!messages || messages.length === 0) return;
+
+    const requestBody = {
+        currentUserId: currentUserId,
+        partnerId: currentPartnerId
+    };
+    console.log(currentUserId);
+    console.log(currentPartnerId);
+    try {
+        const res = await fetch(`/api/Chat/MarkAsRead`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            console.log(`Đã cập nhật ${data.updated} tin nhắn thành đã đọc`);
+        } else {
+            console.error('Không thể đánh dấu đã đọc');
+        }
+    } catch (e) {
+        console.error('Lỗi khi gọi API MarkMessagesAsRead:', e);
+    }
+}

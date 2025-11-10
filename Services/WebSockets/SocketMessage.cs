@@ -39,4 +39,9 @@ namespace Donation.Services.WebSockets
         PING,
         PONG
     }
+    public class PendingFileInfo
+    {
+        public SocketMessage Metadata { get; set; } = new SocketMessage();
+        public DateTime Timestamp { get; set; }
+    }
 }

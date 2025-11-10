@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System;
 
 namespace Donation.Areas.User.Controllers
 {
@@ -63,7 +64,7 @@ namespace Donation.Areas.User.Controllers
                     ConversationId = conv.ConversationId,
                     PartnerId = partner.UserId,
                     PartnerName = partner.FullName ?? $"User ID: {partner.UserId}",
-                    LastMessageContent = lastMessage?.Content,
+                    LastMessageContent =lastMessage?.MessageType== "CHAT"? lastMessage.Content:"ảnh",
                     LastMessageTime = lastMessage?.SentAt ?? conv.StartedAt,
                     HasUnreadMessages = unreadCount > 0
                 });
@@ -74,5 +75,8 @@ namespace Donation.Areas.User.Controllers
 
             return View(inboxList);
         }
+        
+
     }
+
 }
