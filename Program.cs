@@ -5,10 +5,12 @@ using Donation.Services.WebSockets;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net.WebSockets;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,12 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.SlidingExpiration = true;
     });
+// 1.1 ĐĂNG KÝ DB CONTEXT
+// Sử dụng cấu hình Hardcode như trong code gốc
+builder.Services.AddDbContext<GrabTuThienContext>(options =>
+{
+    options.UseSqlServer("Data Source=GIAAN\\SQLEXPRESS01;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True");
+});
 
 builder.Services.AddAuthorization(options =>
 {
@@ -41,6 +49,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
 });
 // đăng ký các business services
+
+// 1.2 ĐĂNG KÝ PHÂN CẤP BUSINESS LOGIC (BLL)
+// Giữ nguyên các service logic
+builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();
 builder.Services.AddScoped<IProjectBLL, ProjectBLL>();
 builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();
 
@@ -57,12 +69,25 @@ builder.Services.AddScoped<DonateHistoryBLL>();
 // Email
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddTransient<EmailService>();
+// 1.3 ĐĂNG KÝ WEB SOCKET MANAGER (Vẫn là Singleton)
+builder.Services.AddSingleton<IWebSocketConnectionManager, WebSocketConnectionManager>();
+// Cần đăng ký IServiceScopeFactory để sử dụng trong Middleware
+//builder.Services.AddSingleton<IServiceScopeFactory, ServiceScopeFactory>();
 
 // DbContext — dùng connection string từ appsettings.json
 builder.Services.AddDbContext<GrabTuThienContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+
+// 1.4 ĐĂNG KÝ AUTHENTICATION
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Home/AccessDenied";
+    });
 
 
 builder.Services.AddControllersWithViews();
@@ -77,7 +102,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Bổ sung để Middleware có thể tìm thấy thư mục wwwroot
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -87,6 +112,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // WebSocket middleware
+// 2.1 CẤU HÌNH WEB SOCKET MIDDLEWARE
 app.UseWebSockets();
 app.Use(async (context, next) =>
 {
@@ -100,6 +126,10 @@ app.Use(async (context, next) =>
             return;
         }
 
+// SỬ DỤNG EXTENSION METHOD ĐỂ GỌI MIDDLEWARE ĐÃ TÁCH
+app.UseWebSocketHandler();
+
+
         var connectionManager = context.RequestServices.GetRequiredService<IWebSocketConnectionManager>();
         using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
 
@@ -112,6 +142,7 @@ app.Use(async (context, next) =>
     }
 });
 
+// 2.2 MAPPING ENDPOINTS (Controllers)
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
@@ -245,3 +276,5 @@ class PendingFileInfo
     public SocketMessage Metadata { get; set; }
     public DateTime Timestamp { get; set; }
 }
+// LƯU Ý: Đã xóa tất cả các hàm và logic WebSocket (HandleWebSocketMessages, SaveAndBroadcast, v.v...) 
+// khỏi Program.cs vì chúng đã được chuyển sang WebSocketMiddleware.cs.
