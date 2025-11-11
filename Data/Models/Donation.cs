@@ -1,25 +1,26 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Donation.Data.Models;
 
-public partial class Donation
+public class Donation
 {
+    [Key]
     public int DonationId { get; set; }
-
     public int ProjectId { get; set; }
-
     public int? UserId { get; set; }
-
     public int? GuestId { get; set; }
-
     public decimal Amount { get; set; }
-
     public DateTime CreatedAt { get; set; }
 
-    public virtual Guest? Guest { get; set; }
+    [ForeignKey(nameof(ProjectId))]
+    public Project Project { get; set; } = null!;
 
-    public virtual Project Project { get; set; } = null!;
+    [ForeignKey(nameof(UserId))]
+    public UserAccount User { get; set; } = null!;
 
-    public virtual UserAccount? User { get; set; }
+    [ForeignKey(nameof(GuestId))]
+    public Guest Guest { get; set; } = null!;
 }

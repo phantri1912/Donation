@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Donation.Data.Models;
 
-public partial class ProjectType
+public class ProjectType
 {
+    [Key]
     public int ProjectTypeId { get; set; }
 
     public string TypeName { get; set; } = null!;
 
-    public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
+    public ICollection<Project> Projects { get; set; } = new List<Project>();
 }

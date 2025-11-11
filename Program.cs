@@ -5,6 +5,7 @@ using Donation.Services.WebSockets;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net.WebSockets;
 using System.Security.Claims;
 using System.Text;

@@ -1,10 +1,13 @@
 ﻿// Models/PaymentOrder.cs
 using System;
+using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 
 namespace Donation.Data.Models
 {
     public class PaymentOrder
     {
+        [Key]
         public int Id { get; set; } // localOrderId
         public string? PayPalOrderId { get; set; } // PayPal order id (token)
         public int? UserId { get; set; } // nullable for guest donations

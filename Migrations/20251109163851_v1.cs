@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace CharityDonation.Migrations
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
+namespace Donation.Migrations
 {
     /// <inheritdoc />
-    public partial class FixDepositRelation : Migration
+    public partial class v1 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -23,7 +25,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Guest__0C423C324FF35574", x => x.GuestID);
+                    table.PrimaryKey("PK__Guest__0C423C3285E6D4C4", x => x.GuestID);
                 });
 
             migrationBuilder.CreateTable(
@@ -41,7 +43,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Organiza__CADB0B720DF760B7", x => x.OrganizationID);
+                    table.PrimaryKey("PK__Organiza__CADB0B7202E579AC", x => x.OrganizationID);
                 });
 
             migrationBuilder.CreateTable(
@@ -54,7 +56,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__ProjectS__F3B67D2D435AFF1F", x => x.ProjectStatusID);
+                    table.PrimaryKey("PK__ProjectS__F3B67D2DD3052952", x => x.ProjectStatusID);
                 });
 
             migrationBuilder.CreateTable(
@@ -67,7 +69,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__ProjectT__6F245E4379475436", x => x.ProjectTypeID);
+                    table.PrimaryKey("PK__ProjectT__6F245E43FFD69C84", x => x.ProjectTypeID);
                 });
 
             migrationBuilder.CreateTable(
@@ -80,7 +82,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Role__8AFACE3AA9847AC8", x => x.RoleID);
+                    table.PrimaryKey("PK__Role__8AFACE3AA45D555B", x => x.RoleID);
                 });
 
             migrationBuilder.CreateTable(
@@ -93,7 +95,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Transact__57B5E1A3FCEA789F", x => x.TransactionStatusID);
+                    table.PrimaryKey("PK__Transact__57B5E1A31F5ECD8F", x => x.TransactionStatusID);
                 });
 
             migrationBuilder.CreateTable(
@@ -112,7 +114,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__UserAcco__1788CCAC0A996D35", x => x.UserID);
+                    table.PrimaryKey("PK__UserAcco__1788CCAC33FF96FF", x => x.UserID);
                 });
 
             migrationBuilder.CreateTable(
@@ -128,34 +130,12 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Organiza__0DAFB86FBD1CF98B", x => x.OrgBankAccountID);
+                    table.PrimaryKey("PK__Organiza__0DAFB86FA842F020", x => x.OrgBankAccountID);
                     table.ForeignKey(
                         name: "FK_OrgBank_Organization",
                         column: x => x.OrganizationID,
                         principalTable: "Organization",
                         principalColumn: "OrganizationID");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Deposit",
-                columns: table => new
-                {
-                    DepositID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserID = table.Column<int>(type: "int", nullable: false),
-                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: true, defaultValueSql: "(sysutcdatetime())"),
-                    PayPalTransactionID = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Deposit", x => x.DepositID);
-                    table.ForeignKey(
-                        name: "FK_Deposit_User",
-                        column: x => x.UserID,
-                        principalTable: "UserAccount",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -175,12 +155,11 @@ namespace CharityDonation.Migrations
                     Address = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     ProjectStatusID = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())"),
-                    TotalDonated = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    UserAccountUserId = table.Column<int>(type: "int", nullable: true)
+                    TotalDonated = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Project__761ABED0777E40BA", x => x.ProjectID);
+                    table.PrimaryKey("PK__Project__761ABED04C111E05", x => x.ProjectID);
                     table.ForeignKey(
                         name: "FK_Project_Organization",
                         column: x => x.OrganizationID,
@@ -196,11 +175,53 @@ namespace CharityDonation.Migrations
                         column: x => x.ProjectTypeID,
                         principalTable: "ProjectType",
                         principalColumn: "ProjectTypeID");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Conversation",
+                columns: table => new
+                {
+                    ConversationID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    User1ID = table.Column<int>(type: "int", nullable: false),
+                    User2ID = table.Column<int>(type: "int", nullable: false),
+                    StartedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK__Conversa__C050D897BE7E1109", x => x.ConversationID);
                     table.ForeignKey(
-                        name: "FK_Project_UserAccount_UserAccountUserId",
-                        column: x => x.UserAccountUserId,
+                        name: "FK_Conversation_User1",
+                        column: x => x.User1ID,
                         principalTable: "UserAccount",
                         principalColumn: "UserID");
+                    table.ForeignKey(
+                        name: "FK_Conversation_User2",
+                        column: x => x.User2ID,
+                        principalTable: "UserAccount",
+                        principalColumn: "UserID");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Deposit",
+                columns: table => new
+                {
+                    DepositID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserID = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PayPalTransactionID = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Deposit", x => x.DepositID);
+                    table.ForeignKey(
+                        name: "FK_Deposit_User",
+                        column: x => x.UserID,
+                        principalTable: "UserAccount",
+                        principalColumn: "UserID",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -212,7 +233,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__UserRole__AF27604F4451DEAA", x => new { x.UserID, x.RoleID });
+                    table.PrimaryKey("PK__UserRole__AF27604F5817D919", x => new { x.UserID, x.RoleID });
                     table.ForeignKey(
                         name: "FK_UserRole_Role",
                         column: x => x.RoleID,
@@ -239,7 +260,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Donation__C5082EDB2E1BA39C", x => x.DonationID);
+                    table.PrimaryKey("PK__Donation__C5082EDB5BE3B317", x => x.DonationID);
                     table.ForeignKey(
                         name: "FK_Donation_Guest",
                         column: x => x.GuestID,
@@ -267,7 +288,7 @@ namespace CharityDonation.Migrations
                     ProjectID = table.Column<int>(type: "int", nullable: false),
                     UserID = table.Column<int>(type: "int", nullable: false),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: true, defaultValueSql: "(sysutcdatetime())")
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())")
                 },
                 constraints: table =>
                 {
@@ -279,6 +300,38 @@ namespace CharityDonation.Migrations
                         principalColumn: "ProjectID");
                     table.ForeignKey(
                         name: "FK_DonationMoney_User",
+                        column: x => x.UserID,
+                        principalTable: "UserAccount",
+                        principalColumn: "UserID");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PaymentOrder",
+                columns: table => new
+                {
+                    PaymentOrderID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PayPalOrderID = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    UserID = table.Column<int>(type: "int", nullable: true),
+                    ProjectID = table.Column<int>(type: "int", nullable: true),
+                    AmountVND = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    AmountUSD = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Purpose = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())"),
+                    CompletedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    PayPalCaptureID = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PaymentOrder", x => x.PaymentOrderID);
+                    table.ForeignKey(
+                        name: "FK_PaymentOrder_Project",
+                        column: x => x.ProjectID,
+                        principalTable: "Project",
+                        principalColumn: "ProjectID");
+                    table.ForeignKey(
+                        name: "FK_PaymentOrder_User",
                         column: x => x.UserID,
                         principalTable: "UserAccount",
                         principalColumn: "UserID");
@@ -298,7 +351,7 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Transact__55433A4BACA21EFC", x => x.TransactionID);
+                    table.PrimaryKey("PK__Transact__55433A4B3EA3368F", x => x.TransactionID);
                     table.ForeignKey(
                         name: "FK_Transaction_Project",
                         column: x => x.ProjectID,
@@ -312,6 +365,34 @@ namespace CharityDonation.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Message",
+                columns: table => new
+                {
+                    MessageID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ConversationID = table.Column<int>(type: "int", nullable: false),
+                    SenderID = table.Column<int>(type: "int", nullable: false),
+                    Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    SentAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())"),
+                    IsRead = table.Column<bool>(type: "bit", nullable: false),
+                    MessageType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK__Message__C87C037C3184E379", x => x.MessageID);
+                    table.ForeignKey(
+                        name: "FK_Message_Conversation",
+                        column: x => x.ConversationID,
+                        principalTable: "Conversation",
+                        principalColumn: "ConversationID");
+                    table.ForeignKey(
+                        name: "FK_Message_Sender",
+                        column: x => x.SenderID,
+                        principalTable: "UserAccount",
+                        principalColumn: "UserID");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Feedback",
                 columns: table => new
                 {
@@ -319,14 +400,14 @@ namespace CharityDonation.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     FromUserID = table.Column<int>(type: "int", nullable: false),
                     ToUserID = table.Column<int>(type: "int", nullable: false),
-                    TransactionID = table.Column<int>(type: "int", nullable: true),
-                    Rating = table.Column<byte>(type: "tinyint", nullable: true),
-                    Comment = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    TransactionID = table.Column<int>(type: "int", nullable: false),
+                    Rating = table.Column<int>(type: "int", nullable: false),
+                    Comment = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "(sysutcdatetime())")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Feedback__6A4BEDF606BDE71B", x => x.FeedbackID);
+                    table.PrimaryKey("PK__Feedback__6A4BEDF6BC7375AF", x => x.FeedbackID);
                     table.ForeignKey(
                         name: "FK_Feedback_FromUser",
                         column: x => x.FromUserID,
@@ -341,7 +422,8 @@ namespace CharityDonation.Migrations
                         name: "FK_Feedback_Transaction",
                         column: x => x.TransactionID,
                         principalTable: "Transaction",
-                        principalColumn: "TransactionID");
+                        principalColumn: "TransactionID",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -357,13 +439,33 @@ namespace CharityDonation.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK__Transact__E33C702CA437C5E6", x => x.ProofID);
+                    table.PrimaryKey("PK__Transact__E33C702C99336279", x => x.ProofID);
                     table.ForeignKey(
                         name: "FK_Proof_Transaction",
                         column: x => x.TransactionID,
                         principalTable: "Transaction",
                         principalColumn: "TransactionID");
                 });
+
+            migrationBuilder.InsertData(
+                table: "Role",
+                columns: new[] { "RoleID", "RoleName" },
+                values: new object[,]
+                {
+                    { 1, "User" },
+                    { 2, "Admin" }
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Conversation_User2ID",
+                table: "Conversation",
+                column: "User2ID");
+
+            migrationBuilder.CreateIndex(
+                name: "UQ_Conversation_Pair",
+                table: "Conversation",
+                columns: new[] { "User1ID", "User2ID" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Deposit_UserID",
@@ -411,6 +513,16 @@ namespace CharityDonation.Migrations
                 column: "TransactionID");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Message_Conversation",
+                table: "Message",
+                columns: new[] { "ConversationID", "SentAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Message_SenderID",
+                table: "Message",
+                column: "SenderID");
+
+            migrationBuilder.CreateIndex(
                 name: "UX_Org_Email",
                 table: "Organization",
                 column: "Email",
@@ -430,6 +542,16 @@ namespace CharityDonation.Migrations
                 column: "OrganizationID");
 
             migrationBuilder.CreateIndex(
+                name: "IX_PaymentOrder_ProjectID",
+                table: "PaymentOrder",
+                column: "ProjectID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PaymentOrder_UserID",
+                table: "PaymentOrder",
+                column: "UserID");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Project_Organization",
                 table: "Project",
                 column: "OrganizationID");
@@ -445,24 +567,19 @@ namespace CharityDonation.Migrations
                 column: "ProjectTypeID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Project_UserAccountUserId",
-                table: "Project",
-                column: "UserAccountUserId");
-
-            migrationBuilder.CreateIndex(
-                name: "UQ__ProjectS__05E7698A24D4050B",
+                name: "UQ__ProjectS__05E7698A84E469D3",
                 table: "ProjectStatus",
                 column: "StatusName",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "UQ__ProjectT__D4E7DFA86CFF039E",
+                name: "UQ__ProjectT__D4E7DFA88ADDBDE5",
                 table: "ProjectType",
                 column: "TypeName",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "UQ__Role__8A2B616004409274",
+                name: "UQ__Role__8A2B6160D36CDD7A",
                 table: "Role",
                 column: "RoleName",
                 unique: true);
@@ -483,13 +600,13 @@ namespace CharityDonation.Migrations
                 column: "TransactionID");
 
             migrationBuilder.CreateIndex(
-                name: "UQ__Transact__05E7698A67460FAA",
+                name: "UQ__Transact__05E7698AE2148EE5",
                 table: "TransactionStatus",
                 column: "StatusName",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "UQ__UserAcco__A9D10534BA99D1FB",
+                name: "UQ__UserAcco__A9D10534A4D06BFD",
                 table: "UserAccount",
                 column: "Email",
                 unique: true);
@@ -523,7 +640,13 @@ namespace CharityDonation.Migrations
                 name: "Feedback");
 
             migrationBuilder.DropTable(
+                name: "Message");
+
+            migrationBuilder.DropTable(
                 name: "OrganizationBankAccount");
+
+            migrationBuilder.DropTable(
+                name: "PaymentOrder");
 
             migrationBuilder.DropTable(
                 name: "TransactionProof");
@@ -535,10 +658,16 @@ namespace CharityDonation.Migrations
                 name: "Guest");
 
             migrationBuilder.DropTable(
+                name: "Conversation");
+
+            migrationBuilder.DropTable(
                 name: "Transaction");
 
             migrationBuilder.DropTable(
                 name: "Role");
+
+            migrationBuilder.DropTable(
+                name: "UserAccount");
 
             migrationBuilder.DropTable(
                 name: "Project");
@@ -554,9 +683,6 @@ namespace CharityDonation.Migrations
 
             migrationBuilder.DropTable(
                 name: "ProjectType");
-
-            migrationBuilder.DropTable(
-                name: "UserAccount");
         }
     }
 }

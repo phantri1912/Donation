@@ -12,13 +12,11 @@ namespace Donation.Areas.Admin.Controllers
     {
         public readonly GrabTuThienContext db;
         private readonly DonateHistoryBLL donateHistoryBLL;
-        private readonly ILogger<HomeController> logger; // Renamed field to avoid ambiguity
 
         public HomeController(GrabTuThienContext context)
         {
             db = context;
             donateHistoryBLL = new DonateHistoryBLL(db);
-            this.logger = logger; // Updated to match the renamed field
         }
 
         [HttpGet]

@@ -1,4 +1,4 @@
-﻿@model Donation.Data.Models.Project
+﻿@model Donation.Areas.Project.ViewModels.ProjectDetailVM
 @{
     ViewBag.Title = "Chi tiết dự án";
 }
@@ -23,6 +23,10 @@
             <!-- Thông tin dự án -->
             <div class="col-md-6 p-5 d-flex flex-column justify-content-center">
                 <h2 class="fw-bold text-primary mb-3">@Model.ProjectName</h2>
+                @if (Model.UserName != null)
+                {
+                    <h3 class="h5 text-secondary mb-3">Tạo bởi: <span class="fw-semibold">@Model.UserName</span></h3>
+                }
                 <p class="text-muted mb-4">@Model.Description</p>
 
                 <div class="fund-info bg-light rounded-3 p-3 mb-4">
@@ -135,7 +139,5 @@
     to {
         opacity: 1;
         transform: translateY(0);
-    }
-
     }
 </style>

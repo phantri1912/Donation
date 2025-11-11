@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Donation.Data.Models;
 
-public partial class Message
+public class Message
 {
+    [Key]
     public int MessageId { get; set; }
 
     public int ConversationId { get; set; }
@@ -19,7 +22,9 @@ public partial class Message
 
     public string? MessageType { get; set; }
 
-    public virtual Conversation Conversation { get; set; } = null!;
+    [ForeignKey("ConversationId")]
+    public Conversation Conversation { get; set; } = null!;
 
-    public virtual UserAccount Sender { get; set; } = null!;
+    [ForeignKey("SenderId")]
+    public UserAccount Sender { get; set; } = null!;
 }

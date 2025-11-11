@@ -65,13 +65,14 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <div class="navbar-nav ms-auto p-4 p-lg-0">
-                    <a asp-area="Project" asp-controller="Project" asp-action="Index" class="nav-item nav-link">Projects</a>
+                    <a asp-area="Project" asp-controller="Project" asp-action="Index" class="nav-item nav-link">Dự án</a>
 
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
-                        <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Profile</a>
+                        <a asp-area="Project" asp-controller="Project" asp-action="GetMyProject" class="nav-item nav-link">Dự án của tôi</a>
+                        <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Hồ sơ</a>
                         <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="nav-item nav-link">Nạp tiền</a>
-                        <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử giao dịch</a>
+                        <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử</a>
                         <a asp-area="User" asp-controller="Account" asp-action="Logout" class="nav-item nav-link">Logout</a>
                     }
                     else

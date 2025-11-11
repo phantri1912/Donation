@@ -2,7 +2,6 @@
 using Donation.Data;
 using Donation.Data.Models;
 using Donation.Services;
-using Donation.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -132,6 +131,36 @@ namespace Donation.Areas.User.Controllers
             TempData["Success"] = "Xác nhận thành công! Bạn có thể đăng nhập.";
             return RedirectToAction("Login");
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendEmail()
+        {
+            var email = HttpContext.Session.GetString("PendingEmail");
+            var fullName = HttpContext.Session.GetString("PendingFullName");
+
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(fullName))
+            {
+                TempData["Error"] = "Phiên xác nhận không tồn tại. Vui lòng đăng ký lại.";
+                return RedirectToAction("Register");
+            }
+
+            // ✅ Sinh lại mã OTP mới
+            var newOtp = new Random().Next(100000, 999999).ToString();
+            HttpContext.Session.SetString("PendingOTP", newOtp);
+            HttpContext.Session.SetString("OTPCreatedAt", DateTime.Now.ToString());
+
+            // ✅ Gửi lại email
+            await _emailService.SendEmailAsync(
+                email,
+                "Mã xác nhận đăng ký Charity Donation (Gửi lại)",
+                $"<p>Xin chào {fullName},</p><p>Mã xác nhận mới của bạn là: <b>{newOtp}</b></p><p>Mã có hiệu lực trong 5 phút.</p>"
+            );
+
+            TempData["Success"] = "Mã xác nhận mới đã được gửi đến email của bạn.";
+            return RedirectToAction("ConfirmEmail");
+        }
+
 
         // ---------------- LOGIN ----------------
         [HttpGet]

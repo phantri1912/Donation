@@ -34,6 +34,7 @@
   <ItemGroup>
     <Folder Include="Data\Models\" />
     <Folder Include="Areas\User\ViewModels\" />
+    <Folder Include="Migrations\" />
     <Folder Include="wwwroot\startbootstrap-sb-admin-gh-pages\css\" />
     <Folder Include="wwwroot\startbootstrap-sb-admin-gh-pages\js\" />
     <Folder Include="Areas\Admin\Controllers\" />

@@ -1,13 +1,16 @@
-﻿using System;
+﻿using Microsoft.CodeAnalysis;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Donation.Data.Models;
 
-public partial class DonationMoney
+public class DonationMoney
 {
-    public string? PayPalTransactionId { get; set; }
-
+    [Key]
     public int DonationId { get; set; }
+    public string? PayPalTransactionId { get; set; }
 
     public int ProjectId { get; set; }
 
@@ -15,9 +18,11 @@ public partial class DonationMoney
 
     public decimal Amount { get; set; }
 
-    public DateTime? CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; }
 
-    public virtual Project Project { get; set; } = null!;
+    [ForeignKey(nameof(ProjectId))]
+    public Project Project { get; set; } = null!;
 
-    public virtual UserAccount? User { get; set; } = null!;
+    [ForeignKey(nameof(UserId))]
+    public UserAccount? User { get; set; } = null!;
 }

@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using Donation.ViewModels;
 namespace Donation.Areas.User.Controllers
 {
     [Area("User")]
