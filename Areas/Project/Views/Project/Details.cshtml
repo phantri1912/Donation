@@ -46,7 +46,10 @@
                        class="btn btn-gradient px-4 py-2 flex-grow-1">
                         <i class="bi bi-cash-coin me-2"></i>Quyên góp ngay
                     </a>
-
+                    <a href="@Url.Action("StartChat", "Inbox", new { area = "User", partnerId = Model.UserId })"
+                       class="btn btn-outline-success px-4 py-2 flex-grow-1">
+                        <i class="bi bi-chat-dots-fill me-1"></i> Nhắn tin trực tiếp
+                    </a>
                     <a href="@Url.Action("Index", "Project", new { area = "Project" })"
                        class="btn btn-outline-secondary px-4 py-2 flex-grow-1">
                         <i class="bi bi-arrow-left-circle me-1"></i> Quay lại danh sách

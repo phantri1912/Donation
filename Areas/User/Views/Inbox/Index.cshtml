@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Hộp thư đến";
     var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var conversationId = Context.Request.Query["conversationId"].ToString();
 }
 
 <style>
@@ -113,6 +114,12 @@
 @section Scripts {
     <script>
         const currentUserId = parseInt('@currentUserId');
+        const selectedConversationId = '@conversationId';
+
+        if (selectedConversationId) {
+            // Gọi hàm JS để mở đoạn chat cụ thể
+            openConversation(selectedConversationId);
+        }
     </script>
     <script src="~/js/chat.js"></script>
 }

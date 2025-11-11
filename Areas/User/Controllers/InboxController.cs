@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System;
+using Donation.Data.Models;
 
 namespace Donation.Areas.User.Controllers
 {
@@ -75,7 +76,50 @@ namespace Donation.Areas.User.Controllers
 
             return View(inboxList);
         }
-        
+        public async Task<IActionResult> StartChat(int partnerId)
+        {
+            // Lấy UserID hiện tại
+            var currentUserIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(currentUserIdString, out int currentUserId))
+            {
+                // Chưa đăng nhập -> chuyển tới trang Login
+                return RedirectToAction("Login", "Account", new { Area = "User" });
+            }
+
+            if (partnerId == currentUserId)
+            {
+                // Không cho chat với chính mình
+                return RedirectToAction("Index");
+            }
+
+            // Kiểm tra xem đã có conversation giữa 2 người chưa
+            var conversation = await _context.Conversations
+                .FirstOrDefaultAsync(c =>
+                    (c.User1Id == currentUserId && c.User2Id == partnerId) ||
+                    (c.User1Id == partnerId && c.User2Id == currentUserId));
+
+            if (conversation == null)
+            {
+                // Chưa có -> tạo mới
+                // Sắp xếp ID để thỏa constraint CK_Conversation_UserOrder (User1Id < User2Id)
+                int u1 = Math.Min(currentUserId, partnerId);
+                int u2 = Math.Max(currentUserId, partnerId);
+
+                conversation = new Conversation
+                {
+                    User1Id = u1,
+                    User2Id = u2,
+                    StartedAt = DateTime.Now
+                };
+
+                _context.Conversations.Add(conversation);
+                await _context.SaveChangesAsync();
+            }
+
+            // Chuyển hướng sang Inbox và mở conversation vừa chọn
+            return RedirectToAction("Index", new { conversationId = conversation.ConversationId });
+        }
+
 
     }
 

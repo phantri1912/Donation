@@ -52,7 +52,8 @@ namespace Donation.Areas.Project.Controllers
                     TotalDonated = p.TotalDonated,
                     Image = p.Image,
                     Description = p.Description ?? string.Empty,
-                    UserName = p.User!.FullName
+                    UserName = p.User!.FullName,
+                    UserId = p.UserId
                 })
                 .FirstOrDefaultAsync(p => p.ProjectId == id);
 

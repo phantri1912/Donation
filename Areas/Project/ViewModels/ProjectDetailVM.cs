@@ -9,5 +9,6 @@
         public string Description { get; set; } = string.Empty;
         public decimal? Fund { get; set; }
         public decimal TotalDonated { get; set; }
+        public int? UserId { get; set; }
     }
 }
