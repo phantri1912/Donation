@@ -5,18 +5,15 @@ using Donation.Services.WebSockets;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
-// ------------------ 1️⃣ CẤU HÌNH DỊCH VỤ ------------------
-
-// Session
+// ------------------ DI / SERVICES ------------------
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -25,7 +22,7 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Authentication + Authorization
+// Authentication (single registration)
 builder.Services
     .AddAuthentication("MyCookieAuth")
     .AddCookie("MyCookieAuth", options =>
@@ -36,105 +33,118 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.SlidingExpiration = true;
     });
-// 1.1 ĐĂNG KÝ DB CONTEXT
-// Sử dụng cấu hình Hardcode như trong code gốc
-builder.Services.AddDbContext<GrabTuThienContext>(options =>
-{
-    options.UseSqlServer("Data Source=GIAAN\\SQLEXPRESS01;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True");
-});
 
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("RequireUser", policy => policy.RequireRole("User"));
     options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
 });
-// đăng ký các business services
 
-// 1.2 ĐĂNG KÝ PHÂN CẤP BUSINESS LOGIC (BLL)
-// Giữ nguyên các service logic
+// IMPORTANT: register DbContext once (edit connection string as needed)
+builder.Services.AddDbContext<GrabTuThienContext>(options =>
+    options.UseSqlServer("Data Source=DESKTOP-T6L89Q5\\SQLEXPRESS;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True")
+);
+
+// Business services (example)
 builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();
 builder.Services.AddScoped<IProjectBLL, ProjectBLL>();
-builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();
-
-// <-- thêm dòng này -->
 builder.Services.AddScoped<IOrganizationBLL, OrganizationBLL>();
-
 builder.Services.AddScoped<IBuildOrganizationBLL, BuildOrganizationBLL>();
 builder.Services.AddScoped<IProjectTypeBLL, ProjectTypeBLL>();
 builder.Services.AddScoped<IProjectStatusBLL, ProjectStatusBLL>();
-
-// after configuring DbContext
 builder.Services.AddScoped<DonateHistoryBLL>();
 
-// Email
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddTransient<EmailService>();
-// 1.3 ĐĂNG KÝ WEB SOCKET MANAGER (Vẫn là Singleton)
+
+// WebSocket manager as singleton
 builder.Services.AddSingleton<IWebSocketConnectionManager, WebSocketConnectionManager>();
-// Cần đăng ký IServiceScopeFactory để sử dụng trong Middleware
-//builder.Services.AddSingleton<IServiceScopeFactory, ServiceScopeFactory>();
-
-// DbContext — dùng connection string từ appsettings.json
-builder.Services.AddDbContext<GrabTuThienContext>(options =>
-{
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
-
-// 1.4 ĐĂNG KÝ AUTHENTICATION
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-        options.LoginPath = "/Account/Login";
-        options.LogoutPath = "/Account/Logout";
-        options.AccessDeniedPath = "/Home/AccessDenied";
-    });
-
 
 builder.Services.AddControllersWithViews();
 
-// ------------------ 2️⃣ BUILD APP ------------------
+// ------------------ BUILD APP ------------------
 var app = builder.Build();
 
-// ------------------ 3️⃣ MIDDLEWARE ------------------
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-// Bổ sung để Middleware có thể tìm thấy thư mục wwwroot
 app.UseStaticFiles();
-
 app.UseRouting();
-
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// WebSocket middleware
-// 2.1 CẤU HÌNH WEB SOCKET MIDDLEWARE
+// Enable WebSockets
 app.UseWebSockets();
+
+// Inline middleware for /ws
 app.Use(async (context, next) =>
 {
     if (context.Request.Path == "/ws" && context.WebSockets.IsWebSocketRequest)
     {
+        var connectionManager = context.RequestServices.GetRequiredService<IWebSocketConnectionManager>();
+        var scopeFactory = context.RequestServices.GetRequiredService<IServiceScopeFactory>();
+
+        // Ensure authentication middleware has run; show claims for debug
         var user = context.User;
-        var userIdStr = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (userIdStr == null || !int.TryParse(userIdStr, out int userId))
+        var nameId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        Console.WriteLine($"[WS] Incoming /ws request. Authenticated: {user?.Identity?.IsAuthenticated}, NameIdentifier: {nameId}");
+
+        if (string.IsNullOrEmpty(nameId) || !int.TryParse(nameId, out int userId))
         {
+            Console.WriteLine("[WS] Unauthorized WebSocket attempt (no NameIdentifier).");
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsync("Unauthorized - missing user claim");
             return;
         }
 
-// SỬ DỤNG EXTENSION METHOD ĐỂ GỌI MIDDLEWARE ĐÃ TÁCH
-app.UseWebSocketHandler();
+        WebSocket webSocket = null!;
+        try
+        {
+            webSocket = await context.WebSockets.AcceptWebSocketAsync();
+            Console.WriteLine($"[WS] Accepted WebSocket for user {userId}. State: {webSocket.State}");
 
+            // Add socket to manager (wrapped in try/catch)
+            try
+            {
+                connectionManager.AddSocket(userId, webSocket);
+                Console.WriteLine($"[WS] Added socket for user {userId} into manager.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[WS] Error AddSocket: {ex}");
+                // close socket gracefully if manager failed
+                try { await webSocket.CloseAsync(WebSocketCloseStatus.InternalServerError, "manager error", CancellationToken.None); } catch { }
+                context.Response.StatusCode = 500;
+                return;
+            }
 
-        var connectionManager = context.RequestServices.GetRequiredService<IWebSocketConnectionManager>();
-        using var webSocket = await context.WebSockets.AcceptWebSocketAsync();
-
-        connectionManager.AddSocket(userId, webSocket);
-        await HandleWebSocketMessages(context, webSocket, userId, connectionManager);
+            // Start receive loop
+            await HandleWebSocketMessages(app, context, webSocket, userId, connectionManager, scopeFactory);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[WS] Exception during WebSocket setup/loop: {ex}");
+            if (webSocket != null && webSocket.State == WebSocketState.Open)
+            {
+                try { await webSocket.CloseAsync(WebSocketCloseStatus.InternalServerError, "server error", CancellationToken.None); } catch { }
+            }
+        }
+        finally
+        {
+            try
+            {
+                await connectionManager.RemoveSocket(userId);
+                Console.WriteLine($"[WS] Removed socket for user {userId} (final).");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[WS] Exception on RemoveSocket: {ex}");
+            }
+        }
     }
     else
     {
@@ -142,26 +152,12 @@ app.UseWebSocketHandler();
     }
 });
 
-// 2.2 MAPPING ENDPOINTS (Controllers)
-app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
-);
+// MVC routes
+app.MapControllerRoute(name: "areas", pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapGet("/", ctx => { ctx.Response.Redirect("/Project/Project/Index"); return Task.CompletedTask; });
 
-// Default route for controllers outside Areas (root Controllers folder)
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}"
-);
-
-// Optional: keep root redirect if you want the site root to go to Project area
-app.MapGet("/", ctx =>
-{
-    ctx.Response.Redirect("/Project/Project/Index");
-    return Task.CompletedTask;
-});
-
-// Global error handler
+// Global error handler - leave for non-development
 app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>
@@ -175,86 +171,154 @@ app.UseExceptionHandler(errorApp =>
 
 app.Run();
 
-// ------------------ 4️⃣ WEB SOCKET XỬ LÝ ------------------
-async Task HandleWebSocketMessages(HttpContext context, WebSocket webSocket, int userId, IWebSocketConnectionManager mgr)
+// ------------------ WebSocket handling helper functions ------------------
+
+async Task HandleWebSocketMessages(WebApplication app, HttpContext context, WebSocket webSocket, int userId, IWebSocketConnectionManager mgr, IServiceScopeFactory scopeFactory)
 {
-    var buffer = new byte[1024 * 8];
+    var buffer = new byte[8192];
     var cancellationToken = context.RequestAborted;
-    var receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
-    Dictionary<int, PendingFileInfo> pendingFiles = new();
+    var pendingFiles = new Dictionary<int, PendingFileInfo>();
 
-    while (!receiveResult.CloseStatus.HasValue && !cancellationToken.IsCancellationRequested)
+    try
     {
-        using var scope = app.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<GrabTuThienContext>();
-        using var ms = new MemoryStream();
+        var receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
 
-        do
+        while (!receiveResult.CloseStatus.HasValue && !cancellationToken.IsCancellationRequested)
         {
-            ms.Write(buffer, 0, receiveResult.Count);
-            if (receiveResult.EndOfMessage) break;
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<GrabTuThienContext>();
+            using var ms = new MemoryStream();
+
+            do
+            {
+                ms.Write(buffer, 0, receiveResult.Count);
+                if (receiveResult.EndOfMessage) break;
+                receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+            }
+            while (!receiveResult.CloseStatus.HasValue && !cancellationToken.IsCancellationRequested);
+
+            if (receiveResult.MessageType == WebSocketMessageType.Text)
+            {
+                var text = Encoding.UTF8.GetString(ms.ToArray());
+                Console.WriteLine($"[WS message] from {userId}: {text}");
+
+                try
+                {
+                    var msg = JsonSerializer.Deserialize<SocketMessage>(text, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+                    msg.SenderId = userId;
+                    msg.SentAt = DateTime.UtcNow;
+
+                    if (msg.Type == MessageType.CHAT)
+                        await SaveAndBroadcast(db, msg, webSocket, mgr);
+                    else if (msg.Type == MessageType.FILE || msg.Type == MessageType.IMAGE)
+                        pendingFiles[userId] = new PendingFileInfo { Metadata = msg, Timestamp = DateTime.UtcNow };
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[WS] JSON parse/save error: {ex}");
+                    // optionally send error to client
+                    if (webSocket.State == WebSocketState.Open)
+                    {
+                        var err = JsonSerializer.Serialize(new { Type = "ERROR", Message = "Invalid message format" });
+                        var bytes = Encoding.UTF8.GetBytes(err);
+                        await webSocket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+                    }
+                }
+            }
+            else if (receiveResult.MessageType == WebSocketMessageType.Binary)
+            {
+                Console.WriteLine($"[WS] Received binary from {userId}, length {ms.Length}");
+                if (!pendingFiles.TryGetValue(userId, out var info))
+                {
+                    Console.WriteLine("[WS] No pending metadata for binary payload - ignoring");
+                }
+                else
+                {
+                    var meta = info.Metadata;
+                    var uploads = Path.Combine("wwwroot", "uploads");
+                    Directory.CreateDirectory(uploads);
+                    var ext = Path.GetExtension(meta.FileName ?? ".bin");
+                    var fileName = $"{Guid.NewGuid()}{ext}";
+                    var filePath = Path.Combine(uploads, fileName);
+
+                    await File.WriteAllBytesAsync(filePath, ms.ToArray(), cancellationToken);
+                    meta.Content = $"/uploads/{fileName}";
+                    meta.SentAt = DateTime.UtcNow;
+                    await SaveAndBroadcast(db, meta, webSocket, mgr);
+                    pendingFiles.Remove(userId);
+                }
+            }
+
             receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
         }
-        while (!receiveResult.CloseStatus.HasValue && !cancellationToken.IsCancellationRequested);
 
-        if (receiveResult.MessageType == WebSocketMessageType.Text)
+        // Close handshake if requested
+        if (receiveResult.CloseStatus.HasValue)
         {
-            var text = Encoding.UTF8.GetString(ms.ToArray());
-            try
+            Console.WriteLine($"[WS] Close requested: {receiveResult.CloseStatus} - {receiveResult.CloseStatusDescription}");
+            if (webSocket.State == WebSocketState.Open || webSocket.State == WebSocketState.CloseReceived)
             {
-                var msg = JsonSerializer.Deserialize<SocketMessage>(text, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
-                msg.SenderId = userId;
-                msg.SentAt = DateTime.UtcNow;
-
-                if (msg.Type == MessageType.CHAT)
-                    await SaveAndBroadcast(db, msg, webSocket, mgr);
-                else if (msg.Type == MessageType.FILE || msg.Type == MessageType.IMAGE)
-                    pendingFiles[userId] = new PendingFileInfo { Metadata = msg, Timestamp = DateTime.UtcNow };
+                await webSocket.CloseAsync(receiveResult.CloseStatus.Value, receiveResult.CloseStatusDescription, CancellationToken.None);
             }
-            catch (Exception ex) { Console.WriteLine($"❌ JSON parse lỗi: {ex.Message}"); }
         }
-        else if (receiveResult.MessageType == WebSocketMessageType.Binary)
-        {
-            if (!pendingFiles.TryGetValue(userId, out var info)) continue;
-            var meta = info.Metadata;
-            var uploads = Path.Combine("wwwroot", "uploads");
-            Directory.CreateDirectory(uploads);
-            var ext = Path.GetExtension(meta.FileName ?? ".bin");
-            var fileName = $"{Guid.NewGuid()}{ext}";
-            var filePath = Path.Combine(uploads, fileName);
-            await File.WriteAllBytesAsync(filePath, ms.ToArray(), cancellationToken);
-            meta.Content = $"/uploads/{fileName}";
-            meta.SentAt = DateTime.UtcNow;
-            await SaveAndBroadcast(db, meta, webSocket, mgr);
-            pendingFiles.Remove(userId);
-        }
-        receiveResult = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
     }
-
-    await mgr.RemoveSocket(userId);
-    Console.WriteLine($"🔻 WebSocket đóng: user {userId}");
+    catch (OperationCanceledException)
+    {
+        Console.WriteLine("[WS] Receive loop cancelled (client disconnected or server shutting down).");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[WS] Exception in receive loop: {ex}");
+        try
+        {
+            if (webSocket.State == WebSocketState.Open)
+                await webSocket.CloseAsync(WebSocketCloseStatus.InternalServerError, "server error", CancellationToken.None);
+        }
+        catch { }
+    }
 }
 
 async Task SaveAndBroadcast(GrabTuThienContext db, SocketMessage msg, WebSocket socket, IWebSocketConnectionManager mgr)
 {
-    var conversationId = await GetOrCreateConversation(db, msg.SenderId, msg.ReceiverId);
-    db.Messages.Add(new Message
+    try
     {
-        ConversationId = conversationId,
-        SenderId = msg.SenderId,
-        Content = msg.Content,
-        MessageType = msg.Type.ToString(),
-        SentAt = msg.SentAt,
-        IsRead = false
-    });
-    await db.SaveChangesAsync();
-    msg.ConversationId = conversationId;
-    var json = JsonSerializer.Serialize(msg, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
-    var bytes = Encoding.UTF8.GetBytes(json);
-    var receiverSocket = mgr.GetSocketById(msg.ReceiverId);
-    if (receiverSocket?.State == WebSocketState.Open)
-        await receiverSocket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
-    await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+        var conversationId = await GetOrCreateConversation(db, msg.SenderId, msg.ReceiverId);
+        db.Messages.Add(new Message
+        {
+            ConversationId = conversationId,
+            SenderId = msg.SenderId,
+            Content = msg.Content,
+            MessageType = msg.Type.ToString(),
+            SentAt = msg.SentAt,
+            IsRead = false
+        });
+        await db.SaveChangesAsync();
+
+        msg.ConversationId = conversationId;
+        var json = JsonSerializer.Serialize(msg, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+        var bytes = Encoding.UTF8.GetBytes(json);
+
+        var receiverSocket = mgr.GetSocketById(msg.ReceiverId);
+        if (receiverSocket?.State == WebSocketState.Open)
+        {
+            await receiverSocket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+            Console.WriteLine($"[WS] Sent message to receiver {msg.ReceiverId}");
+        }
+        else
+        {
+            Console.WriteLine($"[WS] Receiver {msg.ReceiverId} not connected");
+        }
+
+        if (socket.State == WebSocketState.Open)
+        {
+            await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+            Console.WriteLine($"[WS] Echoed message back to sender {msg.SenderId}");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[WS] SaveAndBroadcast error: {ex}");
+    }
 }
 
 async Task<int> GetOrCreateConversation(GrabTuThienContext db, int a, int b)
@@ -273,8 +337,89 @@ async Task<int> GetOrCreateConversation(GrabTuThienContext db, int a, int b)
 
 class PendingFileInfo
 {
-    public SocketMessage Metadata { get; set; }
+    public SocketMessage Metadata { get; set; } = default!;
     public DateTime Timestamp { get; set; }
 }
-// LƯU Ý: Đã xóa tất cả các hàm và logic WebSocket (HandleWebSocketMessages, SaveAndBroadcast, v.v...) 
-// khỏi Program.cs vì chúng đã được chuyển sang WebSocketMiddleware.cs.
+
+// ------------------ Simple thread-safe WebSocketConnectionManager ------------------
+// Nếu bạn đã có implementation khác, hãy thay đổi theo giống dưới đây
+public interface IWebSocketConnectionManager
+{
+    void AddSocket(int userId, WebSocket socket);
+    Task RemoveSocket(int userId);
+    WebSocket? GetSocketById(int userId);
+    IReadOnlyCollection<int> GetAllConnectedUserIds();
+}
+
+public class WebSocketConnectionManager : IWebSocketConnectionManager
+{
+    private readonly ConcurrentDictionary<int, WebSocket> _sockets = new();
+
+    public void AddSocket(int userId, WebSocket socket)
+    {
+        try
+        {
+            // If an old socket exists, try to close it first
+            if (_sockets.TryGetValue(userId, out var existing))
+            {
+                Console.WriteLine($"[ConnMgr] Existing socket found for {userId}. Closing old socket.");
+                try
+                {
+                    if (existing.State == WebSocketState.Open || existing.State == WebSocketState.CloseReceived)
+                        existing.CloseAsync(WebSocketCloseStatus.NormalClosure, "replaced", CancellationToken.None).GetAwaiter().GetResult();
+                }
+                catch (Exception exClose)
+                {
+                    Console.WriteLine($"[ConnMgr] Error closing existing socket for {userId}: {exClose}");
+                }
+
+                _sockets.TryRemove(userId, out _);
+            }
+
+            if (!_sockets.TryAdd(userId, socket))
+            {
+                throw new InvalidOperationException($"Unable to add socket for user {userId}");
+            }
+
+            Console.WriteLine($"[ConnMgr] Socket added for user {userId}. Count={_sockets.Count}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ConnMgr] AddSocket exception for {userId}: {ex}");
+            throw;
+        }
+    }
+
+    public async Task RemoveSocket(int userId)
+    {
+        try
+        {
+            if (_sockets.TryRemove(userId, out var socket))
+            {
+                Console.WriteLine($"[ConnMgr] Removing socket for {userId}, state={socket.State}");
+                try
+                {
+                    if (socket.State == WebSocketState.Open || socket.State == WebSocketState.CloseReceived)
+                        await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "server disconnect", CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[ConnMgr] Error closing socket for {userId}: {ex}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ConnMgr] RemoveSocket exception: {ex}");
+        }
+    }
+
+    public WebSocket? GetSocketById(int userId)
+    {
+        if (_sockets.TryGetValue(userId, out var socket))
+            return socket;
+        return null;
+    }
+
+    public IReadOnlyCollection<int> GetAllConnectedUserIds() => _sockets.Keys.ToList().AsReadOnly();
+}

@@ -44,15 +44,10 @@ public partial class GrabTuThienContext : DbContext
     public virtual DbSet<TransactionProof> TransactionProofs { get; set; }
 
     public virtual DbSet<Deposit> Deposits { get; set; } 
-//    public virtual DbSet<TransactionStatus> TransactionStatuses { get; set; }
-//#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-//        => optionsBuilder.UseSqlServer("Data Source=GIAAN\\SQLEXPRESS01;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True");
-
     public virtual DbSet<UserAccount> UserAccounts { get; set; }
 
     public virtual DbSet<UserRole> UserRoles { get; set; }
 
-    //public virtual DbSet<WalletTransaction> WalletTransactions { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
