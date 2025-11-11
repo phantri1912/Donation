@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Donation.Data.Models;
 
-public partial class Guest
+public class Guest
 {
     public int GuestId { get; set; }
 
@@ -13,5 +13,5 @@ public partial class Guest
 
     public DateTime CreatedAt { get; set; }
 
-    public virtual ICollection<Donation> Donations { get; set; } = new List<Donation>();
+    public ICollection<Donation> Donations { get; set; } = new List<Donation>();
 }

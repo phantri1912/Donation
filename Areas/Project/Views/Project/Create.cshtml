@@ -1,0 +1,129 @@
+﻿@model Donation.Areas.Project.ViewModels.ProjectToSaveVM
+
+@{
+    ViewData["Title"] = "Thêm dự án";
+}
+
+<div class="container py-4">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4">
+            <h4 class="mb-0">
+                <i class="bi bi-plus-circle me-2"></i>Thêm dự án mới
+            </h4>
+            <a asp-action="Index" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left-circle me-1"></i>Quay lại
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Create" asp-controller="Project" asp-area="Project" method="post" enctype="multipart/form-data">
+                <div class="row g-4">
+
+                    <!-- Tên dự án -->
+                    <div class="col-md-6">
+                        <label asp-for="ProjectName" class="form-label fw-semibold">Tên dự án</label>
+                        <input asp-for="ProjectName" class="form-control shadow-sm" placeholder="Nhập tên dự án..." />
+                        <span asp-validation-for="ProjectName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Loại dự án -->
+                    <div class="col-md-6">
+                        <label asp-for="ProjectTypeId" class="form-label fw-semibold">Loại dự án</label>
+                        <select asp-for="ProjectTypeId" asp-items="Model.ProjectTypeList" class="form-select shadow-sm">
+                            <option value="">-- Chọn loại dự án --</option>
+                        </select>
+                        <span asp-validation-for="ProjectTypeId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Mô tả -->
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+                        <textarea asp-for="Description" class="form-control shadow-sm" rows="4" placeholder="Mô tả ngắn gọn dự án..."></textarea>
+                    </div>
+
+                    <!-- Tổ chức -->
+                    <div class="col-md-6">
+                        <label asp-for="OrganizationId" class="form-label fw-semibold">Tổ chức</label>
+                        <select asp-for="OrganizationId" asp-items="Model.OrganizationList" class="form-select shadow-sm">
+                            <option value="">-- Chọn tổ chức --</option>
+                        </select>
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="col-md-6">
+                        <label asp-for="Address" class="form-label fw-semibold">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control shadow-sm" placeholder="Nhập địa chỉ..." />
+                    </div>
+
+                    <!-- Quỹ mục tiêu -->
+                    <div class="col-md-6">
+                        <label asp-for="Fund" class="form-label fw-semibold">Mức quỹ mục tiêu (VNĐ)</label>
+                        <input asp-for="Fund" class="form-control shadow-sm" type="number" step="1000" placeholder="Nhập số tiền..." />
+                    </div>
+
+                    <!-- Thời gian bắt đầu và kết thúc -->
+                    <div class="col-md-6">
+                        <label asp-for="StartTime" class="form-label fw-semibold">Ngày bắt đầu</label>
+                        <input asp-for="StartTime" type="date" class="form-control shadow-sm" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="EndTime" class="form-label fw-semibold">Ngày kết thúc</label>
+                        <input asp-for="EndTime" type="date" class="form-control shadow-sm" />
+                    </div>
+
+                    <!-- Hình ảnh -->
+                    <div class="col-md-6">
+                        <label asp-for="ImageFile" class="form-label fw-semibold">Ảnh minh họa</label>
+                        <input asp-for="ImageFile" type="file" accept="image/*" class="form-control shadow-sm" id="imageInput" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 text-center">
+                        <label class="form-label fw-semibold">Xem trước hình ảnh</label>
+                        <img id="imagePreview" src="~/images/no-image.jpg" class="img-thumbnail shadow-sm rounded" style="height:180px; object-fit:cover;" />
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-gradient px-4 fw-semibold">
+                        <i class="bi bi-save me-1"></i>Lưu dự án
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Xem trước hình ảnh khi chọn file
+        const input = document.getElementById('imageInput');
+        const preview = document.getElementById('imagePreview');
+        input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) preview.src = URL.createObjectURL(file);
+            else preview.src = '/images/no-image.jpg';
+        });
+    </script>
+}
+
+<style>
+    .btn-gradient {
+        background: linear-gradient(90deg, #0d6efd, #0dcaf0);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        transition: all 0.25s ease;
+        padding: 0.6rem 1.3rem;
+    }
+
+        .btn-gradient:hover {
+            background: linear-gradient(90deg, #0b5ed7, #0bb3e0);
+            box-shadow: 0 6px 18px rgba(13, 110, 253, 0.3);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+</style>

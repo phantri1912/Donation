@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Donation.Data.Models;
 
-public partial class TransactionProof
+public class TransactionProof
 {
+    [Key]
     public int ProofId { get; set; }
 
     public int TransactionId { get; set; }
@@ -15,5 +17,5 @@ public partial class TransactionProof
 
     public DateTime UploadedAt { get; set; }
 
-    public virtual Transaction Transaction { get; set; } = null!;
+    public Transaction Transaction { get; set; } = null!;
 }

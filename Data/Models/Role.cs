@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Donation.Data.Models;
 
-public partial class Role
+public class Role
 {
+    [Key]
     public int RoleId { get; set; }
 
     public string RoleName { get; set; } = null!;
 
-    public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
+    public ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 }

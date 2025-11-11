@@ -152,7 +152,6 @@ namespace Donation.Services
                     .AsNoTracking()
                     .Include(dm => dm.Project)
                     .Include(dm => dm.User)
-                    .Where(dm => dm.CreatedAt != null)
                     .ToListAsync();
 
                 mapped = dmList.Select(x => new DonateHistoryVM
@@ -184,7 +183,6 @@ namespace Donation.Services
                     .Include(d => d.Project)
                     .Include(d => d.User)
                     .Include(d => d.Guest)
-                    .Where(d => d.CreatedAt != null)
                     .ToListAsync();
 
                 mapped = list.Select(x => new DonateHistoryVM

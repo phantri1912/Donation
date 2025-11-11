@@ -1,0 +1,113 @@
+﻿@model IEnumerable<Donation.Areas.Project.ViewModels.ProjectVM>
+
+@{
+	ViewData["Title"] = "Danh sách dự án";
+}
+
+<div class="container py-4">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h1 class="fw-bold text-primary m-0">
+			<i class="bi bi-collection me-2"></i>Danh sách dự án
+		</h1>
+
+		<a asp-action="Create"
+		   class="btn btn-gradient btn-lg fw-semibold shadow-sm d-flex align-items-center gap-2">
+			<i class="bi bi-plus-circle-fill"></i>
+			Thêm dự án
+		</a>
+	</div>
+
+	@if (Model != null && Model.Any())
+	{
+		<div class="list-group shadow-sm rounded-4 overflow-hidden">
+			@foreach (var item in Model)
+			{
+				var percent = 0;
+				var fund = item.Fund.GetValueOrDefault();
+				if (fund > 0m)
+				{
+					var ratio = (double)item.TotalDonated / (double)fund;
+					percent = (int)Math.Round(ratio * 100.0);
+					percent = Math.Clamp(percent, 0, 100);
+				}
+
+				<div class="list-group-item list-group-item-action py-3 px-4">
+					<div class="row g-3 align-items-center">
+						<!-- Hình ảnh -->
+						<div class="col-md-3 col-12">
+							<div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm">
+								<img src="@(item.Image != null? $"data:image/jpeg;base64,{Convert.ToBase64String(item.Image)}": Url.Content("~/images/no-image.jpg"))"
+							 class="img-fluid w-100 h-100 object-fit-cover"
+							 alt="@item.ProjectName" />
+					</div>
+				</div>
+
+						<!-- Thông tin -->
+						<div class="col-md-6 col-12">
+							<h5 class="fw-semibold mb-1 text-primary">@item.ProjectName</h5>
+							<p class="text-muted small mb-2">
+								@Html.Raw(((item.Description ?? "").Length > 120) ? (item.Description?.Substring(0, 120) + "...") : item.Description)
+							</p>
+
+							<div class="small text-muted mb-2">
+								<span>🎯 Mục tiêu: <b>@String.Format("{0:N0}", item.Fund) VNĐ</b></span><br />
+								<span>💰 Đã quyên góp: <b class="text-success">@String.Format("{0:N0}", item.TotalDonated) VNĐ</b></span>
+							</div>
+
+							<div class="progress" style="height:8px;">
+								<div class="progress-bar bg-success" role="progressbar"
+									 style="width: @(percent)%"
+									 aria-valuenow="@(percent)" aria-valuemin="0" aria-valuemax="100">
+								</div>
+							</div>
+							<small class="text-muted">@percent% hoàn thành</small>
+						</div>
+
+						<!-- Nút hành động -->
+						<div class="col-md-3 col-12 text-md-end mt-3 mt-md-0">
+							<a asp-action="Update"
+							   asp-route-id="@item.ProjectId"
+							   class="btn btn-warning btn-sm px-3 text-white fw-semibold shadow-sm">
+								<i class="bi bi-pencil-square me-1"></i>Chỉnh sửa
+							</a>
+						</div>
+					</div>
+				</div>
+				}
+		</div>
+	}
+	else
+	{
+		<div class="alert alert-info shadow-sm mt-4" role="alert">
+			<i class="bi bi-info-circle me-2"></i>Chưa có dự án nào được tạo.
+		</div>
+	}
+</div>
+
+<!-- CSS Tùy chỉnh -->
+<style>
+	.btn-gradient {
+		background: linear-gradient(90deg, #0d6efd, #6610f2);
+		color: #fff !important;
+		border: none;
+		transition: transform .2s ease, box-shadow .2s ease;
+	}
+
+		.btn-gradient:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 16px rgba(13, 110, 253, 0.3);
+		}
+
+	.list-group-item {
+		transition: background-color .15s ease, box-shadow .15s ease;
+	}
+
+		.list-group-item:hover {
+			background-color: #f8f9fa;
+			box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+		}
+
+	.object-fit-cover {
+		object-fit: cover;
+	}
+</style>

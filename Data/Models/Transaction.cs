@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Donation.Data.Models;
 
-public partial class Transaction
+public class Transaction
 {
+    [Key]
     public int TransactionId { get; set; }
 
     public int ProjectId { get; set; }
@@ -17,11 +19,11 @@ public partial class Transaction
 
     public DateTime CreatedAt { get; set; }
 
-    public virtual ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
+    public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 
-    public virtual Project? Project { get; set; } = null!;
+    public Project? Project { get; set; } = null!;
 
-    public virtual ICollection<TransactionProof> TransactionProofs { get; set; } = new List<TransactionProof>();
+    public ICollection<TransactionProof> TransactionProofs { get; set; } = new List<TransactionProof>();
 
-    public virtual TransactionStatus TransactionStatus { get; set; } = null!;
+    public TransactionStatus TransactionStatus { get; set; } = null!;
 }

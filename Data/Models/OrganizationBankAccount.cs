@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Donation.Data.Models;
 
 public partial class OrganizationBankAccount
 {
+    [Key]
     public int OrgBankAccountId { get; set; }
 
     public int OrganizationId { get; set; }
@@ -15,5 +17,5 @@ public partial class OrganizationBankAccount
 
     public string? AccountHolder { get; set; }
 
-    public virtual Organization Organization { get; set; } = null!;
+    public Organization Organization { get; set; } = null!;
 }

@@ -1,18 +1,18 @@
-﻿using System;
+﻿using Donation.Data.Models;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Donation.Data.Models;
 
-public partial class Deposit
+public class Deposit
 {
+    [Key]
     public int DepositId { get; set; }
-    [ForeignKey(nameof(User))]
     public int UserId { get; set; }
-
-
     public decimal Amount { get; set; }
-    public DateTime? CreatedAt { get; set; }
-    public string? PayPalTransactionId { get; set; }
+    public string PayPalTransactionId { get; set; } = null!;
+    public DateTime CreatedAt { get; set; }
 
-    public virtual UserAccount? User { get; set; } = null!;
+    [ForeignKey(nameof(UserId))]
+    public UserAccount User { get; set; } = null!;
 }

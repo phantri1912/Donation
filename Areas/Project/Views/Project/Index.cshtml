@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Donation.Data.Models.Project>
+﻿@model IEnumerable<Donation.Areas.Project.ViewModels.ProjectVM>
 
 @{
     ViewData["Title"] = "Projects";
@@ -9,16 +9,25 @@
         <i class="bi bi-grid-3x3-gap me-2"></i>Danh sách dự án
     </h1>
 
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a asp-action="Create"
+           class="btn btn-gradient btn-lg fw-semibold shadow-sm d-flex align-items-center gap-2">
+            <i class="bi bi-plus-circle-fill"></i>
+            Thêm dự án
+        </a>
+    </div>
+
+
     <div class="row g-4">
-        @foreach (var item in Model ?? Enumerable.Empty<Donation.Data.Models.Project>())
+        @foreach (var item in Model ?? Enumerable.Empty<Donation.Areas.Project.ViewModels.ProjectVM>())
         {
-            // tính % hoàn thành an toàn
             var percent = 0;
-            if (item.Fund > 0)
+            var fund = item.Fund.GetValueOrDefault();
+            if (fund > 0m)
             {
-                percent = (int)Math.Round((double)(item.TotalDonated / item.Fund) * 100.0);
-                if (percent < 0) percent = 0;
-                if (percent > 100) percent = 100;
+                var ratio = (double)item.TotalDonated / (double)fund;
+                percent = (int)Math.Round(ratio * 100.0);
+                percent = Math.Clamp(percent, 0, 100);
             }
 
             <div class="col-12 col-sm-6 col-md-4">
@@ -38,7 +47,7 @@
                         <h5 class="card-title mb-1 text-truncate" title="@item.ProjectName">@item.ProjectName</h5>
 
                         <p class="card-text text-muted small mb-2">
-                            @Html.Raw(((item.Description ?? "").Length > 100) ? (item.Description.Substring(0, 100) + "...") : item.Description)
+                            @Html.Raw(((item.Description ?? "").Length > 100) ? (item.Description?.Substring(0, 100) + "...") : item.Description)
                         </p>
 
                         <div class="mb-3 mt-auto">
@@ -73,7 +82,6 @@
     </div>
 </div>
 
-<!-- CSS cho giao diện lưới ô vuông -->
 <style>
     .project-card {
         border-radius: 14px;
@@ -105,24 +113,12 @@
         pointer-events: none;
     }
 
-    /* text truncate nếu tiêu đề dài */
     .card-title {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    {
-        height: 180px;
-    }
-
-    {
-        height: 240px;
-    }
-
-    }
-
-    /* đảm bảo nút cùng kích thước */
     .card-body .btn {
         min-height: 36px;
     }

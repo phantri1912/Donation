@@ -1,0 +1,139 @@
+﻿@model Donation.Areas.Project.ViewModels.ProjectToSaveVM
+
+@{
+    ViewData["Title"] = "Cập nhật dự án";
+}
+
+<div class="container py-4">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center rounded-top-4">
+            <h4 class="mb-0">
+                <i class="bi bi-pencil-square me-2"></i>Cập nhật dự án
+            </h4>
+            <a asp-action="GetMyProject" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left-circle me-1"></i>Quay lại
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Update" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="ProjectId" />
+
+                <div class="row g-4">
+                    <!-- Tên dự án -->
+                    <div class="col-md-6">
+                        <label asp-for="ProjectName" class="form-label fw-semibold">Tên dự án</label>
+                        <input asp-for="ProjectName" class="form-control shadow-sm" placeholder="Nhập tên dự án..." />
+                        <span asp-validation-for="ProjectName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Loại dự án -->
+                    <div class="col-md-6">
+                        <label asp-for="ProjectTypeId" class="form-label fw-semibold">Loại dự án</label>
+                        <select asp-for="ProjectTypeId" asp-items="Model.ProjectTypeList" class="form-select shadow-sm">
+                            <option value="">-- Chọn loại dự án --</option>
+                        </select>
+                        <span asp-validation-for="ProjectTypeId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Mô tả -->
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+                        <textarea asp-for="Description" class="form-control shadow-sm" rows="4" placeholder="Mô tả ngắn gọn dự án..."></textarea>
+                    </div>
+
+                    <!-- Tổ chức -->
+                    <div class="col-md-6">
+                        <label asp-for="OrganizationId" class="form-label fw-semibold">Tổ chức</label>
+                        <select asp-for="OrganizationId" asp-items="Model.OrganizationList" class="form-select shadow-sm">
+                            <option value="">-- Chọn tổ chức --</option>
+                        </select>
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="col-md-6">
+                        <label asp-for="Address" class="form-label fw-semibold">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control shadow-sm" placeholder="Nhập địa chỉ..." />
+                    </div>
+
+                    <!-- Quỹ mục tiêu -->
+                    <div class="col-md-6">
+                        <label asp-for="Fund" class="form-label fw-semibold">Mức quỹ mục tiêu (VNĐ)</label>
+                        <input asp-for="Fund"
+                               value="@(Model.Fund.HasValue? Convert.ToInt64(Model.Fund.Value) : 0)"
+                               class="form-control shadow-sm"
+                               type="number"
+                               step="1000"
+                               placeholder="Nhập số tiền..." />
+                    </div>
+
+                    <!-- Thời gian bắt đầu và kết thúc -->
+                    <div class="col-md-6">
+                        <label asp-for="StartTime" class="form-label fw-semibold">Ngày bắt đầu</label>
+                        <input asp-for="StartTime" type="date" class="form-control shadow-sm" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="EndTime" class="form-label fw-semibold">Ngày kết thúc</label>
+                        <input asp-for="EndTime" type="date" class="form-control shadow-sm" />
+                    </div>
+
+                    <!-- Hình ảnh -->
+                    <div class="col-md-6">
+                        <label asp-for="ImageFile" class="form-label fw-semibold">Cập nhật ảnh minh họa (nếu cần)</label>
+                        <input asp-for="ImageFile" type="file" accept="image/*" class="form-control shadow-sm" id="imageInput" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="Image" />
+
+                    <div class="col-md-6 text-center">
+                        <label class="form-label fw-semibold">Xem trước hình ảnh</label>
+                        <img id="imagePreview"
+                             src="@(Model.Image != null ? $"data:image/png;base64,{Convert.ToBase64String(Model.Image)}" : Url.Content("~/images/no-image.jpg"))"
+                             class="img-thumbnail shadow-sm rounded"
+                             style="height:180px; object-fit:cover;" />
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-warning px-4 fw-semibold">
+                        <i class="bi bi-save me-1"></i>Cập nhật dự án
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Xem trước hình ảnh khi chọn file mới
+        const input = document.getElementById('imageInput');
+        const preview = document.getElementById('imagePreview');
+        input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) preview.src = URL.createObjectURL(file);
+        });
+    </script>
+}
+
+<style>
+    .btn-warning {
+        background: linear-gradient(90deg, #ffc107, #ffb300);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        transition: all 0.25s ease;
+        padding: 0.6rem 1.3rem;
+    }
+
+        .btn-warning:hover {
+            background: linear-gradient(90deg, #ffb300, #ffa000);
+            box-shadow: 0 6px 18px rgba(255, 193, 7, 0.3);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+</style>

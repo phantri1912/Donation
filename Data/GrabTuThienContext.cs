@@ -17,8 +17,11 @@ public partial class GrabTuThienContext : DbContext
     }
 
     public virtual DbSet<Conversation> Conversations { get; set; }
+
     public virtual DbSet<Data.Models.Donation> Donations { get; set; }
+
     public virtual DbSet<Data.Models.DonationMoney> DonationMoneys { get; set; }
+
     public virtual DbSet<Feedback> Feedbacks { get; set; }
 
     public virtual DbSet<Guest> Guests { get; set; }
@@ -65,6 +68,7 @@ public partial class GrabTuThienContext : DbContext
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // ===== Conversation =====
         modelBuilder.Entity<Conversation>(entity =>
         {
             entity.HasKey(e => e.ConversationId).HasName("PK__Conversa__C050D897BE7E1109");
@@ -88,6 +92,8 @@ public partial class GrabTuThienContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Conversation_User2");
         });
+
+        // ===== Donation =====
         modelBuilder.Entity<Models.Donation>(entity =>
         {
             entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB5BE3B317");
@@ -161,6 +167,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_DonationMoney_User");
         });
 
+        // ===== Feedback =====
         modelBuilder.Entity<Feedback>(entity =>
         {
             entity.HasKey(e => e.FeedbackId).HasName("PK__Feedback__6A4BEDF6BC7375AF");
@@ -188,6 +195,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_Feedback_Transaction");
         });
 
+        // ===== Guest =====
         modelBuilder.Entity<Guest>(entity =>
         {
             entity.HasKey(e => e.GuestId).HasName("PK__Guest__0C423C3285E6D4C4");
@@ -200,6 +208,7 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.FullName).HasMaxLength(100);
         });
 
+        // ===== Message =====
         modelBuilder.Entity<Message>(entity =>
         {
             entity.HasKey(e => e.MessageId).HasName("PK__Message__C87C037C3184E379");
@@ -225,6 +234,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_Message_Sender");
         });
 
+        // ===== Organization =====
         modelBuilder.Entity<Organization>(entity =>
         {
             entity.HasKey(e => e.OrganizationId).HasName("PK__Organiza__CADB0B7202E579AC");
@@ -247,6 +257,7 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.Phone).HasMaxLength(50);
         });
 
+        // ===== OrganizationBankAccount =====
         modelBuilder.Entity<OrganizationBankAccount>(entity =>
         {
             entity.HasKey(e => e.OrgBankAccountId).HasName("PK__Organiza__0DAFB86FA842F020");
@@ -265,6 +276,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_OrgBank_Organization");
         });
 
+        // ===== Project =====
         modelBuilder.Entity<Project>(entity =>
         {
             entity.HasKey(e => e.ProjectId).HasName("PK__Project__761ABED04C111E05");
@@ -272,6 +284,8 @@ public partial class GrabTuThienContext : DbContext
             entity.ToTable("Project");
 
             entity.HasIndex(e => e.OrganizationId, "IX_Project_Organization");
+            entity.HasIndex(e => e.UserId, "IX_Project_User"); 
+
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
             entity.Property(e => e.Address).HasMaxLength(500);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
@@ -282,6 +296,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasDefaultValue(1)
                 .HasColumnName("ProjectStatusID");
             entity.Property(e => e.ProjectTypeId).HasColumnName("ProjectTypeID");
+            entity.Property(e => e.UserId).HasColumnName("UserID"); // 🔹 Thêm cột mới
 
             entity.HasOne(d => d.Organization).WithMany(p => p.Projects)
                 .HasForeignKey(d => d.OrganizationId)
@@ -297,8 +312,14 @@ public partial class GrabTuThienContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Project_Type");
 
+            entity.HasOne(d => d.User).WithMany(p => p.Projects) // 🔹 Quan hệ với UserAccount
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Project_UserAccount");
         });
 
+
+        // ===== ProjectStatus =====
         modelBuilder.Entity<ProjectStatus>(entity =>
         {
             entity.HasKey(e => e.ProjectStatusId).HasName("PK__ProjectS__F3B67D2DD3052952");
@@ -311,6 +332,7 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.StatusName).HasMaxLength(50);
         });
 
+        // ===== ProjectType =====
         modelBuilder.Entity<ProjectType>(entity =>
         {
             entity.HasKey(e => e.ProjectTypeId).HasName("PK__ProjectT__6F245E43FFD69C84");
@@ -357,6 +379,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_PaymentOrder_Project");
         });
 
+        // ===== Role =====
         modelBuilder.Entity<Role>(entity =>
         {
             entity.HasKey(e => e.RoleId).HasName("PK__Role__8AFACE3AA45D555B");
@@ -367,8 +390,13 @@ public partial class GrabTuThienContext : DbContext
 
             entity.Property(e => e.RoleId).HasColumnName("RoleID");
             entity.Property(e => e.RoleName).HasMaxLength(50);
+            entity.HasData(
+                new Role { RoleId = 1, RoleName = "User" },
+                new Role { RoleId = 2, RoleName = "Admin" }
+            );
         });
 
+        // ===== Transaction =====
         modelBuilder.Entity<Transaction>(entity =>
         {
             entity.HasKey(e => e.TransactionId).HasName("PK__Transact__55433A4B3EA3368F");
@@ -396,6 +424,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_Transaction_Status");
         });
 
+        // ===== TransactionProof =====
         modelBuilder.Entity<TransactionProof>(entity =>
         {
             entity.HasKey(e => e.ProofId).HasName("PK__Transact__E33C702C99336279");
@@ -413,6 +442,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_Proof_Transaction");
         });
 
+        // ===== TransactionStatus =====
         modelBuilder.Entity<TransactionStatus>(entity =>
         {
             entity.HasKey(e => e.TransactionStatusId).HasName("PK__Transact__57B5E1A31F5ECD8F");
@@ -425,6 +455,7 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.StatusName).HasMaxLength(50);
         });
 
+        // ===== UserAccount =====
         modelBuilder.Entity<UserAccount>(entity =>
         {
             entity.HasKey(e => e.UserId).HasName("PK__UserAcco__1788CCAC33FF96FF");
@@ -446,6 +477,7 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.Phone).HasMaxLength(50);
         });
 
+        // ===== UserRole =====
         modelBuilder.Entity<UserRole>(entity =>
         {
             entity.HasKey(e => new { e.UserId, e.RoleId }).HasName("PK__UserRole__AF27604F5817D919");
