@@ -25,6 +25,7 @@ namespace Donation.Areas.Project.Controllers
         public async Task<IActionResult> Index()
         {
             var projects = await _context.Projects
+                .Where(p => p.ProjectStatusId == 2 || p.ProjectStatusId == 7)
                 .Include(p => p.User)
                 .Select(p => new ViewModels.ProjectVM
                 {
@@ -43,6 +44,7 @@ namespace Donation.Areas.Project.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var project = await _context.Projects
+                .Where(p=>p.ProjectStatusId==2|| p.ProjectStatusId == 7)
                 .Include(p => p.User)
                 .Select(p => new ProjectDetailVM
                 {

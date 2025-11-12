@@ -1,7 +1,6 @@
-﻿
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
 
-    // === 1. KHOI TAO BIEN & KET NOI WEBSOCKET ===
+    // === 1. KHOI TAO BIEN ===
     const messagesDiv = document.getElementById('messages');
     const inboxList = document.getElementById('inboxList');
     const messageInput = document.getElementById('messageInput');
@@ -9,32 +8,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const imageButton = document.getElementById('imageButton');
     const chatPartnerName = document.getElementById('chatPartnerName');
     const fileInput = document.getElementById('fileInput');
-    
-    //const currentUserId = parseInt(document.getElementById('currentUserId').value);
 
+    // const currentUserId = parseInt(document.getElementById('currentUserId').value);
     let currentPartnerId = null;
 
-    // Ket noi den server
-    const socket = new WebSocket('wss://localhost:7052/ws');
+    // === 2. KET NOI WEBSOCKET ===
+    const SERVER_HOST = window.location.hostname; // tự lấy host
+    const SERVER_PORT = 7052;
+    const USE_WSS = window.location.protocol === 'https:';
+    const socketUrl = `${USE_WSS ? 'wss' : 'ws'}://${SERVER_HOST}:${SERVER_PORT}/ws`;
 
-    // === 2. NHAN TIN NHAN TU SERVER ===
-    socket.onmessage = (event) => {
-        try {
-            const data = JSON.parse(event.data);
-            console.log(data);
-            console.log(currentUserId);
-             display(data);
-            
-        } catch (e) {
-            console.error('Loi JSON:', event.data, e);
-        }
-    };
+    let socket;
+    function connectSocket() {
+        socket = new WebSocket(socketUrl);
+
+        socket.onopen = () => {
+            console.log('✅ WebSocket đã mở!');
+            sendButton.disabled = false;
+        };
+
+        socket.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                display(data);
+            } catch (e) {
+                console.error('Lỗi JSON:', event.data, e);
+            }
+        };
+
+        socket.onclose = () => {
+            console.warn('⚠️ WebSocket đã đóng. Thử kết nối lại sau 2s...');
+            sendButton.disabled = true;
+            setTimeout(connectSocket, 2000);
+        };
+
+        socket.onerror = (err) => {
+            console.error('WebSocket lỗi:', err);
+            socket.close();
+        };
+    }
+
+    connectSocket();
 
     // === 3. CHON DOI TAC CHAT ===
     inboxList.addEventListener('click', async (e) => {
-       
-        //document.getElementById("chatPanel").classList.remove(" d-none");
-
         const targetLink = e.target.closest('a');
         if (!targetLink) return;
 
@@ -51,35 +68,26 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadChatHistory(partnerId) {
         if (!partnerId) return;
         try {
-            
             const res = await fetch(`/api/Chat/History/${partnerId}`);
-            
-            
             const messages = await res.json();
-           
 
             messagesDiv.innerHTML = '';
             messages.forEach(msg => display(msg));
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
-           
-            await markMessagesAsRead(messages, partnerId);
 
+            await markMessagesAsRead(messages, partnerId);
         } catch (e) {
-            console.error('Loi khi tai lich su:', e);
+            console.error('Lỗi khi tải lịch sử:', e);
         }
     }
 
     // === 5. HIEN THI TIN NHAN ===
     function display(msg) {
-        const type = msg.type || msg.messageType;  // dung cho ca truong hop tu WS va DB
-        
-
-        if (type === 'CHAT') {
-            displayMessage(msg);
-        } else if (type === 'IMAGE') {
-            displayImageMessage(msg);
-        }
+        const type = msg.type || msg.messageType;
+        if (type === 'CHAT') displayMessage(msg);
+        else if (type === 'IMAGE') displayImageMessage(msg);
     }
+
     function displayMessage(msg) {
         const isMyMessage = (msg.senderId === currentUserId);
         const side = isMyMessage ? 'right' : 'left';
@@ -97,16 +105,18 @@ document.addEventListener('DOMContentLoaded', () => {
         messagesDiv.innerHTML += messageHtml;
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
+
     function displayImageMessage(msg) {
         const isMyMessage = (msg.senderId === currentUserId);
         const side = isMyMessage ? 'right' : 'left';
         const bubbleClass = isMyMessage ? 'right' : 'left';
         const senderName = isMyMessage ? 'Bạn' : `User ${msg.senderId}`;
+
         const messageHtml = `
             <div class="chat-message ${side}">
                 <div class="chat-bubble ${bubbleClass}">
-                    <strong>${senderName}:</strong> <br/>
-                    <img src="${msg.content}" alt="Image" style="max-width: 200px; max-height: 200px;"/>
+                    <strong>${senderName}:</strong><br/>
+                    <img src="${msg.content}" alt="Image" style="max-width:200px; max-height:200px"/>
                     <div class="chat-time">${new Date(msg.sentAt).toLocaleTimeString()}</div>
                 </div>
             </div>
@@ -116,10 +126,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // === 6. GUI TIN NHAN ===
+    sendButton.disabled = true;
     sendButton.addEventListener('click', sendMessage);
-    messageInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') sendMessage();
-    });
+    messageInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
 
     function sendMessage() {
         const content = messageInput.value.trim();
@@ -128,67 +137,52 @@ document.addEventListener('DOMContentLoaded', () => {
         const messageObject = {
             type: 'CHAT',
             receiverId: currentPartnerId,
-            content: content
+            content
         };
 
         if (socket.readyState === WebSocket.OPEN) {
-            console.log(JSON.stringify(messageObject));
             socket.send(JSON.stringify(messageObject));
             messageInput.value = '';
         } else {
-            console.error('WebSocket chua mo.');
+            console.error('WebSocket chưa mở, không thể gửi.');
         }
     }
+
     // === 7. GUI ANH ===
     imageButton.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', () => {
-        console.log("da vao", fileInput);
         const file = fileInput.files[0];
-
         if (!file || !currentPartnerId) return;
+
         const meta = {
             type: "IMAGE",
             senderId: currentUserId,
             receiverId: currentPartnerId,
             fileName: file.name,
         };
-        console.log(meta);
         socket.send(JSON.stringify(meta));
-        const reader = new FileReader();
-        reader.onload = () => {
-           
-             console.log(reader.result) 
-             socket.send(reader.result); // gửi nhị phân
-        };
 
+        const reader = new FileReader();
+        reader.onload = () => socket.send(reader.result);
         reader.readAsArrayBuffer(file);
         fileInput.value = '';
     });
-});
-// === HÀM GỌI API ĐÁNH DẤU ĐÃ ĐỌC ===
-async function markMessagesAsRead(messages, currentPartnerId) {
-    if (!messages || messages.length === 0) return;
 
-    const requestBody = {
-        currentUserId: currentUserId,
-        partnerId: currentPartnerId
-    };
-    console.log(currentUserId);
-    console.log(currentPartnerId);
-    try {
-        const res = await fetch(`/api/Chat/MarkAsRead`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestBody)
-        });
-
-        if (res.ok) {
-            const data = await res.json();
-            console.log(`Đã cập nhật ${data.updated} tin nhắn thành đã đọc`);
-        } else {
-            console.error('Không thể đánh dấu đã đọc');
-        }
-    } catch (e) {
-        console.error('Lỗi khi gọi API MarkMessagesAsRead:', e);
+    // === 8. MARK AS READ ===
+    async function markMessagesAsRead(messages, partnerId) {
+        if (!messages || messages.length === 0) return;
+        const requestBody = { currentUserId, partnerId };
+        try {
+            const res = await fetch('/api/Chat/MarkAsRead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+            if (res.ok) {
+                const data = await res.json();
+                console.log(`Đã cập nhật ${data.updated} tin nhắn thành đã đọc`);
+            } else console.error('Không thể đánh dấu đã đọc');
+        } catch (e) { console.error('Lỗi khi gọi API MarkMessagesAsRead:', e); }
     }
-}
+
+});
