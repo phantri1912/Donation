@@ -182,5 +182,19 @@ namespace Donation.Areas.Admin.Controllers
 
             return File(project.Image, "image/jpeg");
         }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangeStatus (int id)
+        {
+            var project = await _projectBLL.GetProjectByIdAsync(id);
+            if (project == null)
+            {
+                return NotFound();
+            }
+            project.ProjectStatusId = 2;
+            await _projectBLL.UpdateProjectAsync(project);
+
+            return Json(new { success = true });
+        }
     }
 }
