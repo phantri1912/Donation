@@ -65,7 +65,7 @@ namespace Donation.Services
             var project = await db.Projects.FindAsync(projectId);
             if (project != null)
             {
-                db.Projects.Remove(project);
+                project.ProjectStatusId = 3;
                 await db.SaveChangesAsync();
             }
         }
