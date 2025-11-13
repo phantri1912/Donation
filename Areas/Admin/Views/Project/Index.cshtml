@@ -55,25 +55,14 @@
                                 <td>@(item.Address ?? "-")</td>
                                 <td class="text-center">
                                     <div class="btn-group">
-                                        <button class="btn btn-sm btn-outline-success" onclick="ChangeStatus(@item.ProjectId)">
-                                            <i class="fas fa-check me-1"></i> Chấp nhận
-                                        </button>
+                                        <form asp-area="Admin" asp-controller="Project" asp-action="ChangeStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="projectId" value="@item.ProjectId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success"
+                                                    onclick="return confirm('Xác nhận chấp nhận dự án này?');">
+                                                <i class="fas fa-check me-1"></i> Chấp nhận
+                                            </button>
+                                        </form>
 
-                                        <button class="btn btn-sm btn-outline-primary btn-edit"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#myEditModal"
-                                                data-id="@item.ProjectId"
-                                                data-name="@item.ProjectName"
-                                                data-type="@item.ProjectTypeId"
-                                                data-desc="@Html.Raw(System.Text.Encodings.Web.HtmlEncoder.Default.Encode(item.Description ?? ""))"
-                                                data-address="@item.Address"
-                                                data-fund="@(item.Fund?.ToString() ?? "")"
-                                                data-start="@(item.StartTime?.ToString("yyyy-MM-dd") ?? "")"
-                                                data-end="@(item.EndTime?.ToString("yyyy-MM-dd") ?? "")"
-                                                data-org="@(item.OrganizationId?.ToString() ?? "")"
-                                                data-status="@item.ProjectStatusId">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
 
                                         <form asp-area="Admin" asp-controller="Project" asp-action="DeleteProject" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
                                             <input type="hidden" name="projectId" value="@item.ProjectId" />
@@ -134,21 +123,6 @@
                                 <td>@(item.Address ?? "-")</td>
                                 <td class="text-center">
                                     <div class="btn-group">
-                                        <button class="btn btn-sm btn-outline-primary btn-edit"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#myEditModal"
-                                                data-id="@item.ProjectId"
-                                                data-name="@item.ProjectName"
-                                                data-type="@item.ProjectTypeId"
-                                                data-desc="@Html.Raw(System.Text.Encodings.Web.HtmlEncoder.Default.Encode(item.Description ?? ""))"
-                                                data-address="@item.Address"
-                                                data-fund="@(item.Fund?.ToString() ?? "")"
-                                                data-start="@(item.StartTime?.ToString("yyyy-MM-dd") ?? "")"
-                                                data-end="@(item.EndTime?.ToString("yyyy-MM-dd") ?? "")"
-                                                data-org="@(item.OrganizationId?.ToString() ?? "")"
-                                                data-status="@item.ProjectStatusId">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
 
                                         <form asp-area="Admin" asp-controller="Project" asp-action="DeleteProject" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
                                             <input type="hidden" name="projectId" value="@item.ProjectId" />
@@ -167,73 +141,4 @@
     </div>
 </div>
 
-<script>
-    function ChangeStatus(id) {
-        if (!confirm('Xác nhận chấp nhận dự án này?')) return;
-
-        $.ajax({
-            url: '/Admin/Project/ChangeStatus', // hoặc dùng Url.Action nếu cần
-            type: 'POST',
-            data: { id: id },
-            success: function (res) {
-                alert('Cập nhật trạng thái thành công!');
-                location.reload();
-            },
-            error: function (xhr) {
-                alert('Đã xảy ra lỗi khi cập nhật trạng thái.');
-            }
-        });
-    }
-</script>
-
-@section Scripts {
-    <script>
-        (function () {
-            // Fill edit modal fields when Edit button clicked
-            $('.btn-edit').on('click', function (e) {
-                var btn = $(this);
-                var modal = $('#myEditModal');
-
-                modal.find('#newProject_ProjectId').val(btn.data('id'));
-                modal.find('#newProject_ProjectName').val(btn.data('name'));
-                modal.find('#newProject_ProjectTypeId').val(btn.data('type'));
-                modal.find('#newProject_Description').val(btn.data('desc'));
-                modal.find('#newProject_Address').val(btn.data('address'));
-                modal.find('#newProject_Fund').val(btn.data('fund'));
-                modal.find('#newProject_StartTime').val(btn.data('start'));
-                modal.find('#newProject_EndTime').val(btn.data('end'));
-                modal.find('#newProject_OrganizationId').val(btn.data('org'));
-                modal.find('#newProject_ProjectStatusId').val(btn.data('status'));
-
-                // reset file input and preview
-                modal.find('#newProject_Image').val('');
-                var imgSrc = '@Url.Action("GetImage", "Project", new { area = "Admin", id = "__id__" })'
-                    .replace('__id__', btn.data('id'));
-                modal.find('#existingImagePreview').attr('src', imgSrc);
-
-                modal.find('select').trigger('change');
-            });
-
-            // Preview selected file (in both add & edit modal)
-            $(document).on('change', 'input[type="file"][id^="newProject_Image"]', function (e) {
-                var input = this;
-                var file = input.files && input.files[0];
-                var previewSelector = $(input).data('preview') || '#existingImagePreview';
-                if (file) {
-                    var reader = new FileReader();
-                    reader.onload = function (ev) {
-                        $(previewSelector).attr('src', ev.target.result);
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-
-            // init datatable if available
-            try {
-                const dt = new simpleDatatables.DataTable("#datatablesSimple");
-            } catch (err) {
-                console.warn("Datatable init skipped:", err);
-            }
-        })();
-    </script>
-}
+@await Html.PartialAsync("AddProject", Model)

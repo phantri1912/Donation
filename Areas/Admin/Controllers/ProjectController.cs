@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
-using Donation.ViewModels;
+﻿using Donation.Data.Models;
 using Donation.Services;
-using Donation.Data.Models;
+using Donation.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 
 namespace Donation.Areas.Admin.Controllers
 {
@@ -184,17 +186,20 @@ namespace Donation.Areas.Admin.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChangeStatus (int id)
+        public async Task<IActionResult> ChangeStatus(int projectId)
         {
-            var project = await _projectBLL.GetProjectByIdAsync(id);
+            var project = await _projectBLL.GetProjectByIdAsync(projectId);
             if (project == null)
             {
-                return NotFound();
+                TempData["Error"] = "Không tìm thấy dự án.";
+                return RedirectToAction("Index");
             }
-            project.ProjectStatusId = 2;
+
+            project.ProjectStatusId = 2; // 2 = đã duyệt
             await _projectBLL.UpdateProjectAsync(project);
 
-            return Json(new { success = true });
+            TempData["Success"] = "Cập nhật trạng thái thành công!";
+            return RedirectToAction("Index");
         }
     }
 }
