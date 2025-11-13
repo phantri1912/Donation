@@ -1,5 +1,6 @@
 ﻿@*
     File: Views/Shared/_Layout.cshtml (Nâng cấp giao diện + hiệu ứng + UX)
+    Navbar: ép nền luôn (không trong suốt khi cuộn)
 *@
 <!DOCTYPE html>
 <html lang="en">
@@ -29,25 +30,23 @@
             scroll-behavior: smooth;
         }
 
-        .navbar {
-            transition: all 0.4s ease;
+        /* Force navbar to always have a solid background */
+        .container-fluid.fixed-top .navbar {
+            background: rgba(0,0,0,0.90) !important;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-            .navbar.scrolled {
-                background: rgba(0, 0, 0, 0.85) !important;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            }
+        .navbar .nav-link {
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            transition: color 0.25s, transform 0.15s;
+        }
 
-            .navbar .nav-link {
-                font-weight: 500;
-                letter-spacing: 0.3px;
-                transition: color 0.3s, transform 0.2s;
+            .navbar .nav-link:hover {
+                color: #00b4d8 !important;
+                transform: translateY(-2px);
             }
-
-                .navbar .nav-link:hover {
-                    color: #00b4d8 !important;
-                    transform: scale(1.05);
-                }
 
         .btn-primary {
             background: linear-gradient(90deg, #0077b6, #00b4d8);
@@ -86,6 +85,16 @@
             .back-to-top:hover {
                 background: #0077b6;
             }
+
+        /* Spinner hide helper */
+        #spinner {
+            transition: opacity 0.25s ease;
+        }
+
+            #spinner.hide {
+                opacity: 0;
+                visibility: hidden;
+            }
     </style>
 
     @RenderSection("Styles", required: false)
@@ -111,31 +120,34 @@
             </div>
         </div>
 
-        <nav class="navbar navbar-expand-lg navbar-dark bg-transparent px-4 py-3">
-            <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand fw-bold text-uppercase text-white">
-                <i class="bi bi-heart-fill text-primary me-2"></i>ChariTeam
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+        <!-- NAVBAR: always solid background -->
+        <nav class="navbar navbar-expand-lg navbar-dark px-4 py-3">
+            <div class="container-fluid">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand fw-bold text-uppercase text-white">
+                    <i class="bi bi-heart-fill text-primary me-2"></i>ChariTeam
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-            <div class="collapse navbar-collapse justify-content-end" id="navbarCollapse">
-                <div class="navbar-nav">
-                    <a asp-area="Project" asp-controller="Project" asp-action="Index" class="nav-item nav-link">Dự án</a>
+                <div class="collapse navbar-collapse justify-content-end" id="navbarCollapse">
+                    <div class="navbar-nav">
+                        <a asp-area="Project" asp-controller="Project" asp-action="Index" class="nav-item nav-link">Dự án</a>
 
-                    @if (User.Identity != null && User.Identity.IsAuthenticated)
-                    {
-                        <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Hồ sơ</a>
-                        <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="nav-item nav-link">Nạp tiền</a>
-                        <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử</a>
-                        <a asp-area="User" asp-controller="Inbox" asp-action="Index" class="nav-item nav-link">Hộp Thư</a>
-                        <a asp-controller="Account" asp-action="Logout" class="nav-item nav-link text-danger">Đăng xuất</a>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login" class="nav-item nav-link">Đăng nhập</a>
-                        <a asp-controller="Account" asp-action="Register" class="nav-item nav-link">Đăng ký</a>
-                    }
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Hồ sơ</a>
+                            <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="nav-item nav-link">Nạp tiền</a>
+                            <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử</a>
+                            <a asp-area="User" asp-controller="Inbox" asp-action="Index" class="nav-item nav-link">Hộp Thư</a>
+                            <a asp-controller="Account" asp-action="Logout" class="nav-item nav-link text-danger">Đăng xuất</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="nav-item nav-link">Đăng nhập</a>
+                            <a asp-controller="Account" asp-action="Register" class="nav-item nav-link">Đăng ký</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
@@ -193,17 +205,30 @@
     <script src="~/js/main.js"></script>
 
     <script>
-        // Navbar scroll effect
-        window.addEventListener("scroll", function () {
-            const navbar = document.querySelector(".navbar");
-            navbar.classList.toggle("scrolled", window.scrollY > 50);
+        // Spinner: hide when page loaded
+        window.addEventListener('load', function () {
+            var spinner = document.getElementById('spinner');
+            if (spinner) {
+                spinner.classList.add('hide');
+                setTimeout(function () { spinner.style.display = 'none'; }, 350);
+            }
         });
 
-        // Spinner fade-out
-        window.addEventListener("load", function () {
-            const spinner = document.getElementById("spinner");
-            setTimeout(() => spinner.classList.remove("show"), 500);
-        });
+        // Back-to-top visibility
+        (function () {
+            var btn = document.querySelector('.back-to-top');
+            if (!btn) return;
+            function toggle() {
+                btn.style.display = window.scrollY > 300 ? 'inline-block' : 'none';
+            }
+            toggle();
+            window.addEventListener('scroll', toggle);
+        })();
+
+        // Initialize WOW if present
+        if (typeof WOW === 'function') {
+            new WOW().init();
+        }
     </script>
 
     @RenderSection("Scripts", required: false)

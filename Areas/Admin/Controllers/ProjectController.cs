@@ -171,7 +171,22 @@ namespace Donation.Areas.Admin.Controllers
                 return RedirectToAction("Index");
             }
         }
+        [HttpPost]
+        public async Task<IActionResult> ChangeStatus(int projectId)
+        {
+            var project = await _projectBLL.GetProjectByIdAsync(projectId);
+            if (project == null)
+            {
+                TempData["Error"] = "Không tìm thấy dự án.";
+                return RedirectToAction("Index");
+            }
 
+            project.ProjectStatusId = 2; // 2 = đã duyệt
+            await _projectBLL.UpdateProjectAsync(project);
+
+            TempData["Success"] = "Cập nhật trạng thái thành công!";
+            return RedirectToAction("Index");
+        }
         // ======== GET: Load ảnh từ DB =========
         [HttpGet]
         public async Task<IActionResult> GetImage(int id)
@@ -181,6 +196,12 @@ namespace Donation.Areas.Admin.Controllers
                 return File("~/images/no-image.jpg", "image/jpeg");
 
             return File(project.Image, "image/jpeg");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetProjectDonate (int id)
+        {
+            
         }
     }
 }

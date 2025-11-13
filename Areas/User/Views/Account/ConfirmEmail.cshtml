@@ -32,8 +32,12 @@
 
         <p class="mt-4 text-muted small">
             Không nhận được mã?
-            <a asp-action="ResendEmail" class="text-decoration-none fw-semibold text-primary">Gửi lại</a>
+            <form asp-action="ResendEmail" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-link p-0 align-baseline fw-semibold text-primary">Gửi lại</button>
+            </form>
         </p>
+
     </div>
 </div>
 

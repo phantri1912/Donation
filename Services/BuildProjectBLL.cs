@@ -6,7 +6,6 @@ namespace Donation.Services
     public interface IBuildProjectBLL
     {
         public Task<ProjectPageVM> BuildProject();
-        public Task<ProjectPageVM> BuildProject(int id);
     }
     public class BuildProjectBLL : IBuildProjectBLL
     {
@@ -31,19 +30,20 @@ namespace Donation.Services
             var projectStatuses = await projectStatusBLL.GetAllProjectStatusAsync();
 
             // Chuyển đổi trong memory (CPU-bound)
-            var projects = projectsData.Select(p => new ProjectVM
+
+            var projectList = projectsData.Select(p => new ProjectListVM
             {
                 ProjectId = p.ProjectId,
                 ProjectName = p.ProjectName,
                 Description = p.Description ?? "",
-                ProjectTypeId = p.ProjectTypeId,
+                ProjectTypeName = projectTypes.FirstOrDefault(pt => pt.ProjectTypeId == p.ProjectTypeId)?.TypeName ?? "",
                 Fund = p.Fund,
                 Image = p.Image ?? Array.Empty<byte>(),
                 StartTime = p.StartTime,
                 EndTime = p.EndTime,
-                OrganizationId = p.OrganizationId,
+                OrganizationName = organizations.FirstOrDefault(o => o.OrganizationId == p.OrganizationId)?.Name ?? "",
                 Address = p.Address ?? "",
-                ProjectStatusId = p.ProjectStatusId,
+                ProjectStatusName = projectStatuses.FirstOrDefault(ps => ps.ProjectStatusId == p.ProjectStatusId)?.StatusName ?? ""
             }).ToList();
 
             return new ProjectPageVM
@@ -68,18 +68,8 @@ namespace Donation.Services
                         Text = ps.StatusName
                     }).ToList()
                 },
-                ProjectList = projects
+                ProjectList = projectList
             };
-        }
-
-        public async Task<ProjectPageVM> BuildProject(int id)
-        {
-            var projectPageVM = await BuildProject();
-
-            var projectList = (projectPageVM.ProjectList ?? Enumerable.Empty<ProjectVM>()).FirstOrDefault(p => p.ProjectId == id);
-
-            projectPageVM.newProject = projectList;
-            return projectPageVM;
         }
     }
 }
