@@ -78,17 +78,35 @@
 
 						<!-- Nút hành động -->
 						<div class="col-md-3 col-12 text-md-end mt-3 mt-md-0">
-							<a asp-action="Update"
-							   asp-route-id="@item.ProjectId"
-							   class="btn btn-warning btn-sm px-3 text-white fw-semibold shadow-sm">
-								<i class="bi bi-pencil-square me-1"></i>Chỉnh sửa
-							</a>
-							<a asp-action="Withdraw" asp-controller="Payment" asp-area="User"
-							   asp-route-projectId="@item.ProjectId"
-							   class="btn btn-warning btn-sm px-3 text-white fw-semibold shadow-sm">
-								<i class="bi bi-pencil-square me-1"></i>Rút tiền
-							</a>
+							<div class="d-flex flex-md-column flex-row gap-2 justify-content-md-end justify-content-start">
+
+								<!-- Chỉnh sửa -->
+								<a asp-action="Update"
+								   asp-route-id="@item.ProjectId"
+								   class="btn btn-warning btn-sm px-3 text-white fw-semibold shadow-sm w-md-100">
+									<i class="bi bi-pencil-square me-1"></i>Chỉnh sửa
+								</a>
+
+								<!-- Rút tiền -->
+								<a asp-action="Withdraw"
+								   asp-controller="Payment"
+								   asp-area="User"
+								   asp-route-projectId="@item.ProjectId"
+								   class="btn btn-success btn-sm px-3 text-white fw-semibold shadow-sm w-md-100">
+									<i class="bi bi-cash-stack me-1"></i>Rút tiền
+								</a>
+
+								<!-- Chi tiết quyên góp -->
+								<a asp-action="GetProjectHistory"
+								   asp-route-projectId="@item.ProjectId"
+								   class="btn btn-outline-primary btn-sm px-3 fw-semibold shadow-sm w-md-100">
+									<i class="bi bi-list-check me-1"></i>Chi tiết quyên góp
+								</a>
+
+							</div>
 						</div>
+
+
 					</div>
 				</div>
 				}
@@ -103,7 +121,68 @@
 </div>
 
 <!-- CSS Tùy chỉnh -->
-<style>
+
+	<style >
+	/* ====== Nút nhỏ đồng bộ giao diện ====== */
+	.btn-sm {
+		padding: 6px 12px !important;
+		font-size: 0.85rem !important;
+		border-radius: 8px !important;
+	}
+
+	/* Nút chỉnh sửa */
+	.btn-edit {
+		background: linear-gradient(90deg, #ffb300, #ff8f00);
+		color: white !important;
+		border: none;
+	}
+
+		.btn-edit:hover {
+			filter: brightness(1.15);
+			transform: translateY(-2px);
+			box-shadow: 0 4px 10px rgba(255, 152, 0, 0.4);
+		}
+
+	/* Nút rút tiền */
+	.btn-withdraw {
+		background: linear-gradient(90deg, #28a745, #1e7e34);
+		color: white !important;
+		border: none;
+	}
+
+		.btn-withdraw:hover {
+			filter: brightness(1.15);
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(40, 167, 69, 0.35);
+		}
+
+	/* Nút chi tiết quyên góp */
+	.btn-detail {
+		border: 2px solid #0d6efd;
+		color: #0d6efd !important;
+		background: white !important;
+	}
+
+		.btn-detail:hover {
+			background: #0d6efd !important;
+			color: white !important;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 10px rgba(13, 110, 253, 0.35);
+		}
+	/* Căn đều nút ở mobile */
+	@@media (max-width: 768px) {
+		.w-md-100{
+		width: 100% !important;
+		}
+	}
+
+	/* Căn full width theo cột dọc ở desktop */
+	@@media (min-width: 768px) {
+		.w-md-100{
+		width: 100% !important;
+		}
+	}
+
 	.btn-gradient {
 		background: linear-gradient(90deg, #0d6efd, #6610f2);
 		color: #fff !important;
@@ -128,4 +207,4 @@
 	.object-fit-cover {
 		object-fit: cover;
 	}
-</style>
+	</style>

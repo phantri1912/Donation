@@ -434,6 +434,52 @@ namespace Donation.Migrations
                     b.ToTable("PaymentOrder", (string)null);
                 });
 
+            modelBuilder.Entity("Donation.Data.Models.Payout", b =>
+                {
+                    b.Property<int>("PayoutId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("PayoutID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PayoutId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("CreatedAtUtc")
+                        .HasDefaultValueSql("(sysutcdatetime())");
+
+                    b.Property<string>("PayPalPayoutId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int")
+                        .HasColumnName("ProjectID");
+
+                    b.Property<string>("ReceiverEmail")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("UserID");
+
+                    b.HasKey("PayoutId")
+                        .HasName("PK_Payout");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Payout", (string)null);
+                });
+
             modelBuilder.Entity("Donation.Data.Models.Project", b =>
                 {
                     b.Property<int>("ProjectId")
@@ -902,6 +948,25 @@ namespace Donation.Migrations
                         .HasConstraintName("FK_PaymentOrder_User");
                 });
 
+            modelBuilder.Entity("Donation.Data.Models.Payout", b =>
+                {
+                    b.HasOne("Donation.Data.Models.Project", "Project")
+                        .WithMany("Payouts")
+                        .HasForeignKey("ProjectId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Payout_Project");
+
+                    b.HasOne("Donation.Data.Models.UserAccount", "User")
+                        .WithMany("Payouts")
+                        .HasForeignKey("UserId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Payout_User");
+
+                    b.Navigation("Project");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Donation.Data.Models.Project", b =>
                 {
                     b.HasOne("Donation.Data.Models.Organization", "Organization")
@@ -1007,6 +1072,8 @@ namespace Donation.Migrations
 
                     b.Navigation("Donations");
 
+                    b.Navigation("Payouts");
+
                     b.Navigation("Transactions");
                 });
 
@@ -1054,6 +1121,8 @@ namespace Donation.Migrations
                     b.Navigation("FeedbackToUsers");
 
                     b.Navigation("Messages");
+
+                    b.Navigation("Payouts");
 
                     b.Navigation("Projects");
 

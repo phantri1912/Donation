@@ -1,0 +1,89 @@
+﻿@using Donation.Areas.Admin.ViewModels
+@model ProjectDonationVM
+
+@{
+    ViewData["Title"] = "Lịch sử quyên góp dự án";
+    var donationCount = Model?.Donations.Count() ?? 0;
+    var totalAmount = Model?.TotalAmount ?? 0;
+    var fund = Model?.Fund ?? 0;
+    var progress = fund > 0 ? (decimal)Math.Min(totalAmount / fund * 100, 100) : 0;
+}
+
+<div class="container-fluid px-4">
+
+    <!-- Title + Back button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 fw-bold text-dark">Lịch sử quyên góp</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+            <i class="bi bi-arrow-left-circle me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card shadow-sm rounded-4 border-0">
+
+        <!-- Header -->
+        <div class="card-header bg-primary text-white rounded-top-4 d-flex justify-content-between align-items-center py-3">
+            <div class="fw-semibold fs-5">
+                <i class="bi bi-cash-coin me-2"></i> Danh sách người quyên góp
+            </div>
+            <span class="badge bg-light text-dark fs-6 px-3 py-2">
+                @donationCount lượt quyên góp
+            </span>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Progress bar -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-dark">Tiến độ quyên góp</label>
+
+                <div class="progress rounded-3" style="height: 28px;">
+                    <div class="progress-bar bg-success fw-semibold"
+                         style="width: @progress%; font-size: 15px;">
+                        @progress.ToString("0.##")% (@totalAmount.ToString("N0")₫ / @fund.ToString("N0")₫)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donation List -->
+            @if (Model?.Donations != null && Model.Donations.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle rounded-3 overflow-hidden">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-nowrap">Mã</th>
+                                <th class="text-nowrap">Tài khoản</th>
+                                <th class="text-nowrap">Email</th>
+                                <th class="text-nowrap">Dự án</th>
+                                <th class="text-end text-nowrap">Số tiền</th>
+                                <th class="text-nowrap">Ngày quyên góp</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model.Donations)
+                            {
+                                <tr>
+                                    <td>@item.DonateId</td>
+                                    <td>@(item.UserFullName ?? "Unknown")</td>
+                                    <td>@item.UserEmail</td>
+                                    <td>@item.ProjectName</td>
+                                    <td class="text-end fw-semibold text-success">@item.Amount.ToString("N0") ₫</td>
+                                    <td>@(item.DonateDate?.ToString("yyyy-MM-dd HH:mm") ?? "")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning text-center py-3 rounded-3">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Chưa có ai quyên góp cho dự án này.
+                </div>
+            }
+        </div>
+    </div>
+</div>

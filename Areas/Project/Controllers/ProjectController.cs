@@ -25,7 +25,8 @@ namespace Donation.Areas.Project.Controllers
         public async Task<IActionResult> Index()
         {
             var projects = await _context.Projects
-                .Where(p => p.ProjectStatusId == 2 || p.ProjectStatusId == 7)
+                .Include(p => p.ProjectStatus)
+                .Where(p => p.ProjectStatus.StatusName == "Chấp nhận" || p.ProjectStatus.StatusName == "Đã hoàn thành")
                 .Include(p => p.User)
                 .Select(p => new ViewModels.ProjectVM
                 {
@@ -44,7 +45,8 @@ namespace Donation.Areas.Project.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var project = await _context.Projects
-                .Where(p=>p.ProjectStatusId==2|| p.ProjectStatusId == 7)
+                .Include(p => p.ProjectStatus)
+                .Where(p => p.ProjectStatus.StatusName == "Chấp nhận" || p.ProjectStatus.StatusName == "Đã hoàn thành")
                 .Include(p => p.User)
                 .Select(p => new ProjectDetailVM
                 {
@@ -61,6 +63,13 @@ namespace Donation.Areas.Project.Controllers
 
             if (project == null) return NotFound();
             return View("~/Areas/Project/Views/Project/Details.cshtml", project);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetProjectHistory(int projectId)
+        {
+            var donations = await _projectBLL.GetDonationHistoryAsync(projectId);
+            return View(donations);
         }
 
         public async Task<IActionResult> Donate(int id)

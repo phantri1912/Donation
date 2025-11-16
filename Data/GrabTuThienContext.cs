@@ -48,7 +48,7 @@ public partial class GrabTuThienContext : DbContext
 
     public virtual DbSet<TransactionProof> TransactionProofs { get; set; }
 
-    public virtual DbSet<Deposit> Deposits { get; set; } 
+    public virtual DbSet<Deposit> Deposits { get; set; }
     public virtual DbSet<UserAccount> UserAccounts { get; set; }
 
     public virtual DbSet<UserRole> UserRoles { get; set; }
@@ -316,7 +316,7 @@ public partial class GrabTuThienContext : DbContext
             entity.ToTable("Project");
 
             entity.HasIndex(e => e.OrganizationId, "IX_Project_Organization");
-            entity.HasIndex(e => e.UserId, "IX_Project_User"); 
+            entity.HasIndex(e => e.UserId, "IX_Project_User");
 
             entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
             entity.Property(e => e.Address).HasMaxLength(500);
@@ -530,7 +530,7 @@ public partial class GrabTuThienContext : DbContext
                 .HasConstraintName("FK_UserRole_User");
         });
 
-        
+
         OnModelCreatingPartial(modelBuilder);
     }
 
