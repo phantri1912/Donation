@@ -127,10 +127,10 @@
         </button>
 
         <!-- Search -->
-        <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2">
+        <<form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2" id="navbarSearchForm">
             <div class="input-group">
-                <input class="form-control" type="text" placeholder="Search..." />
-                <button class="btn btn-primary" type="button"><i class="fas fa-search"></i></button>
+                <input id="navbarSearchInput" class="form-control" type="text" placeholder="Tìm kiếm..." />
+                <button class="btn btn-primary" type="button" id="navbarSearchBtn"><i class="fas fa-search"></i></button>
             </div>
         </form>
 
@@ -157,24 +157,24 @@
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu mt-3">
                     <div class="nav">
-                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <div class="sb-sidenav-menu-heading">Hiển thị</div>
                         <a class="nav-link" asp-controller="Home" asp-action="Index">
                             <div class="sb-nav-link-icon"><i class="fas fa-gauge"></i></div>
-                            Dashboard
-                        </a>
-
-                        <div class="sb-sidenav-menu-heading">Management</div>
-                        <a class="nav-link" asp-controller="Project" asp-action="Index">
-                            <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-heart"></i></div>
-                            Projects
-                        </a>
-                        <a class="nav-link" asp-controller="Org" asp-action="Index">
-                            <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
-                            Organizations
+                            Thống kê
                         </a>
                         <a class="nav-link" asp-controller="Account" asp-action="Index">
                             <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
-                            Accounts
+                            Tài khoản
+                        </a>
+
+                        <div class="sb-sidenav-menu-heading">Quản lý</div>
+                        <a class="nav-link" asp-controller="Project" asp-action="Index">
+                            <div class="sb-nav-link-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                            Dự án từ thiện
+                        </a>
+                        <a class="nav-link" asp-controller="Org" asp-action="Index">
+                            <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
+                            Tổ chức từ thiện
                         </a>
                     </div>
                 </div>
@@ -208,3 +208,31 @@
     @RenderSection("Scripts", required: false)
 </body>
 </html>
+
+<script>
+    document.getElementById("navbarSearchBtn").addEventListener("click", function() {
+        var query = document.getElementById("navbarSearchInput").value.toLowerCase();
+
+        if (!query) {
+            // nếu rỗng -> show tất cả
+            document.querySelectorAll("table tbody tr").forEach(tr => tr.style.display = "");
+            return;
+        }
+
+        // Lọc tất cả các bảng
+        document.querySelectorAll("table tbody tr").forEach(tr => {
+            // Lấy toàn bộ text của tr
+            var text = tr.textContent.toLowerCase();
+            // Ẩn hoặc hiển thị row
+            tr.style.display = text.includes(query) ? "" : "none";
+        });
+    });
+
+    // Optional: tìm kiếm theo enter
+    document.getElementById("navbarSearchInput").addEventListener("keyup", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            document.getElementById("navbarSearchBtn").click();
+        }
+    });
+</script>

@@ -1,11 +1,12 @@
 ﻿using Donation.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Drawing.Printing;
 
 namespace Donation.Services
 {
     public interface IBuildProjectBLL
     {
-        public Task<ProjectPageVM> BuildProject();
+        public Task<ProjectPageVM> BuildProject(int pendingPage = 1, int approvedPage = 1);
     }
     public class BuildProjectBLL : IBuildProjectBLL
     {
@@ -21,8 +22,10 @@ namespace Donation.Services
             this.organizationBLL = organizationBLL;
             this.projectStatusBLL = projectStatusBLL;
         }
-        public async Task<ProjectPageVM> BuildProject()
+        public async Task<ProjectPageVM> BuildProject(int pendingPage = 1, int approvedPage = 1)
         {
+            int pageSize = 5;
+
             // Lấy dữ liệu từ DB (I/O-bound) bằng async
             var projectsData = await projectBLL.GetAllProjectsAsync();
             var projectTypes = await projectTypeBLL.GetAllProjectTypesAsync();
@@ -31,7 +34,7 @@ namespace Donation.Services
 
             // Chuyển đổi trong memory (CPU-bound)
 
-            var projectList = projectsData.Select(p => new ProjectListVM
+            var all = projectsData.Select(p => new ProjectListVM
             {
                 ProjectId = p.ProjectId,
                 ProjectName = p.ProjectName,
@@ -46,8 +49,20 @@ namespace Donation.Services
                 ProjectStatusName = projectStatuses.FirstOrDefault(ps => ps.ProjectStatusId == p.ProjectStatusId)?.StatusName ?? ""
             }).ToList();
 
+            var pending = all.Where(x => x.ProjectStatusName == "Đã đăng kí").ToList();
+            var approved = all.Where(x => x.ProjectStatusName == "Chấp nhận").ToList();
+
             return new ProjectPageVM
             {
+                PendingProjects = pending.Skip((pendingPage - 1) * pageSize).Take(pageSize).ToList(),
+                ApprovedProjects = approved.Skip((approvedPage - 1) * pageSize).Take(pageSize).ToList(),
+
+                PendingPage = pendingPage,
+                PendingPages = (int)Math.Ceiling(pending.Count / (double)pageSize),
+
+                ApprovedPage = approvedPage,
+                ApprovedPages = (int)Math.Ceiling(approved.Count / (double)pageSize),
+
                 newProject = new ProjectVM
                 {
                     ProjectTypeList = projectTypes.Select(pt => new SelectListItem
@@ -67,8 +82,7 @@ namespace Donation.Services
                         Value = ps.ProjectStatusId.ToString(),
                         Text = ps.StatusName
                     }).ToList()
-                },
-                ProjectList = projectList
+                }
             };
         }
     }

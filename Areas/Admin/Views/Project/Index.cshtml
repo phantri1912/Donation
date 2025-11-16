@@ -1,4 +1,4 @@
-﻿﻿@using Donation.ViewModels
+﻿@using Donation.ViewModels
 @model ProjectPageVM
 @{
     ViewData["Title"] = "Project";
@@ -6,9 +6,9 @@
 
 <div class="container-fluid px-4">
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Project List</h1>
+        <h1 class="h3 mb-0 text-gray-800">Danh sách dự án</h1>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#myModal">
-            <i class="fas fa-plus me-2"></i> Add New
+            <i class="fas fa-plus me-2"></i> Thêm dự án
         </button>
     </div>
 
@@ -24,19 +24,19 @@
                     <thead class="table-light">
                         <tr>
                             <th>Ảnh</th>
-                            <th>Name</th>
-                            <th>Type</th>
-                            <th>Description</th>
-                            <th>Fund</th>
-                            <th>Start</th>
-                            <th>End</th>
-                            <th>Organization</th>
-                            <th>Area</th>
-                            <th class="text-center">Action</th>
+                            <th>Tên dự án</th>
+                            <th>Loại dự án</th>
+                            <th>Mô tả</th>
+                            <th>Kinh phí</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Tổ chức</th>
+                            <th>Địa điểm</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in (Model.ProjectList ?? Enumerable.Empty<ProjectListVM>()).Where(x => x.ProjectStatusName == "Đã đăng kí"))
+                        @foreach (var item in (Model.PendingProjects ?? Enumerable.Empty<ProjectListVM>()))
                         {
                             <tr>
                                 <td style="width:120px;">
@@ -63,6 +63,12 @@
                                             </button>
                                         </form>
 
+                                        <form asp-area="Admin" asp-controller="Project" asp-action="GetProjectHistory" method="post" class="d-inline ms-1">
+                                            <input type="hidden" name="projectId" value="@item.ProjectId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </form>
 
                                         <form asp-area="Admin" asp-controller="Project" asp-action="DeleteProject" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
                                             <input type="hidden" name="projectId" value="@item.ProjectId" />
@@ -76,6 +82,16 @@
                         }
                     </tbody>
                 </table>
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= Model.PendingPages; i++)
+                        {
+                            <li class="page-item @(i == Model.PendingPage ? "active" : "")">
+                                <a class="page-link" href="?pendingPage=@i&approvedPage=@Model.ApprovedPage">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
             </div>
         </div>
     </div>
@@ -92,19 +108,19 @@
                     <thead class="table-light">
                         <tr>
                             <th>Ảnh</th>
-                            <th>Name</th>
-                            <th>Type</th>
-                            <th>Description</th>
-                            <th>Fund</th>
-                            <th>Start</th>
-                            <th>End</th>
-                            <th>Organization</th>
-                            <th>Area</th>
-                            <th class="text-center">Action</th>
+                            <th>Tên dự án</th>
+                            <th>Loại dự án</th>
+                            <th>Mô tả</th>
+                            <th>Kinh phí</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Tổ chức</th>
+                            <th>Địa điểm</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in (Model.ProjectList ?? Enumerable.Empty<ProjectListVM>()).Where(x => x.ProjectStatusName == "Chấp nhận"))
+                        @foreach (var item in (Model.ApprovedProjects ?? Enumerable.Empty<ProjectListVM>()))
                         {
                             <tr>
                                 <td style="width:120px;">
@@ -123,6 +139,12 @@
                                 <td>@(item.Address ?? "-")</td>
                                 <td class="text-center">
                                     <div class="btn-group">
+                                        <form asp-area="Admin" asp-controller="Project" asp-action="GetProjectHistory" method="post" class="d-inline">
+                                            <input type="hidden" name="projectId" value="@item.ProjectId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </form>
 
                                         <form asp-area="Admin" asp-controller="Project" asp-action="DeleteProject" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa dự án này không?');">
                                             <input type="hidden" name="projectId" value="@item.ProjectId" />
@@ -136,6 +158,16 @@
                         }
                     </tbody>
                 </table>
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= Model.ApprovedPages; i++)
+                        {
+                            <li class="page-item @(i == Model.ApprovedPage ? "active" : "")">
+                                <a class="page-link" href="?approvedPage=@i&pendingPage=@Model.PendingPage">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
             </div>
         </div>
     </div>

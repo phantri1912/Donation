@@ -1,258 +1,214 @@
 ﻿@*
-    File: Views/Shared/_Layout.cshtml
-    Đã sửa: ép navbar luôn có nền, ẩn spinner chuẩn, giữ các thư viện, sửa một vài style/structure để ổn định.
+    File: Views/Shared/_Layout.cshtml (Nâng cấp giao diện + hiệu ứng + UX)
+    Navbar: ép nền luôn (không trong suốt khi cuộn)
 *@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
-    <title>ChariTeam - Charity Donation Website</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="Charity, Donation, Nonprofit" name="keywords">
-    <meta content="A website for charity donations and volunteer projects" name="description">
+    <title>@ViewData["Title"] - ChariTeam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Website từ thiện và quyên góp - ChariTeam">
+    <meta name="keywords" content="Charity, Donation, Nonprofit">
 
-    <!-- Favicon -->
     <link href="~/img/favicon.ico" rel="icon">
-
-    <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Icon Font Stylesheet -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
-    <!-- Libraries Stylesheet -->
     <link href="~/lib/animate/animate.min.css" rel="stylesheet">
     <link href="~/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
-
-    <!-- Customized Bootstrap Stylesheet -->
     <link href="~/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Template Stylesheet -->
     <link href="~/css/style.css" rel="stylesheet">
 
     <style>
-        /* Force navbar to always have a solid background and proper z-index */
-        .site-fixed-top {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1080;
+        /* === Layout Enhancement === */
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
         }
 
-        /* give navbar a consistent dark translucent background */
-        .site-navbar {
-            background-color: rgba(0, 0, 0, 0.90) !important;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        /* Force navbar to always have a solid background */
+        .container-fluid.fixed-top .navbar {
+            background: rgba(0,0,0,0.90) !important;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* small improvements */
         .navbar .nav-link {
             font-weight: 500;
-            letter-spacing: 0.2px;
-            transition: color 0.2s, transform 0.12s;
+            letter-spacing: 0.3px;
+            transition: color 0.25s, transform 0.15s;
         }
 
             .navbar .nav-link:hover {
                 color: #00b4d8 !important;
-                transform: translateY(-1px);
+                transform: translateY(-2px);
             }
 
-        /* spinner hide helper */
+        .btn-primary {
+            background: linear-gradient(90deg, #0077b6, #00b4d8);
+            border: none;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(90deg, #00b4d8, #0077b6);
+            }
+
+        main {
+            margin-top: 110px;
+            margin-bottom: 100px;
+        }
+
+        footer {
+            background: linear-gradient(180deg, #0b0b0b 0%, #1a1a1a 100%);
+        }
+
+        .footer .btn.btn-square {
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+            .footer .btn.btn-square:hover {
+                background-color: #00b4d8;
+                border-color: #00b4d8;
+                color: white;
+            }
+
+        .back-to-top {
+            background: #00b4d8;
+            transition: 0.3s;
+        }
+
+            .back-to-top:hover {
+                background: #0077b6;
+            }
+
+        /* Spinner hide helper */
         #spinner {
-            transition: opacity 0.25s ease, visibility 0.25s ease;
+            transition: opacity 0.25s ease;
         }
 
             #spinner.hide {
                 opacity: 0;
                 visibility: hidden;
             }
-
-        main {
-            margin-top: 110px; /* ensure content won't sit under fixed navbar */
-            margin-bottom: 100px;
-        }
-
-        /* back-to-top hidden by default, shown by JS when needed */
-        .back-to-top {
-            display: none;
-            position: fixed;
-            right: 24px;
-            bottom: 24px;
-            z-index: 1090;
-        }
     </style>
 
     @RenderSection("Styles", required: false)
 </head>
 
 <body>
-    <!-- Spinner Start -->
-    <div id="spinner" class="bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-        <div class="spinner-grow text-primary" role="status" aria-hidden="true"></div>
-        <span class="visually-hidden">Loading...</span>
+    <!-- Spinner -->
+    <div id="spinner" class="show bg-white position-fixed w-100 vh-100 top-0 start-0 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
     </div>
-    <!-- Spinner End -->
-    <!-- Navbar Start -->
-    <div class="site-fixed-top">
-        <div class="container-fluid px-0">
-            <div class="top-bar text-white-50 row gx-0 align-items-center d-none d-lg-flex bg-dark bg-opacity-75">
-                <div class="col-lg-6 px-4 text-start">
-                    <small><i class="fa fa-map-marker-alt me-2"></i>123 Street, New York, USA</small>
-                    <small class="ms-4"><i class="fa fa-envelope me-2"></i>info@example.com</small>
-                </div>
-                <div class="col-lg-6 px-4 text-end">
-                    <small>Follow us:</small>
-                    <a class="text-white-50 ms-3" href="#"><i class="fab fa-facebook-f"></i></a>
-                    <a class="text-white-50 ms-3" href="#"><i class="fab fa-twitter"></i></a>
-                    <a class="text-white-50 ms-3" href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a class="text-white-50 ms-3" href="#"><i class="fab fa-instagram"></i></a>
-                </div>
-            </div>
 
-            <nav class="navbar navbar-expand-lg navbar-dark px-lg-5 py-lg-2 site-navbar" role="navigation" aria-label="Main navigation">
-                <div class="container-fluid px-3">
-                    <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand fw-bold text-uppercase text-white">
-                        <i class="bi bi-heart-fill text-primary me-2" aria-hidden="true"></i>ChariTeam
-                    </a>
+    <!-- Navbar -->
+    <div class="container-fluid fixed-top px-0">
 
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
+        <!-- NAVBAR: always solid background -->
+        <nav class="navbar navbar-expand-lg navbar-dark px-4 py-3">
+            <div class="container-fluid">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand fw-bold text-uppercase text-white">
+                    <i class="bi bi-heart-fill text-primary me-2"></i>ChariTeam
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-                    <div class="collapse navbar-collapse justify-content-end" id="navbarCollapse">
-                        <div class="navbar-nav">
-                            <a asp-area="Project" asp-controller="Project" asp-action="Index" class="nav-item nav-link">Dự án</a>
+                <div class="collapse navbar-collapse justify-content-end" id="navbarCollapse">
+                    <div class="navbar-nav">
+                        <a asp-area="Project" asp-controller="Project" asp-action="Index" class="nav-item nav-link">Dự án</a>
 
-                            @if (User.Identity != null && User.Identity.IsAuthenticated)
-                            {
-                                <a asp-area="Project" asp-controller="Project" asp-action="GetMyProject" class="nav-item nav-link">Dự án của tôi</a>
-                                <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Hồ sơ</a>
-                                <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="nav-item nav-link">Nạp tiền</a>
-                                <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử</a>
-                                <a asp-area="User" asp-controller="Inbox" asp-action="Index" class="nav-item nav-link">Hộp Thư</a>
-                                <a asp-area="User" asp-controller="Account" asp-action="Logout" class="nav-item nav-link">Logout</a>
-                            }
-                            else
-                            {
-                                <a asp-area="User" asp-controller="Account" asp-action="Login" class="nav-item nav-link">Login</a>
-                                <a asp-area="User" asp-controller="Account" asp-action="Register" class="nav-item nav-link">Sign up</a>
-                            }
-                        </div>
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <a asp-area="Project" asp-controller="Project" asp-action="GetMyProject" class="nav-item nav-link">Dự án của tôi</a>
+                            <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Hồ sơ</a>
+                            <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="nav-item nav-link">Nạp tiền</a>
+                            <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử</a>
+                            <a asp-area="User" asp-controller="Inbox" asp-action="Index" class="nav-item nav-link">Hộp Thư</a>
+                            <a asp-area="User" asp-controller="Account" asp-action="Logout" class="nav-item nav-link">Logout</a>
+                        }
+                        else
+                        {
+                            <a asp-area="User" asp-controller="Account" asp-action="Login" class="nav-item nav-link">Login</a>
+                            <a asp-area="User" asp-controller="Account" asp-action="Register" class="nav-item nav-link">Sign up</a>
+                        }
                     </div>
                 </div>
-            </nav>
-        </div>
+            </div>
+        </nav>
     </div>
-    <!-- Navbar End -->
-    <!-- Main Content -->
-    <main class="d-flex align-items-center justify-content-center min-vh-100">
-        <div class="container text-center">
+
+    <!-- Main -->
+    <main>
+        <div class="container">
             @RenderBody()
         </div>
     </main>
 
-    <!-- Footer Start -->
-    <div class="container-fluid bg-dark text-white-50 footer mt-5 pt-5">
-        <div class="container py-5">
-            <div class="row g-5">
-                <div class="col-lg-3 col-md-6">
-                    <h1 class="fw-bold text-primary mb-4">Chari<span class="text-white">Team</span></h1>
-                    <p>Diam dolor diam ipsum sit. Aliqu diam amet diam et eos. Clita erat ipsum et lorem et sit, sed stet lorem sit clita</p>
-                    <div class="d-flex pt-2">
-                        <a class="btn btn-square me-1" href="#"><i class="fab fa-twitter"></i></a>
-                        <a class="btn btn-square me-1" href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a class="btn btn-square me-1" href="#"><i class="fab fa-youtube"></i></a>
-                        <a class="btn btn-square me-0" href="#"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
+    <!-- Footer -->
+    <footer class="footer text-white-50 pt-5 pb-3">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-6">
+                    <h3 class="text-white fw-bold mb-3">Chari<span class="text-primary">Team</span></h3>
+                    <p>Chúng tôi kết nối trái tim thiện nguyện để cùng nhau lan tỏa yêu thương đến cộng đồng.</p>
                 </div>
-                <div class="col-lg-3 col-md-6">
-                    <h5 class="text-light mb-4">Address</h5>
-                    <p><i class="fa fa-map-marker-alt me-3"></i>123 Street, New York, USA</p>
-                    <p><i class="fa fa-phone-alt me-3"></i>+012 345 67890</p>
-                    <p><i class="fa fa-envelope me-3"></i>info@example.com</p>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <h5 class="text-light mb-4">Quick Links</h5>
-                    <a class="btn btn-link" href="#">About Us</a>
-                    <a class="btn btn-link" href="#">Contact Us</a>
-                    <a class="btn btn-link" href="#">Our Services</a>
-                    <a class="btn btn-link" href="#">Terms & Condition</a>
-                    <a class="btn btn-link" href="#">Support</a>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <h5 class="text-light mb-4">Newsletter</h5>
-                    <p>Dolor amet sit justo amet elitr clita ipsum elitr est.</p>
-                    <div class="position-relative mx-auto" style="max-width: 400px;">
-                        <input class="form-control bg-transparent w-100 py-3 ps-4 pe-5" type="text" placeholder="Your email" aria-label="Your email">
-                        <button type="button" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">SignUp</button>
-                    </div>
+                <div class="col-lg-6">
+                    <h5 class="text-light mb-3">Liên hệ</h5>
+                    <p><i class="fa fa-map-marker-alt me-2"></i>phường Liên Chiểu, Đà Nẵng</p>
+                    <p><i class="fa fa-phone-alt me-2"></i>+012 345 6789</p>
+                    <p><i class="fa fa-envelope me-2"></i>info@example.com</p>
                 </div>
             </div>
-        </div>
-        <div class="container-fluid copyright">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                        &copy; <a href="#">ChariTeam</a>, All Rights Reserved.
-                    </div>
-                    <div class="col-md-6 text-center text-md-end">
-                        Designed By <a href="https://htmlcodex.com">HTML Codex</a>
-                    </div>
-                </div>
+            <hr class="border-secondary mt-4">
+            <div class="text-center small">
+                © 2025 <strong>ChariTeam</strong> — All rights reserved.
             </div>
         </div>
-    </div>
-    <!-- Footer End -->
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Back to top">
+    </footer>
+
+    <!-- Back to top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top">
         <i class="bi bi-arrow-up"></i>
     </a>
 
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/wow/wow.min.js"></script>
     <script src="~/lib/easing/easing.min.js"></script>
     <script src="~/lib/waypoints/waypoints.min.js"></script>
     <script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
     <script src="~/lib/parallax/parallax.min.js"></script>
-
-    <!-- Template Javascript -->
     <script src="~/js/main.js"></script>
 
     <script>
-        // Hide spinner when page loaded
+        // Spinner: hide when page loaded
         window.addEventListener('load', function () {
             var spinner = document.getElementById('spinner');
             if (spinner) {
                 spinner.classList.add('hide');
-                setTimeout(function () { spinner.style.display = 'none'; }, 300);
+                setTimeout(function () { spinner.style.display = 'none'; }, 350);
             }
         });
 
-        // Back-to-top visibility and smooth scroll
+        // Back-to-top visibility
         (function () {
             var btn = document.querySelector('.back-to-top');
             if (!btn) return;
-            function toggleBtn() {
+            function toggle() {
                 btn.style.display = window.scrollY > 300 ? 'inline-block' : 'none';
             }
-            toggleBtn();
-            window.addEventListener('scroll', toggleBtn);
-
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
+            toggle();
+            window.addEventListener('scroll', toggle);
         })();
 
-        // Initialize WOW animations if present
+        // Initialize WOW if present
         if (typeof WOW === 'function') {
             new WOW().init();
         }
