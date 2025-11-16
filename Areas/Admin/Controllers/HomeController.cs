@@ -20,12 +20,11 @@ namespace Donation.Areas.Admin.Controllers
         }
 
         [HttpGet]
-public async Task<IActionResult> Index()
-{
-    var dashboard = await donateHistoryBLL.GetDashboardAsync();
-    return View(dashboard);
-}
-
+        public async Task<IActionResult> Index()
+        {
+            var dashboard = await donateHistoryBLL.GetDashboardAsync();
+            return View(dashboard);
+        }
 
         public IActionResult Privacy()
         {

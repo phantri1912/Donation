@@ -9,7 +9,14 @@ using Donation.Data.Models;
 
 namespace Donation.Services
 {
-    public class DonateHistoryBLL
+    public interface IDonateHistoryBLL
+    {
+        Task<List<DonateHistoryVM>> GetAllDonationsAsync();
+        Task<List<DonateHistoryVM>> GetAllDonationMoneysAsync();
+        Task<decimal> GetTotalDonationsAsync();
+        Task<AdminDashboardVM> GetDashboardAsync();
+    }
+    public class DonateHistoryBLL : IDonateHistoryBLL
     {
         private readonly GrabTuThienContext _context;
 

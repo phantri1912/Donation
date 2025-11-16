@@ -6,7 +6,7 @@ namespace Donation.ViewModels
     {
         public int ProjectId { get; set; }
         public string? Description { get; set; }
-        public string ProjectTypeName { get; set; }
+        public string? ProjectTypeName { get; set; }
         public string? ProjectName { get; set; }
         public decimal? Fund { get; set; }
         public byte[]? Image { get; set; }
@@ -15,6 +15,6 @@ namespace Donation.ViewModels
         public DateTime? EndTime { get; set; }
         public string? OrganizationName { get; set; }
         public string? Address { get; set; }
-        public string ProjectStatusName { get; set; }
+        public string? ProjectStatusName { get; set; }
     }
 }

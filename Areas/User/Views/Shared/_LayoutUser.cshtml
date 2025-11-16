@@ -108,17 +108,6 @@
 
     <!-- Navbar -->
     <div class="container-fluid fixed-top px-0">
-        <div class="top-bar bg-dark text-white-50 py-1 px-4 d-none d-lg-flex justify-content-between">
-            <div>
-                <small><i class="fa fa-map-marker-alt me-2"></i>123 Street, New York</small>
-                <small class="ms-3"><i class="fa fa-envelope me-2"></i>info@example.com</small>
-            </div>
-            <div>
-                <a href="#" class="text-white-50 me-3"><i class="fab fa-facebook-f"></i></a>
-                <a href="#" class="text-white-50 me-3"><i class="fab fa-twitter"></i></a>
-                <a href="#" class="text-white-50"><i class="fab fa-instagram"></i></a>
-            </div>
-        </div>
 
         <!-- NAVBAR: always solid background -->
         <nav class="navbar navbar-expand-lg navbar-dark px-4 py-3">
@@ -136,6 +125,7 @@
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
+                            <a asp-area="Project" asp-controller="Project" asp-action="GetMyProject" class="nav-item nav-link">Dự án của tôi</a>
                             <a asp-area="User" asp-controller="User" asp-action="Index" class="nav-item nav-link">Hồ sơ</a>
                             <a asp-area="User" asp-controller="Payment" asp-action="Deposit" class="nav-item nav-link">Nạp tiền</a>
                             <a asp-area="User" asp-controller="User" asp-action="LSGD" class="nav-item nav-link">Lịch sử</a>

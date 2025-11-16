@@ -4,30 +4,29 @@
 	ViewData["Title"] = "Organization";
 }
 <div class="container-fluid px-4">
-	<h1 class="mt-4">Organization List</h1>
+	<h1 class="mt-4">Danh sách tổ chức từ thiện</h1>
 
 	<div class="card mb-4">
 		<div class="card-header">
 			<i class="fas fa-table me-1"></i>
-			DataTable Example
-			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-action="AddOrg">Add New</a>
+			<a class="btn btn-primary btn-sm float-end" data-bs-toggle="modal" data-bs-target="#myModal" asp-action="AddOrg">Thêm tổ chức</a>
 		</div>
 		<div class="card-body">
 			<table id="datatablesSimple">
 				<thead>
 					<tr>
-						<th>Name</th>
-						<th>Address</th>
-						<th>Phone</th>
+						<th>Tên tổ chức</th>
+						<th>Địa chỉ</th>
+						<th>Số điện thoại</th>
 						<th>Email</th>
 						<th></th>
 					</tr>
 				</thead>
 				<tfoot>
 					<tr>
-						<th>Name</th>
-						<th>Address</th>
-						<th>Phone</th>
+						<th>Tên tổ chức</th>
+						<th>Địa chỉ</th>
+						<th>Số điện thoại</th>
 						<th>Email</th>
 						<th></th>
 					</tr>
@@ -43,7 +42,7 @@
 							<td>
 								<div class="dropdown">
 									<button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-										Action
+										Hành động
 									</button>
 									<ul class="dropdown-menu">
 										<li>
@@ -56,14 +55,14 @@
 											   data-phone="@item.Phone"
 											   data-email="@item.Email"
 											   data-logo="@item.Logo">
-											Edit
+											Sửa
 											</a>
 										</li>
 										<li>
 											<form asp-action="DeleteOrg" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa tổ chức này?');">
 												<input type="hidden" name="organizationId" value="@item.OrganizationId" />
 												<button type="submit" class="dropdown-item text-danger">
-													<i class="bi bi-trash3 me-2"></i>Delete
+													<i class="bi bi-trash3 me-2"></i>Xóa
 												</button>
 											</form>
 										</li>

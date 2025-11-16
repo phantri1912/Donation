@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Donation.Areas.Project.ViewModels.ProjectVM>
+﻿@model IEnumerable<Donation.Areas.Project.ViewModels.MyProjectVM>
 
 @{
 	ViewData["Title"] = "Danh sách dự án";
@@ -45,6 +45,19 @@
 						<!-- Thông tin -->
 						<div class="col-md-6 col-12">
 							<h5 class="fw-semibold mb-1 text-primary">@item.ProjectName</h5>
+						<span class="badge
+							@(
+								item.ProjectStatusName == "Chấp nhận" ? "bg-success" :
+								item.ProjectStatusName == "Đã hoàn thành" ? "bg-primary" :
+								item.ProjectStatusName == "Đã đăng kí" ? "bg-warning text-dark" : "bg-secondary")">
+							@(
+								item.ProjectStatusName == "Chấp nhận" ? "Đang hoạt động" :
+								item.ProjectStatusName == "Đã hoàn thành" ? "Hoàn thành" :
+								item.ProjectStatusName == "Đã đăng kí" ? "Chờ duyệt" :
+								"Đã dừng hoạt động"
+							)
+						</span>
+
 							<p class="text-muted small mb-2">
 								@Html.Raw(((item.Description ?? "").Length > 120) ? (item.Description?.Substring(0, 120) + "...") : item.Description)
 							</p>

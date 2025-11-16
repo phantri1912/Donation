@@ -43,8 +43,7 @@ builder.Services.AddAuthorization(options =>
 
 // IMPORTANT: register DbContext once (edit connection string as needed)
 builder.Services.AddDbContext<GrabTuThienContext>(options =>
-    options.UseSqlServer("Data Source=DESKTOP-T6L89Q5\\SQLEXPRESS;Initial Catalog=GrabTuThien;Integrated Security=True;Trust Server Certificate=True")
-);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Business services (example)
 builder.Services.AddScoped<IBuildProjectBLL, BuildProjectBLL>();

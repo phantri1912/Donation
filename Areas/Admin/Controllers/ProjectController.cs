@@ -21,9 +21,9 @@ namespace Donation.Areas.Admin.Controllers
 
         // ======== GET: Admin/Project =========
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int pendingPage = 1, int approvedPage = 1)
         {
-            var model = await _buildProject.BuildProject();
+            var model = await _buildProject.BuildProject(pendingPage, approvedPage);
             return View(model);
         }
 
@@ -41,18 +41,12 @@ namespace Donation.Areas.Admin.Controllers
                     string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
                     ViewBag.Error = "Vui lòng nhập đầy đủ thông tin dự án.";
-                    var model = await _buildProject.BuildProject();
-                    model.newProject = viewModel.newProject;
-                    return View("Index", model);
                 }
 
                 var exists = await _projectBLL.GetProjectByNameAsync(viewModel.newProject.ProjectName);
                 if (exists != null)
                 {
                     ViewBag.Error = "Dự án đã tồn tại.";
-                    var model = await _buildProject.BuildProject();
-                    model.newProject = viewModel.newProject;
-                    return View("Index", model);
                 }
 
                 // --- Xử lý ảnh upload ---
@@ -103,9 +97,6 @@ namespace Donation.Areas.Admin.Controllers
                     string.IsNullOrWhiteSpace(viewModel.newProject.ProjectName))
                 {
                     ViewBag.Error = "Vui lòng nhập đầy đủ thông tin.";
-                    var model = await _buildProject.BuildProject();
-                    model.newProject = viewModel.newProject;
-                    return View("Index", model);
                 }
 
                 var existing = await _projectBLL.GetProjectByIdAsync(viewModel.newProject.ProjectId);
@@ -120,9 +111,6 @@ namespace Donation.Areas.Admin.Controllers
                 if (duplicate != null && duplicate.ProjectId != viewModel.newProject.ProjectId)
                 {
                     ViewBag.Error = "Tên dự án đã tồn tại.";
-                    var model = await _buildProject.BuildProject();
-                    model.newProject = viewModel.newProject;
-                    return View("Index", model);
                 }
 
                 // Cập nhật các trường
@@ -198,10 +186,11 @@ namespace Donation.Areas.Admin.Controllers
             return File(project.Image, "image/jpeg");
         }
 
-/*        [HttpPost]
-        public async Task<IActionResult> GetProjectDonate (int id)
+        [HttpPost]
+        public async Task<IActionResult> GetProjectHistory(int projectId)
         {
-            
-        }*/
+            var donations = await _projectBLL.GetDonationHistoryAsync(projectId);
+            return View(donations);
+        }
     }
 }
