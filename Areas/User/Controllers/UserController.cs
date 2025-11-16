@@ -51,19 +51,44 @@ namespace Donation.Areas.User.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             int userId = int.Parse(userIdClaim.Value);
-            var LSGD = await _context.DonationMoneys
+
+            // LSGD Nạp tiền
+            var donations = await _context.DonationMoneys
                 .Where(d => d.UserId == userId)
-                .Include(d => d.Project) 
+                .Include(d => d.Project)
                 .Select(d => new LSGDVM
                 {
-                    DonationId = d.DonationId,
+                    TransactionId = d.DonationId,
                     PayPalTransactionId = d.PayPalTransactionId,
-                    ProjectName = d.Project.ProjectName, // lấy tên dự án
+                    ProjectName = d.Project.ProjectName,
                     Amount = d.Amount,
-                    CreatedAt = d.CreatedAt
+                    CreatedAt = d.CreatedAt,
+                    Type = "NẠP"
                 })
                 .ToListAsync();
-            return View(LSGD);  
+
+            // LSGD Rút tiền
+            var payouts = await _context.Payouts
+                .Where(p => p.UserId == userId)
+                .Select(p => new LSGDVM
+                {
+                    TransactionId = p.PayoutId,
+                    PayPalTransactionId = p.PayPalPayoutId,
+                    ProjectName = "Rút tiền",   // Không liên quan dự án
+                    Amount = p.Amount * -1* 24000,     // âm để phân biệt
+                    CreatedAt = p.CreatedAtUtc,
+                    Type = "RÚT"
+                })
+                .ToListAsync();
+
+            // Gộp vào danh sách chung
+            var LSGD = donations
+                .Concat(payouts)
+                .OrderByDescending(x => x.CreatedAt)
+                .ToList();
+
+            return View(LSGD);
         }
+
     }
 }
