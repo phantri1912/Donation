@@ -32,6 +32,8 @@ public partial class GrabTuThienContext : DbContext
 
     public DbSet<PaymentOrder> PaymentOrders { get; set; }
 
+    public virtual DbSet<Payout> Payouts { get; set; }
+
     public virtual DbSet<OrganizationBankAccount> OrganizationBankAccounts { get; set; }
 
     public virtual DbSet<Project> Projects { get; set; }
@@ -193,6 +195,36 @@ public partial class GrabTuThienContext : DbContext
             entity.HasOne(d => d.Transaction).WithMany(p => p.Feedbacks)
                 .HasForeignKey(d => d.TransactionId)
                 .HasConstraintName("FK_Feedback_Transaction");
+        });
+        modelBuilder.Entity<Payout>(entity =>
+        {
+            entity.HasKey(e => e.PayoutId).HasName("PK_Payout");
+
+            entity.ToTable("Payout");
+
+            entity.Property(e => e.PayoutId).HasColumnName("PayoutID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
+            entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.ReceiverEmail).HasMaxLength(200);
+            entity.Property(e => e.PayPalPayoutId).HasMaxLength(100);
+            entity.Property(e => e.CreatedAtUtc)
+                .HasDefaultValueSql("(sysutcdatetime())")
+                .HasColumnName("CreatedAtUtc");
+
+            // FK User
+            entity.HasOne(d => d.User)
+                .WithMany(p => p.Payouts)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Payout_User");
+
+            // FK Project
+            entity.HasOne(d => d.Project)
+                .WithMany(p => p.Payouts)
+                .HasForeignKey(d => d.ProjectId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Payout_Project");
         });
 
         // ===== Guest =====

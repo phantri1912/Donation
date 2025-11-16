@@ -28,4 +28,6 @@ public class Project
     public ProjectStatus ProjectStatus { get; set; } = null!;
     public ProjectType ProjectType { get; set; } = null!;
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+    public virtual ICollection<Payout> Payouts { get; set; } = new List<Payout>();
+
 }

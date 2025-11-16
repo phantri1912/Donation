@@ -33,6 +33,8 @@ public class UserAccount
 
     public ICollection<Feedback> FeedbackToUsers { get; set; } = new List<Feedback>();
 
+    public virtual ICollection<Payout> Payouts { get; set; } = new List<Payout>();
+
     public ICollection<Message> Messages { get; set; } = new List<Message>();
     public ICollection<Deposit> Deposits { get; set; } = new List<Deposit>();
     public ICollection<DonationMoney> DonationMoneys { get; set; } = new List<DonationMoney>();

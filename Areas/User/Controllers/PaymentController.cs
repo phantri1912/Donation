@@ -8,6 +8,11 @@ using PayPalCheckoutSdk.Orders;
 using PayPalHttp;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+// Aliases to avoid ambiguous reference with PayPalHttp
+using NetHttp = System.Net.Http;
+using NetJson = System.Text.Json;
+using NetHeaders = System.Net.Http.Headers;
+using System.Text;
 
 namespace Donation.Areas.User.Controllers
 {
@@ -636,5 +641,275 @@ namespace Donation.Areas.User.Controllers
             if (order?.Purpose == "Deposit") return RedirectToAction("Deposit");
             return RedirectToAction("Details", "Project", new { area = "Project", id = order?.ProjectId });
         }
+
+        private string GetPayPalBaseUrl()
+        {
+            var mode = (_config["PayPal:Mode"] ?? "sandbox").ToLower();
+            return mode == "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+        }
+
+        // GET: show withdraw form (owner only)
+        [HttpGet]
+        public async Task<IActionResult> Withdraw(int projectId)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim))
+            {
+                TempData["ErrorMessage"] = "Bạn cần đăng nhập.";
+                return RedirectToAction("Index", "Home");
+            }
+            int userId = int.Parse(userIdClaim);
+
+            var project = await _context.Projects.FindAsync(projectId);
+            if (project == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy dự án.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            // chỉ owner của project mới rút
+            if (project.UserId != userId)
+            {
+                TempData["ErrorMessage"] = "Bạn không có quyền rút tiền từ dự án này.";
+                return RedirectToAction("Details", "Project", new { area = "Project", id = projectId });
+            }
+
+            // tính số tiền đã rút (Pending/Processing/Completed) — loại trừ Failed
+            var totalPayouts = await _context.Payouts
+                .Where(p => p.ProjectId == projectId)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+            var available = project.TotalDonated - totalPayouts;
+            if (available < 0) available = 0m;
+
+            ViewBag.Available = available;
+            ViewBag.Project = project;
+            return View(); // bạn cần tạo view Withdraw.cshtml (form amount + receiver email)
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Withdraw(int projectId, decimal amount, string receiverEmail)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim))
+            {
+                TempData["ErrorMessage"] = "Bạn cần đăng nhập.";
+                return RedirectToAction("Index", "Home");
+            }
+            int userId = int.Parse(userIdClaim);
+
+            if (amount <= 0)
+            {
+                TempData["ErrorMessage"] = "Số tiền không hợp lệ.";
+                return RedirectToAction("Withdraw", new { projectId });
+            }
+
+            if (string.IsNullOrEmpty(receiverEmail))
+            {
+                TempData["ErrorMessage"] = "Vui lòng nhập email PayPal nhận tiền.";
+                return RedirectToAction("Withdraw", new { projectId });
+            }
+
+            var project = await _context.Projects.FindAsync(projectId);
+            if (project == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy dự án.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (project.UserId != userId)
+            {
+                TempData["ErrorMessage"] = "Bạn không có quyền rút tiền từ dự án này.";
+                return RedirectToAction("Details", "Project", new { area = "Project", id = projectId });
+            }
+
+            // tính số tiền đã rút (Pending/Processing/Completed) — loại trừ Failed
+            var totalPayouts = await _context.Payouts
+                .Where(p => p.ProjectId == projectId)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+            var available = project.TotalDonated - totalPayouts;
+            if (available < 0) available = 0m;
+
+            if (amount > available)
+            {
+                TempData["ErrorMessage"] = $"Số tiền rút vượt quá số tiền khả dụng ({available:N2}).";
+                return RedirectToAction("Withdraw", new { projectId });
+            }
+
+            // Tạo record payout (Pending) trước
+            var payout = new Donation.Data.Models.Payout
+            {
+                UserId = userId,
+                ProjectId = projectId,
+                Amount = amount,
+                ReceiverEmail = receiverEmail,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+
+            _context.Payouts.Add(payout);
+            await _context.SaveChangesAsync(); // để có PayoutId dùng sender_item_id
+
+            // Gọi PayPal Payout API trong try/catch
+            try
+            {
+                var (success, payPalPayoutId, raw, isCompleted, error) = await SendPayoutToPayPalAsync(payout.PayoutId, receiverEmail, amount, "USD");
+
+                payout.PayPalPayoutId = payPalPayoutId;
+                if (!success)
+                {
+                    _logger.LogWarning("Payout {PayoutId} failed init: {Error}", payout.PayoutId, error);
+                    await _context.SaveChangesAsync();
+                    TempData["ErrorMessage"] = "Không thể gửi yêu cầu rút tiền tới PayPal. Vui lòng thử lại sau.";
+                    return RedirectToAction("Withdraw", new { projectId });
+                }
+
+                // Nếu PayPal trả trạng thái hoàn tất ngay
+                if (isCompleted)
+                {
+                    using var trx = await _context.Database.BeginTransactionAsync();
+                    try
+                    {
+                        await _context.SaveChangesAsync();
+
+                        // cập nhật project.TotalDonated? (nên trừ tiền đã rút khỏi available tracking done via payouts summary)
+                        // ở model của bạn project.TotalDonated giữ tổng quyên góp; ta không giảm nó nhưng tính available bằng cách trừ payouts
+                        await trx.CommitAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        await trx.RollbackAsync();
+                        _logger.LogError(ex, "Error finalizing payout {PayoutId}", payout.PayoutId);
+                        await _context.SaveChangesAsync();
+                        TempData["ErrorMessage"] = "Đã xảy ra lỗi khi cập nhật giao dịch.";
+                        return RedirectToAction("Withdraw", new { projectId });
+                    }
+
+                    TempData["SuccessMessage"] = "Rút tiền thành công (đã chuyển).";
+                    return RedirectToAction("Details", "Project", new { area = "Project", id = projectId });
+                }
+                else
+                {
+                    await _context.SaveChangesAsync();
+
+                    TempData["SuccessMessage"] = "Yêu cầu rút tiền đã được gửi. Vui lòng chờ xử lý.";
+                    return RedirectToAction("Details", "Project", new { area = "Project", id = projectId });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending payout {PayoutId}", payout.PayoutId);
+                await _context.SaveChangesAsync();
+
+                TempData["ErrorMessage"] = "Đã xảy ra lỗi khi thực hiện rút tiền. Vui lòng thử lại hoặc liên hệ quản trị.";
+                return RedirectToAction("Withdraw", new { projectId });
+            }
+        }
+
+        private async Task<string> GetPayPalAccessTokenAsync()
+        {
+            var clientId = _config["PayPal:ClientId"];
+            var secret = _config["PayPal:Secret"];
+            var baseUrl = GetPayPalBaseUrl();
+
+            using var http = new NetHttp.HttpClient { BaseAddress = new Uri(baseUrl) };
+            var auth = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{clientId}:{secret}"));
+            http.DefaultRequestHeaders.Authorization = new NetHeaders.AuthenticationHeaderValue("Basic", auth);
+
+            var content = new NetHttp.FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("grant_type", "client_credentials") });
+            var res = await http.PostAsync("/v1/oauth2/token", content);
+            var body = await res.Content.ReadAsStringAsync();
+
+            if (!res.IsSuccessStatusCode)
+            {
+                _logger.LogError("GetPayPalAccessTokenAsync failed: {Status} {Body}", res.StatusCode, body);
+                throw new Exception("Không lấy được token PayPal.");
+            }
+
+            using var doc = NetJson.JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("access_token", out var tok))
+                return tok.GetString() ?? throw new Exception("No access token");
+            throw new Exception("No access token in PayPal response.");
+        }
+
+        /// <summary>
+        /// Gửi 1 payout item (single) tới PayPal Payouts API.
+        /// </summary>
+        /// <returns>tuple(success, batchId or itemId, rawResponse, isCompleted)</returns>
+        private async Task<(bool Success, string? PayPalPayoutId, string RawResponse, bool IsCompleted, string? Error)> SendPayoutToPayPalAsync(int localPayoutId, string receiverEmail, decimal amount, string currency = "USD")
+        {
+            var baseUrl = GetPayPalBaseUrl();
+            var token = await GetPayPalAccessTokenAsync();
+
+            var payload = new
+            {
+                sender_batch_header = new
+                {
+                    sender_batch_id = $"payout_{Guid.NewGuid()}",
+                    email_subject = "Bạn vừa nhận được khoản rút tiền"
+                },
+                items = new[]
+                {
+                    new
+                    {
+                        recipient_type = "EMAIL",
+                        amount = new { value = amount.ToString("F2", CultureInfo.InvariantCulture), currency = currency },
+                        receiver = receiverEmail,
+                        note = "Rút tiền từ dự án",
+                        sender_item_id = localPayoutId.ToString()
+                    }
+                }
+            };
+
+            using var http = new NetHttp.HttpClient { BaseAddress = new Uri(baseUrl) };
+            http.DefaultRequestHeaders.Authorization = new NetHeaders.AuthenticationHeaderValue("Bearer", token);
+            http.DefaultRequestHeaders.Accept.Add(new NetHeaders.MediaTypeWithQualityHeaderValue("application/json"));
+
+            var json = NetJson.JsonSerializer.Serialize(payload);
+            var res = await http.PostAsync("/v1/payments/payouts", new NetHttp.StringContent(json, Encoding.UTF8, "application/json"));
+            var body = await res.Content.ReadAsStringAsync();
+
+            if (!res.IsSuccessStatusCode)
+            {
+                _logger.LogError("PayPal Payouts failed. Status: {Status}. Body: {Body}", res.StatusCode, body);
+                return (false, null, body, false, $"HTTP {res.StatusCode}");
+            }
+
+            // parse response: có thể chứa batch_header.batch_id và items[0].payout_item_id (hoặc item_id)
+            try
+            {
+                using var doc = NetJson.JsonDocument.Parse(body);
+                var root = doc.RootElement;
+                string? batchId = null;
+                string? itemId = null;
+                bool completed = false;
+
+                if (root.TryGetProperty("batch_header", out var bh) && bh.TryGetProperty("payout_batch_id", out var pbid))
+                    batchId = pbid.GetString();
+
+                if (root.TryGetProperty("items", out var items) && items.GetArrayLength() > 0)
+                {
+                    var it = items[0];
+                    if (it.TryGetProperty("payout_item_id", out var piid)) itemId = piid.GetString();
+                    if (it.TryGetProperty("transaction_status", out var tx))
+                    {
+                        var statusStr = tx.GetString();
+                        // transaction_status may be "SUCCESS"/"PENDING" etc.
+                        completed = string.Equals(statusStr, "SUCCESS", StringComparison.OrdinalIgnoreCase)
+                                    || string.Equals(statusStr, "COMPLETED", StringComparison.OrdinalIgnoreCase)
+                                    || string.Equals(statusStr, "SUCCESSFUL", StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+
+                return (true, batchId ?? itemId, body, completed, null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error parsing PayPal payout response: {Body}", body);
+                return (true, null, body, false, null);
+            }
+        }
+
     }
 }

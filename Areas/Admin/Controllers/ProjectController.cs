@@ -198,10 +198,10 @@ namespace Donation.Areas.Admin.Controllers
             return File(project.Image, "image/jpeg");
         }
 
-        [HttpPost]
+/*        [HttpPost]
         public async Task<IActionResult> GetProjectDonate (int id)
         {
             
-        }
+        }*/
     }
 }

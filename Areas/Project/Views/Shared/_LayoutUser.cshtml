@@ -1,6 +1,6 @@
 ﻿@*
     File: Views/Shared/_Layout.cshtml
-    Đã sửa: ép navbar luôn có nền, ẩn spinner chuẩn, giữ các thư viện, sửa một vài style/structure để ổn định.
+    Đã fix hoàn chỉnh: navbar fixed không đè nội dung, giữ nguyên giao diện, spinner, js, footer.
 *@
 <!DOCTYPE html>
 <html lang="en">
@@ -35,7 +35,7 @@
     <link href="~/css/style.css" rel="stylesheet">
 
     <style>
-        /* Force navbar to always have a solid background and proper z-index */
+        /* Force navbar to always have solid background */
         .site-fixed-top {
             position: fixed;
             top: 0;
@@ -44,14 +44,11 @@
             z-index: 1080;
         }
 
-        /* give navbar a consistent dark translucent background */
         .site-navbar {
-            background-color: rgba(0, 0, 0, 0.90) !important;
+            background-color: rgba(0, 0, 0, 0.9) !important;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-            transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* small improvements */
         .navbar .nav-link {
             font-weight: 500;
             letter-spacing: 0.2px;
@@ -63,7 +60,7 @@
                 transform: translateY(-1px);
             }
 
-        /* spinner hide helper */
+        /* Spinner hide */
         #spinner {
             transition: opacity 0.25s ease, visibility 0.25s ease;
         }
@@ -73,12 +70,13 @@
                 visibility: hidden;
             }
 
+        /* FIX NAVBAR ĐÈ LÊN NỘI DUNG */
         main {
-            margin-top: 110px; /* ensure content won't sit under fixed navbar */
+            margin-top: 120px !important; /* Đủ cao để không bị đè lên */
             margin-bottom: 100px;
         }
 
-        /* back-to-top hidden by default, shown by JS when needed */
+        /* Back to top */
         .back-to-top {
             display: none;
             position: fixed;
@@ -115,13 +113,13 @@
                 </div>
             </div>
 
-            <nav class="navbar navbar-expand-lg navbar-dark px-lg-5 py-lg-2 site-navbar" role="navigation" aria-label="Main navigation">
+            <nav class="navbar navbar-expand-lg navbar-dark px-lg-5 py-lg-2 site-navbar">
                 <div class="container-fluid px-3">
                     <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand fw-bold text-uppercase text-white">
-                        <i class="bi bi-heart-fill text-primary me-2" aria-hidden="true"></i>ChariTeam
+                        <i class="bi bi-heart-fill text-primary me-2"></i>ChariTeam
                     </a>
 
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                         <span class="navbar-toggler-icon"></span>
                     </button>
 
@@ -150,11 +148,9 @@
         </div>
     </div>
     <!-- Navbar End -->
-    <!-- Main Content -->
-    <main class="d-flex align-items-center justify-content-center min-vh-100">
-        <div class="container text-center">
-            @RenderBody()
-        </div>
+    <!-- MAIN — FIX FULL -->
+    <main class="container">
+        @RenderBody()
     </main>
 
     <!-- Footer Start -->
@@ -163,7 +159,7 @@
             <div class="row g-5">
                 <div class="col-lg-3 col-md-6">
                     <h1 class="fw-bold text-primary mb-4">Chari<span class="text-white">Team</span></h1>
-                    <p>Diam dolor diam ipsum sit. Aliqu diam amet diam et eos. Clita erat ipsum et lorem et sit, sed stet lorem sit clita</p>
+                    <p>Diam dolor diam ipsum sit. Aliqu diam amet diam et eos...</p>
                     <div class="d-flex pt-2">
                         <a class="btn btn-square me-1" href="#"><i class="fab fa-twitter"></i></a>
                         <a class="btn btn-square me-1" href="#"><i class="fab fa-facebook-f"></i></a>
@@ -171,12 +167,14 @@
                         <a class="btn btn-square me-0" href="#"><i class="fab fa-linkedin-in"></i></a>
                     </div>
                 </div>
+
                 <div class="col-lg-3 col-md-6">
                     <h5 class="text-light mb-4">Address</h5>
                     <p><i class="fa fa-map-marker-alt me-3"></i>123 Street, New York, USA</p>
                     <p><i class="fa fa-phone-alt me-3"></i>+012 345 67890</p>
                     <p><i class="fa fa-envelope me-3"></i>info@example.com</p>
                 </div>
+
                 <div class="col-lg-3 col-md-6">
                     <h5 class="text-light mb-4">Quick Links</h5>
                     <a class="btn btn-link" href="#">About Us</a>
@@ -185,20 +183,22 @@
                     <a class="btn btn-link" href="#">Terms & Condition</a>
                     <a class="btn btn-link" href="#">Support</a>
                 </div>
+
                 <div class="col-lg-3 col-md-6">
                     <h5 class="text-light mb-4">Newsletter</h5>
                     <p>Dolor amet sit justo amet elitr clita ipsum elitr est.</p>
                     <div class="position-relative mx-auto" style="max-width: 400px;">
-                        <input class="form-control bg-transparent w-100 py-3 ps-4 pe-5" type="text" placeholder="Your email" aria-label="Your email">
+                        <input class="form-control bg-transparent w-100 py-3 ps-4 pe-5" type="text" placeholder="Your email">
                         <button type="button" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">SignUp</button>
                     </div>
                 </div>
             </div>
         </div>
+
         <div class="container-fluid copyright">
             <div class="container">
                 <div class="row">
-                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <div class="col-md-6 text-center text-md-start">
                         &copy; <a href="#">ChariTeam</a>, All Rights Reserved.
                     </div>
                     <div class="col-md-6 text-center text-md-end">
@@ -210,11 +210,11 @@
     </div>
     <!-- Footer End -->
     <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Back to top">
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top">
         <i class="bi bi-arrow-up"></i>
     </a>
 
-    <!-- JavaScript Libraries -->
+    <!-- JS -->
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/wow/wow.min.js"></script>
@@ -223,23 +223,23 @@
     <script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
     <script src="~/lib/parallax/parallax.min.js"></script>
 
-    <!-- Template Javascript -->
     <script src="~/js/main.js"></script>
 
     <script>
-        // Hide spinner when page loaded
+        // Spinner hide
         window.addEventListener('load', function () {
             var spinner = document.getElementById('spinner');
             if (spinner) {
                 spinner.classList.add('hide');
-                setTimeout(function () { spinner.style.display = 'none'; }, 300);
+                setTimeout(() => spinner.style.display = 'none', 300);
             }
         });
 
-        // Back-to-top visibility and smooth scroll
+        // Back to Top
         (function () {
             var btn = document.querySelector('.back-to-top');
             if (!btn) return;
+
             function toggleBtn() {
                 btn.style.display = window.scrollY > 300 ? 'inline-block' : 'none';
             }
@@ -252,10 +252,7 @@
             });
         })();
 
-        // Initialize WOW animations if present
-        if (typeof WOW === 'function') {
-            new WOW().init();
-        }
+        if (typeof WOW === 'function') new WOW().init();
     </script>
 
     @RenderSection("Scripts", required: false)
