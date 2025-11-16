@@ -76,14 +76,16 @@ namespace Donation.Areas.Project.Controllers
             var userId = int.Parse(userIdClaim.Value);
 
             var projects = await _context.Projects.Where(p => p.UserId == userId)
-                .Select(p => new Project.ViewModels.ProjectVM
+                .Include(p => p.ProjectStatus)
+                .Select(p => new MyProjectVM
                 {
                     ProjectId = p.ProjectId,
                     ProjectName = p.ProjectName,
                     Fund = p.Fund,
                     TotalDonated = p.TotalDonated,
                     Image = p.Image,
-                    Description = p.Description ?? string.Empty
+                    Description = p.Description ?? string.Empty,
+                    ProjectStatusName = p.ProjectStatus.StatusName
                 }).ToListAsync();
             return View(projects);
         }

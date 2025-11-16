@@ -1,7 +1,7 @@
-﻿@using Donation.ViewModels 
-@model ProjectPageVM 
-@{ 
-    ViewData["Title"] = "Project"; 
+﻿﻿@using Donation.ViewModels
+@model ProjectPageVM
+@{
+    ViewData["Title"] = "Project";
 }
 
 <div class="container-fluid px-4">
@@ -36,7 +36,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in (Model.ProjectList ?? Enumerable.Empty<ProjectVM>()).Where(x => x.ProjectStatusId == 1))
+                        @foreach (var item in (Model.ProjectList ?? Enumerable.Empty<ProjectListVM>()).Where(x => x.ProjectStatusName == "Đã đăng kí"))
                         {
                             <tr>
                                 <td style="width:120px;">
@@ -46,12 +46,12 @@
                                          style="width:100px;height:70px;object-fit:cover;border-radius:6px;" />
                                 </td>
                                 <td>@item.ProjectName</td>
-                                <td>@(item.ProjectTypeList?.FirstOrDefault(x => x.Value == item.ProjectTypeId.ToString())?.Text ?? item.ProjectTypeId.ToString())</td>
+                                <td>@item.ProjectTypeName</td>
                                 <td class="text-truncate" style="max-width:240px;">@item.Description</td>
                                 <td>@(item.Fund?.ToString("N0") ?? "-")</td>
                                 <td>@(item.StartTime?.ToString("yyyy-MM-dd") ?? "-")</td>
                                 <td>@(item.EndTime?.ToString("yyyy-MM-dd") ?? "-")</td>
-                                <td>@(item.OrganizationList?.FirstOrDefault(x => x.Value == item.OrganizationId?.ToString())?.Text ?? (item.OrganizationId?.ToString() ?? "-"))</td>
+                                <td>@item.OrganizationName</td>
                                 <td>@(item.Address ?? "-")</td>
                                 <td class="text-center">
                                     <div class="btn-group">
@@ -104,7 +104,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in (Model.ProjectList ?? Enumerable.Empty<ProjectVM>()).Where(x => x.ProjectStatusId == 2))
+                        @foreach (var item in (Model.ProjectList ?? Enumerable.Empty<ProjectListVM>()).Where(x => x.ProjectStatusName == "Chấp nhận"))
                         {
                             <tr>
                                 <td style="width:120px;">
@@ -114,12 +114,12 @@
                                          style="width:100px;height:70px;object-fit:cover;border-radius:6px;" />
                                 </td>
                                 <td>@item.ProjectName</td>
-                                <td>@(item.ProjectTypeList?.FirstOrDefault(x => x.Value == item.ProjectTypeId.ToString())?.Text ?? item.ProjectTypeId.ToString())</td>
+                                <td>@item.ProjectTypeName</td>
                                 <td class="text-truncate" style="max-width:240px;">@item.Description</td>
                                 <td>@(item.Fund?.ToString("N0") ?? "-")</td>
                                 <td>@(item.StartTime?.ToString("yyyy-MM-dd") ?? "-")</td>
                                 <td>@(item.EndTime?.ToString("yyyy-MM-dd") ?? "-")</td>
-                                <td>@(item.OrganizationList?.FirstOrDefault(x => x.Value == item.OrganizationId?.ToString())?.Text ?? (item.OrganizationId?.ToString() ?? "-"))</td>
+                                <td>@item.OrganizationName</td>
                                 <td>@(item.Address ?? "-")</td>
                                 <td class="text-center">
                                     <div class="btn-group">

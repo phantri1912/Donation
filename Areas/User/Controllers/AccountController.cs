@@ -153,7 +153,7 @@ namespace Donation.Areas.User.Controllers
             // ✅ Gửi lại email
             await _emailService.SendEmailAsync(
                 email,
-                "Mã xác nhận đăng ký Charity Donation (Gửi lại)",
+                "Mã xác nhận đăng ký Charity Donation",
                 $"<p>Xin chào {fullName},</p><p>Mã xác nhận mới của bạn là: <b>{newOtp}</b></p><p>Mã có hiệu lực trong 5 phút.</p>"
             );
 

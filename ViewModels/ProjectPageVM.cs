@@ -3,6 +3,6 @@
     public class ProjectPageVM
     {
         public ProjectVM? newProject { get; set; }
-        public IEnumerable<ProjectVM>? ProjectList { get; set; }
+        public IEnumerable<ProjectListVM>? ProjectList { get; set; }
     }
 }

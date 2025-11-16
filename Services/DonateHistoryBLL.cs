@@ -9,7 +9,14 @@ using Donation.Data.Models;
 
 namespace Donation.Services
 {
-    public class DonateHistoryBLL
+    public interface IDonateHistoryBLL
+    {
+        Task<List<DonateHistoryVM>> GetAllDonationsAsync();
+        Task<List<DonateHistoryVM>> GetAllDonationMoneysAsync();
+        Task<decimal> GetTotalDonationsAsync();
+        Task<AdminDashboardVM> GetDashboardAsync();
+    }
+    public class DonateHistoryBLL : IDonateHistoryBLL
     {
         private readonly GrabTuThienContext _context;
 
@@ -64,6 +71,7 @@ namespace Donation.Services
 
             return new List<DonateHistoryVM>();
         }
+
 
         /// <summary>
         /// Trả về danh sách donate mapped từ table DonationMoneys (nếu có).
@@ -133,6 +141,31 @@ namespace Donation.Services
 
             return 0m;
         }
+        public async Task<decimal> GetTotalDonationsByProjectIdAsync()
+        {
+            try
+            {
+                // Try DonationMoneys first
+                if (_context.Model.FindEntityType(typeof(DonationMoney)) != null)
+                {
+                    return await _context.Set<DonationMoney>().AsNoTracking().SumAsync(dm => dm.Amount);
+                }
+            }
+            catch { /* ignore */ }
+
+            try
+            {
+                if (_context.GetType().GetProperty("Donations") != null)
+                {
+                    return await _context.Donations.AsNoTracking().SumAsync(d => d.Amount);
+                }
+            }
+            catch { /* ignore */ }
+
+            return 0m;
+        }
+
+        
 
         /// <summary>
         /// Trả AdminDashboardVM: danh sách donate (mapped), tổng tiền, tổng dự án và dữ liệu chart theo tháng:

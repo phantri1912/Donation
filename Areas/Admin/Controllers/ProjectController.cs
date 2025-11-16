@@ -1,10 +1,8 @@
-﻿using Donation.Data.Models;
-using Donation.Services;
-using Donation.ViewModels;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
+using Donation.ViewModels;
+using Donation.Services;
+using Donation.Data.Models;
 
 namespace Donation.Areas.Admin.Controllers
 {
@@ -173,18 +171,6 @@ namespace Donation.Areas.Admin.Controllers
                 return RedirectToAction("Index");
             }
         }
-
-        // ======== GET: Load ảnh từ DB =========
-        [HttpGet]
-        public async Task<IActionResult> GetImage(int id)
-        {
-            var project = await _projectBLL.GetProjectByIdAsync(id);
-            if (project?.Image == null)
-                return File("~/images/no-image.jpg", "image/jpeg");
-
-            return File(project.Image, "image/jpeg");
-        }
-
         [HttpPost]
         public async Task<IActionResult> ChangeStatus(int projectId)
         {
@@ -201,5 +187,21 @@ namespace Donation.Areas.Admin.Controllers
             TempData["Success"] = "Cập nhật trạng thái thành công!";
             return RedirectToAction("Index");
         }
+        // ======== GET: Load ảnh từ DB =========
+        [HttpGet]
+        public async Task<IActionResult> GetImage(int id)
+        {
+            var project = await _projectBLL.GetProjectByIdAsync(id);
+            if (project?.Image == null)
+                return File("~/images/no-image.jpg", "image/jpeg");
+
+            return File(project.Image, "image/jpeg");
+        }
+
+        //[HttpPost]
+        //public async Task<IActionResult> GetProjectHistory(int projectId)
+        //{
+
+        //}
     }
 }
