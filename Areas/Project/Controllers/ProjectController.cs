@@ -23,7 +23,7 @@ namespace Donation.Areas.Project.Controllers
         }
 
         public async Task<IActionResult> Index()
-        {
+        {   
             var projects = await _context.Projects
                 .Where(p => p.ProjectStatusId == 2 || p.ProjectStatusId == 7)
                 .Include(p => p.User)
