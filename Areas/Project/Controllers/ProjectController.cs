@@ -23,7 +23,7 @@ namespace Donation.Areas.Project.Controllers
         }
 
         public async Task<IActionResult> Index()
-        {
+        {   
             var projects = await _context.Projects
                 .Include(p => p.ProjectStatus)
                 .Where(p => p.ProjectStatus.StatusName == "Chấp nhận" || p.ProjectStatus.StatusName == "Đã hoàn thành")

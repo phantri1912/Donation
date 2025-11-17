@@ -6,11 +6,10 @@
 <div class="project-details-container py-5">
     <div class="project-card shadow-lg border-0 mx-auto">
         <div class="row g-0">
-            <!-- Ảnh dự án -->
             <div class="col-md-6 position-relative">
                 <img src="@(Model.Image != null ? $"data:image/jpeg;base64,{Convert.ToBase64String(Model.Image)}" : "/images/no-image.jpg")"
-                      alt="@Model.ProjectName"
-                      class="img-fluid project-image" />
+                     alt="@Model.ProjectName"
+                     class="img-fluid project-image" />
 
                 <div class="image-overlay">
                     <div class="overlay-text">
@@ -20,7 +19,6 @@
                 </div>
             </div>
 
-            <!-- Thông tin dự án -->
             <div class="col-md-6 p-5 d-flex flex-column justify-content-center">
                 <h2 class="fw-bold text-primary mb-3">@Model.ProjectName</h2>
                 @if (Model.UserName != null)
@@ -58,10 +56,26 @@
                         </span>
                     }
 
-                    <a href="@Url.Action("StartChat", "Inbox", new { area = "User", partnerId = Model.UserId })"
-                       class="btn btn-outline-success px-4 py-2 flex-grow-1">
-                        <i class="bi bi-chat-dots-fill me-1"></i> Nhắn tin trực tiếp
+
+                    <a href="@Url.Action("Donate", "Project", new { area = "Project", id = Model.ProjectId })"
+                       class="btn btn-gradient px-4 py-2 flex-grow-1">
+                        <i class="bi bi-cash-coin me-2"></i>Quyên góp ngay
                     </a>
+
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <button class="btn btn-outline-success"
+                                onclick="openFloatingChatAndSave(@Model.UserId, '@Model.UserName')">
+                            <i class="bi bi-chat-dots-fill me-1"></i> Nhắn tin trực tiếp
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-outline-secondary"
+                                onclick="alert('Vui lòng đăng nhập để sử dụng chức năng nhắn tin trực tiếp.'); window.location.href='@Url.Action("Login", "Account", new { area = "User" })'">
+                            <i class="bi bi-chat-dots-fill me-1"></i> Nhắn tin trực tiếp
+                        </button>
+                    }
 
                     <a href="@Url.Action("Index", "Project", new { area = "Project" })"
                        class="btn btn-outline-secondary px-4 py-2 flex-grow-1">
@@ -75,7 +89,6 @@
     </div>
 </div>
 
-<!-- 🌈 CSS nâng cấp -->
 <style>
     body {
         background: linear-gradient(135deg, #f8f9fc 0%, #eef3fa 100%);
@@ -149,13 +162,15 @@
         }
 
 
-    {
-        opacity: 0;
-        transform: translateY(20px);
-    }
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 </style>

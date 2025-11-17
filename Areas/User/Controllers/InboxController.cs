@@ -59,15 +59,16 @@ namespace Donation.Areas.User.Controllers
                              && m.IsRead == false
                              && m.SenderId != currentUserId)
                     .CountAsync();
-
+                
                 inboxList.Add(new InboxViewModel
                 {
                     ConversationId = conv.ConversationId,
                     PartnerId = partner.UserId,
                     PartnerName = partner.FullName ?? $"User ID: {partner.UserId}",
                     LastMessageContent =lastMessage?.MessageType== "CHAT"? lastMessage.Content:"ảnh",
+                    LastMessageSenderId = lastMessage?.SenderId ?? 0,
                     LastMessageTime = lastMessage?.SentAt ?? conv.StartedAt,
-                    HasUnreadMessages = unreadCount > 0
+                    HasUnreadMessages = (unreadCount > 0)
                 });
             }
 

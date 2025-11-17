@@ -45,6 +45,7 @@ public class ChatController : ControllerBase
 
         return Ok(messages);
     }
+    
     [HttpPost("MarkAsRead")]
     public async Task<IActionResult> MarkMessagesAsRead([FromBody] MarkReadRequest request)
     {
@@ -88,5 +89,20 @@ public class ChatController : ControllerBase
     {
         public int CurrentUserId { get; set; }
         public int PartnerId { get; set; }
+    }
+    [HttpGet("PartnerInfo/{id}")]
+    public IActionResult PartnerInfo(int id)
+    {
+        var user = _dbContext.UserAccounts
+            .Where(x => x.UserId == id)
+            .Select(x => new {
+                fullName = x.FullName,
+            })
+            .FirstOrDefault();
+
+        if (user == null)
+            return NotFound();
+
+        return Ok(user);
     }
 }
