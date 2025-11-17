@@ -75,7 +75,7 @@ namespace Donation.Areas.User.Controllers
                     TransactionId = p.PayoutId,
                     PayPalTransactionId = p.PayPalPayoutId,
                     ProjectName = "Rút tiền",   // Không liên quan dự án
-                    Amount = p.Amount * -1* 24000,     // âm để phân biệt
+                    Amount = p.Amount * -1,     // âm để phân biệt
                     CreatedAt = p.CreatedAtUtc,
                     Type = "RÚT"
                 })

@@ -754,7 +754,7 @@ namespace Donation.Areas.User.Controllers
             // Gọi PayPal Payout API trong try/catch
             try
             {
-                var (success, payPalPayoutId, raw, isCompleted, error) = await SendPayoutToPayPalAsync(payout.PayoutId, receiverEmail, amount, "USD");
+                var (success, payPalPayoutId, raw, isCompleted, error) = await SendPayoutToPayPalAsync(payout.PayoutId, receiverEmail, amount/24000, "USD");
 
                 payout.PayPalPayoutId = payPalPayoutId;
                 if (!success)
