@@ -27,7 +27,7 @@ public class Project
     public Organization? Organization { get; set; }
     public ProjectStatus ProjectStatus { get; set; } = null!;
     public ProjectType ProjectType { get; set; } = null!;
-    public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
-    public virtual ICollection<Payout> Payouts { get; set; } = new List<Payout>();
+    public ICollection<Payout> Payouts { get; set; } = new List<Payout>();
 
+    public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 }

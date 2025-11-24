@@ -189,29 +189,22 @@ namespace Donation.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("(sysutcdatetime())");
 
-                    b.Property<int>("FromUserId")
-                        .HasColumnType("int")
-                        .HasColumnName("FromUserID");
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
-                    b.Property<int>("ToUserId")
+                    b.Property<int>("UserId")
                         .HasColumnType("int")
-                        .HasColumnName("ToUserID");
-
-                    b.Property<int>("TransactionId")
-                        .HasColumnType("int")
-                        .HasColumnName("TransactionID");
+                        .HasColumnName("UserID");
 
                     b.HasKey("FeedbackId")
                         .HasName("PK__Feedback__6A4BEDF6BC7375AF");
 
-                    b.HasIndex("FromUserId");
+                    b.HasIndex("ProjectId");
 
-                    b.HasIndex("ToUserId");
-
-                    b.HasIndex("TransactionId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Feedback", (string)null);
                 });
@@ -335,40 +328,6 @@ namespace Donation.Migrations
                         .HasFilter("([Phone] IS NOT NULL)");
 
                     b.ToTable("Organization", (string)null);
-                });
-
-            modelBuilder.Entity("Donation.Data.Models.OrganizationBankAccount", b =>
-                {
-                    b.Property<int>("OrgBankAccountId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("OrgBankAccountID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrgBankAccountId"));
-
-                    b.Property<string>("AccountHolder")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("AccountNumber")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("BankName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("OrganizationId")
-                        .HasColumnType("int")
-                        .HasColumnName("OrganizationID");
-
-                    b.HasKey("OrgBankAccountId")
-                        .HasName("PK__Organiza__0DAFB86FA842F020");
-
-                    b.HasIndex("OrganizationId");
-
-                    b.ToTable("OrganizationBankAccount", (string)null);
                 });
 
             modelBuilder.Entity("Donation.Data.Models.PaymentOrder", b =>
@@ -634,103 +593,6 @@ namespace Donation.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Donation.Data.Models.Transaction", b =>
-                {
-                    b.Property<int>("TransactionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("TransactionID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionId"));
-
-                    b.Property<DateTime?>("CompletedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ConfirmCode")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("(sysutcdatetime())");
-
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("int")
-                        .HasColumnName("ProjectID");
-
-                    b.Property<int>("TransactionStatusId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(1)
-                        .HasColumnName("TransactionStatusID");
-
-                    b.HasKey("TransactionId")
-                        .HasName("PK__Transact__55433A4B3EA3368F");
-
-                    b.HasIndex("TransactionStatusId");
-
-                    b.HasIndex(new[] { "ProjectId" }, "IX_Transaction_Project");
-
-                    b.ToTable("Transaction", (string)null);
-                });
-
-            modelBuilder.Entity("Donation.Data.Models.TransactionProof", b =>
-                {
-                    b.Property<int>("ProofId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("ProofID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProofId"));
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<byte[]>("ProofImage")
-                        .HasColumnType("varbinary(max)");
-
-                    b.Property<int>("TransactionId")
-                        .HasColumnType("int")
-                        .HasColumnName("TransactionID");
-
-                    b.Property<DateTime>("UploadedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("(sysutcdatetime())");
-
-                    b.HasKey("ProofId")
-                        .HasName("PK__Transact__E33C702C99336279");
-
-                    b.HasIndex("TransactionId");
-
-                    b.ToTable("TransactionProof", (string)null);
-                });
-
-            modelBuilder.Entity("Donation.Data.Models.TransactionStatus", b =>
-                {
-                    b.Property<int>("TransactionStatusId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("TransactionStatusID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionStatusId"));
-
-                    b.Property<string>("StatusName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("TransactionStatusId")
-                        .HasName("PK__Transact__57B5E1A31F5ECD8F");
-
-                    b.HasIndex(new[] { "StatusName" }, "UQ__Transact__05E7698AE2148EE5")
-                        .IsUnique();
-
-                    b.ToTable("TransactionStatus", (string)null);
-                });
-
             modelBuilder.Entity("Donation.Data.Models.UserAccount", b =>
                 {
                     b.Property<int>("UserId")
@@ -879,30 +741,22 @@ namespace Donation.Migrations
 
             modelBuilder.Entity("Donation.Data.Models.Feedback", b =>
                 {
-                    b.HasOne("Donation.Data.Models.UserAccount", "FromUser")
-                        .WithMany("FeedbackFromUsers")
-                        .HasForeignKey("FromUserId")
-                        .IsRequired()
-                        .HasConstraintName("FK_Feedback_FromUser");
-
-                    b.HasOne("Donation.Data.Models.UserAccount", "ToUser")
-                        .WithMany("FeedbackToUsers")
-                        .HasForeignKey("ToUserId")
-                        .IsRequired()
-                        .HasConstraintName("FK_Feedback_ToUser");
-
-                    b.HasOne("Donation.Data.Models.Transaction", "Transaction")
+                    b.HasOne("Donation.Data.Models.Project", "Project")
                         .WithMany("Feedbacks")
-                        .HasForeignKey("TransactionId")
+                        .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_Feedback_Transaction");
 
-                    b.Navigation("FromUser");
+                    b.HasOne("Donation.Data.Models.UserAccount", "User")
+                        .WithMany("Feedbacks")
+                        .HasForeignKey("UserId")
+                        .IsRequired()
+                        .HasConstraintName("FK_Feedback_ToUser");
 
-                    b.Navigation("ToUser");
+                    b.Navigation("Project");
 
-                    b.Navigation("Transaction");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Donation.Data.Models.Message", b =>
@@ -922,17 +776,6 @@ namespace Donation.Migrations
                     b.Navigation("Conversation");
 
                     b.Navigation("Sender");
-                });
-
-            modelBuilder.Entity("Donation.Data.Models.OrganizationBankAccount", b =>
-                {
-                    b.HasOne("Donation.Data.Models.Organization", "Organization")
-                        .WithMany("OrganizationBankAccounts")
-                        .HasForeignKey("OrganizationId")
-                        .IsRequired()
-                        .HasConstraintName("FK_OrgBank_Organization");
-
-                    b.Navigation("Organization");
                 });
 
             modelBuilder.Entity("Donation.Data.Models.PaymentOrder", b =>
@@ -1000,36 +843,6 @@ namespace Donation.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Donation.Data.Models.Transaction", b =>
-                {
-                    b.HasOne("Donation.Data.Models.Project", "Project")
-                        .WithMany("Transactions")
-                        .HasForeignKey("ProjectId")
-                        .IsRequired()
-                        .HasConstraintName("FK_Transaction_Project");
-
-                    b.HasOne("Donation.Data.Models.TransactionStatus", "TransactionStatus")
-                        .WithMany("Transactions")
-                        .HasForeignKey("TransactionStatusId")
-                        .IsRequired()
-                        .HasConstraintName("FK_Transaction_Status");
-
-                    b.Navigation("Project");
-
-                    b.Navigation("TransactionStatus");
-                });
-
-            modelBuilder.Entity("Donation.Data.Models.TransactionProof", b =>
-                {
-                    b.HasOne("Donation.Data.Models.Transaction", "Transaction")
-                        .WithMany("TransactionProofs")
-                        .HasForeignKey("TransactionId")
-                        .IsRequired()
-                        .HasConstraintName("FK_Proof_Transaction");
-
-                    b.Navigation("Transaction");
-                });
-
             modelBuilder.Entity("Donation.Data.Models.UserRole", b =>
                 {
                     b.HasOne("Donation.Data.Models.Role", "Role")
@@ -1061,8 +874,6 @@ namespace Donation.Migrations
 
             modelBuilder.Entity("Donation.Data.Models.Organization", b =>
                 {
-                    b.Navigation("OrganizationBankAccounts");
-
                     b.Navigation("Projects");
                 });
 
@@ -1072,9 +883,9 @@ namespace Donation.Migrations
 
                     b.Navigation("Donations");
 
-                    b.Navigation("Payouts");
+                    b.Navigation("Feedbacks");
 
-                    b.Navigation("Transactions");
+                    b.Navigation("Payouts");
                 });
 
             modelBuilder.Entity("Donation.Data.Models.ProjectStatus", b =>
@@ -1092,18 +903,6 @@ namespace Donation.Migrations
                     b.Navigation("UserRoles");
                 });
 
-            modelBuilder.Entity("Donation.Data.Models.Transaction", b =>
-                {
-                    b.Navigation("Feedbacks");
-
-                    b.Navigation("TransactionProofs");
-                });
-
-            modelBuilder.Entity("Donation.Data.Models.TransactionStatus", b =>
-                {
-                    b.Navigation("Transactions");
-                });
-
             modelBuilder.Entity("Donation.Data.Models.UserAccount", b =>
                 {
                     b.Navigation("ConversationUser1s");
@@ -1116,9 +915,7 @@ namespace Donation.Migrations
 
                     b.Navigation("Donations");
 
-                    b.Navigation("FeedbackFromUsers");
-
-                    b.Navigation("FeedbackToUsers");
+                    b.Navigation("Feedbacks");
 
                     b.Navigation("Messages");
 

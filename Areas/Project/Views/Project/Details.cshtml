@@ -83,6 +83,89 @@
     </div>
 </div>
 
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Đánh giá &amp; Bình luận</h5>
+
+                @* Messages *@
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                }
+                else if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                }
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <form method="post" action="@Url.Action("AddFeedback", "Project", new { area = "Project" })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="projectId" value="@Model.ProjectId" />
+                        <div class="mb-2">
+                            <label class="form-label">Đánh giá</label>
+                            <input type="hidden" name="rating" id="ratingInput" />
+                            <div id="starPicker" class="d-flex align-items-center gap-1" aria-label="Chọn đánh giá">
+                                <button type="button" class="btn btn-link p-0 star-btn" data-value="1" aria-label="1 sao"><i class="bi bi-star fs-4 text-secondary"></i></button>
+                                <button type="button" class="btn btn-link p-0 star-btn" data-value="2" aria-label="2 sao"><i class="bi bi-star fs-4 text-secondary"></i></button>
+                                <button type="button" class="btn btn-link p-0 star-btn" data-value="3" aria-label="3 sao"><i class="bi bi-star fs-4 text-secondary"></i></button>
+                                <button type="button" class="btn btn-link p-0 star-btn" data-value="4" aria-label="4 sao"><i class="bi bi-star fs-4 text-secondary"></i></button>
+                                <button type="button" class="btn btn-link p-0 star-btn" data-value="5" aria-label="5 sao"><i class="bi bi-star fs-4 text-secondary"></i></button>
+                                <span id="starLabel" class="ms-2 small text-muted">Chọn từ 1 đến 5</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bình luận</label>
+                            <textarea name="comment" class="form-control" rows="3" placeholder="Viết bình luận của bạn..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Gửi bình luận</button>
+                    </form>
+                    <hr />
+                }
+                else
+                {
+                    <p class="small text-muted">Vui lòng <a href="@Url.Action("Login", "Account", new { area = "User" })">đăng nhập</a> để gửi bình luận.</p>
+                }
+
+                @if (Model.Feedbacks != null && Model.Feedbacks.Any())
+            {
+                <div class="list-group">
+                    @foreach (var fb in Model.Feedbacks)
+                    {
+                        <div class="list-group-item py-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>@fb.UserName</strong>
+                                    <div class="small text-muted">@fb.CreatedAt.ToString("g")</div>
+                                </div>
+                                <div>
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= fb.Rating)
+                                        {
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-secondary"></i>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <p class="mt-2 mb-0">@fb.Comment</p>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Chưa có bình luận nào cho dự án này.</p>
+            }
+        </div>
+    </div>
+</div>
+
 <style>
     body {
         background: linear-gradient(135deg, #f8f9fc 0%, #eef3fa 100%);
@@ -168,3 +251,66 @@
         }
     }
 </style>
+
+<script>
+    (function(){
+        const starPicker = document.getElementById('starPicker');
+        const ratingInput = document.getElementById('ratingInput');
+        const starLabel = document.getElementById('starLabel');
+        if (!starPicker || !ratingInput) return;
+
+        const stars = Array.from(starPicker.querySelectorAll('.star-btn'));
+        function setStars(value){
+            stars.forEach(btn => {
+                const v = parseInt(btn.getAttribute('data-value'));
+                const icon = btn.querySelector('i');
+                if (!icon) return;
+                if (v <= value){
+                    icon.classList.remove('bi-star');
+                    icon.classList.add('bi-star-fill', 'text-warning');
+                    icon.classList.remove('text-secondary');
+                } else {
+                    icon.classList.remove('bi-star-fill', 'text-warning');
+                    icon.classList.add('bi-star', 'text-secondary');
+                }
+            });
+            ratingInput.value = value;
+            if (starLabel) starLabel.textContent = value + ' sao';
+        }
+
+        // Hover preview
+        stars.forEach(btn => {
+            btn.addEventListener('mouseover', () => {
+                const v = parseInt(btn.getAttribute('data-value'));
+                setStars(v);
+            });
+            btn.addEventListener('focus', () => {
+                const v = parseInt(btn.getAttribute('data-value'));
+                setStars(v);
+            });
+            btn.addEventListener('mouseout', () => {
+                // restore to current selected
+                const cur = parseInt(ratingInput.value) || 0;
+                setStars(cur);
+                if (cur === 0 && starLabel) starLabel.textContent = 'Chọn từ 1 đến 5';
+            });
+            btn.addEventListener('click', () => {
+                const v = parseInt(btn.getAttribute('data-value'));
+                setStars(v);
+            });
+        });
+
+        // Validate on submit
+        const form = starPicker.closest('form');
+        if (form){
+            form.addEventListener('submit', function(e){
+                if (!ratingInput.value || ratingInput.value === ''){
+                    e.preventDefault();
+                    alert('Vui lòng chọn đánh giá (1-5 sao) trước khi gửi.');
+                    return false;
+                }
+            });
+        }
+
+    })();
+</script>

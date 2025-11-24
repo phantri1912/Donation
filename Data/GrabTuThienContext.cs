@@ -34,8 +34,6 @@ public partial class GrabTuThienContext : DbContext
 
     public virtual DbSet<Payout> Payouts { get; set; }
 
-    public virtual DbSet<OrganizationBankAccount> OrganizationBankAccounts { get; set; }
-
     public virtual DbSet<Project> Projects { get; set; }
 
     public virtual DbSet<ProjectStatus> ProjectStatuses { get; set; }
@@ -43,10 +41,6 @@ public partial class GrabTuThienContext : DbContext
     public virtual DbSet<ProjectType> ProjectTypes { get; set; }
 
     public virtual DbSet<Role> Roles { get; set; }
-
-    public virtual DbSet<Transaction> Transactions { get; set; }
-
-    public virtual DbSet<TransactionProof> TransactionProofs { get; set; }
 
     public virtual DbSet<Deposit> Deposits { get; set; }
     public virtual DbSet<UserAccount> UserAccounts { get; set; }
@@ -178,22 +172,20 @@ public partial class GrabTuThienContext : DbContext
 
             entity.Property(e => e.FeedbackId).HasColumnName("FeedbackID");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-            entity.Property(e => e.FromUserId).HasColumnName("FromUserID");
-            entity.Property(e => e.ToUserId).HasColumnName("ToUserID");
-            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
 
-            entity.HasOne(d => d.FromUser).WithMany(p => p.FeedbackFromUsers)
-                .HasForeignKey(d => d.FromUserId)
+            entity.HasOne(d => d.User).WithMany(p => p.Feedbacks)
+                .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Feedback_FromUser");
 
-            entity.HasOne(d => d.ToUser).WithMany(p => p.FeedbackToUsers)
-                .HasForeignKey(d => d.ToUserId)
+            entity.HasOne(d => d.User).WithMany(p => p.Feedbacks)
+                .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Feedback_ToUser");
 
-            entity.HasOne(d => d.Transaction).WithMany(p => p.Feedbacks)
-                .HasForeignKey(d => d.TransactionId)
+            entity.HasOne(d => d.Project).WithMany(p => p.Feedbacks)
+                .HasForeignKey(d => d.ProjectId)
                 .HasConstraintName("FK_Feedback_Transaction");
         });
         modelBuilder.Entity<Payout>(entity =>
@@ -287,25 +279,6 @@ public partial class GrabTuThienContext : DbContext
             entity.Property(e => e.Email).HasMaxLength(200);
             entity.Property(e => e.Name).HasMaxLength(200);
             entity.Property(e => e.Phone).HasMaxLength(50);
-        });
-
-        // ===== OrganizationBankAccount =====
-        modelBuilder.Entity<OrganizationBankAccount>(entity =>
-        {
-            entity.HasKey(e => e.OrgBankAccountId).HasName("PK__Organiza__0DAFB86FA842F020");
-
-            entity.ToTable("OrganizationBankAccount");
-
-            entity.Property(e => e.OrgBankAccountId).HasColumnName("OrgBankAccountID");
-            entity.Property(e => e.AccountHolder).HasMaxLength(200);
-            entity.Property(e => e.AccountNumber).HasMaxLength(100);
-            entity.Property(e => e.BankName).HasMaxLength(200);
-            entity.Property(e => e.OrganizationId).HasColumnName("OrganizationID");
-
-            entity.HasOne(d => d.Organization).WithMany(p => p.OrganizationBankAccounts)
-                .HasForeignKey(d => d.OrganizationId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_OrgBank_Organization");
         });
 
         // ===== Project =====
@@ -426,65 +399,6 @@ public partial class GrabTuThienContext : DbContext
                 new Role { RoleId = 1, RoleName = "User" },
                 new Role { RoleId = 2, RoleName = "Admin" }
             );
-        });
-
-        // ===== Transaction =====
-        modelBuilder.Entity<Transaction>(entity =>
-        {
-            entity.HasKey(e => e.TransactionId).HasName("PK__Transact__55433A4B3EA3368F");
-
-            entity.ToTable("Transaction");
-
-            entity.HasIndex(e => e.ProjectId, "IX_Transaction_Project");
-
-            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
-            entity.Property(e => e.ConfirmCode).HasMaxLength(50);
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-            entity.Property(e => e.ProjectId).HasColumnName("ProjectID");
-            entity.Property(e => e.TransactionStatusId)
-                .HasDefaultValue(1)
-                .HasColumnName("TransactionStatusID");
-
-            entity.HasOne(d => d.Project).WithMany(p => p.Transactions)
-                .HasForeignKey(d => d.ProjectId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Transaction_Project");
-
-            entity.HasOne(d => d.TransactionStatus).WithMany(p => p.Transactions)
-                .HasForeignKey(d => d.TransactionStatusId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Transaction_Status");
-        });
-
-        // ===== TransactionProof =====
-        modelBuilder.Entity<TransactionProof>(entity =>
-        {
-            entity.HasKey(e => e.ProofId).HasName("PK__Transact__E33C702C99336279");
-
-            entity.ToTable("TransactionProof");
-
-            entity.Property(e => e.ProofId).HasColumnName("ProofID");
-            entity.Property(e => e.Note).HasMaxLength(500);
-            entity.Property(e => e.TransactionId).HasColumnName("TransactionID");
-            entity.Property(e => e.UploadedAt).HasDefaultValueSql("(sysutcdatetime())");
-
-            entity.HasOne(d => d.Transaction).WithMany(p => p.TransactionProofs)
-                .HasForeignKey(d => d.TransactionId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Proof_Transaction");
-        });
-
-        // ===== TransactionStatus =====
-        modelBuilder.Entity<TransactionStatus>(entity =>
-        {
-            entity.HasKey(e => e.TransactionStatusId).HasName("PK__Transact__57B5E1A31F5ECD8F");
-
-            entity.ToTable("TransactionStatus");
-
-            entity.HasIndex(e => e.StatusName, "UQ__Transact__05E7698AE2148EE5").IsUnique();
-
-            entity.Property(e => e.TransactionStatusId).HasColumnName("TransactionStatusID");
-            entity.Property(e => e.StatusName).HasMaxLength(50);
         });
 
         // ===== UserAccount =====

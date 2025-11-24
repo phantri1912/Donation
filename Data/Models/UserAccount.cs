@@ -29,9 +29,7 @@ public class UserAccount
 
     public ICollection<Donation> Donations { get; set; } = new List<Donation>();
 
-    public ICollection<Feedback> FeedbackFromUsers { get; set; } = new List<Feedback>();
-
-    public ICollection<Feedback> FeedbackToUsers { get; set; } = new List<Feedback>();
+    public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 
     public virtual ICollection<Payout> Payouts { get; set; } = new List<Payout>();
 

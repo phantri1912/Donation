@@ -9,19 +9,14 @@ public class Feedback
 {
     [Key]
     public int FeedbackId { get; set; }
-    public int FromUserId { get; set; }
-    public int ToUserId { get; set; }
-    public int TransactionId { get; set; }
+    public int UserId { get; set; }
+    public int ProjectId { get; set; }
     public int Rating { get; set; }
     public string Comment { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
 
-    [ForeignKey(nameof(FromUserId))]
-    public UserAccount FromUser { get; set; } = null!;
-
-    [ForeignKey(nameof(ToUserId))]
-    public UserAccount ToUser { get; set; } = null!;
-
-    [ForeignKey(nameof(TransactionId))]
-    public Transaction Transaction { get; set; } = null!;
+    [ForeignKey(nameof(UserId))]
+    public UserAccount User { get; set; } = null!;
+    [ForeignKey(nameof(ProjectId))]
+    public Project Project { get; set; } = null!;
 }

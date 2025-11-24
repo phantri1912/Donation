@@ -21,7 +21,5 @@ public partial class Organization
 
     public DateTime CreatedAt { get; set; }
 
-    public ICollection<OrganizationBankAccount> OrganizationBankAccounts { get; set; } = new List<OrganizationBankAccount>();
-
     public ICollection<Project> Projects { get; set; } = new List<Project>();
 }

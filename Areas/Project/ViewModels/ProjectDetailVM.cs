@@ -10,5 +10,7 @@
         public decimal? Fund { get; set; }
         public decimal TotalDonated { get; set; }
         public int? UserId { get; set; }
+        // List of feedbacks (ratings + comments) for this project
+        public List<FeedbackVM> Feedbacks { get; set; } = new List<FeedbackVM>();
     }
 }

@@ -17,7 +17,5 @@ namespace Donation.ViewModels
         public DateTime CreatedAt { get; set; }
 
         public Project? Project { get; set; }
-
-        public TransactionStatus? TransactionStatus { get; set; }
     }
 }

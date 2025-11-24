@@ -44,25 +44,97 @@ namespace Donation.Areas.Project.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var project = await _context.Projects
+            // Load project entity first so we can also query related feedbacks
+            var projectEntity = await _context.Projects
                 .Include(p => p.ProjectStatus)
                 .Where(p => p.ProjectStatus.StatusName == "Chấp nhận" || p.ProjectStatus.StatusName == "Đã hoàn thành")
                 .Include(p => p.User)
-                .Select(p => new ProjectDetailVM
-                {
-                    ProjectId = p.ProjectId,
-                    ProjectName = p.ProjectName,
-                    Fund = p.Fund,
-                    TotalDonated = p.TotalDonated,
-                    Image = p.Image,
-                    Description = p.Description ?? string.Empty,
-                    UserName = p.User!.FullName,
-                    UserId = p.UserId
-                })
                 .FirstOrDefaultAsync(p => p.ProjectId == id);
 
-            if (project == null) return NotFound();
+            if (projectEntity == null) return NotFound();
+
+            // Map main project fields to VM
+            var project = new ProjectDetailVM
+            {
+                ProjectId = projectEntity.ProjectId,
+                ProjectName = projectEntity.ProjectName,
+                Fund = projectEntity.Fund,
+                TotalDonated = projectEntity.TotalDonated,
+                Image = projectEntity.Image,
+                Description = projectEntity.Description ?? string.Empty,
+                UserName = projectEntity.User?.FullName ?? string.Empty,
+                UserId = projectEntity.UserId
+            };
+
+            // Load feedbacks for this project (newest first) and map to FeedbackVM
+            var feedbacks = await _context.Set<Donation.Data.Models.Feedback>()
+                .Include(f => f.User)
+                .Where(f => f.ProjectId == id)
+                .OrderByDescending(f => f.CreatedAt)
+                .Select(f => new FeedbackVM
+                {
+                    FeedbackId = f.FeedbackId,
+                    UserId = f.UserId,
+                    UserName = f.User != null ? (f.User.FullName ?? f.User.Email ?? "") : string.Empty,
+                    Rating = f.Rating,
+                    Comment = f.Comment,
+                    CreatedAt = f.CreatedAt
+                })
+                .ToListAsync();
+
+            project.Feedbacks = feedbacks;
+
             return View("~/Areas/Project/Views/Project/Details.cshtml", project);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddFeedback(int projectId, int rating, string? comment)
+        {
+            // Ensure user is logged in
+            if (!User.Identity?.IsAuthenticated == true)
+            {
+                TempData["ErrorMessage"] = "Vui lòng đăng nhập để gửi bình luận.";
+                return RedirectToAction(nameof(Details), new { id = projectId });
+            }
+
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null)
+            {
+                TempData["ErrorMessage"] = "Không xác định được người dùng.";
+                return RedirectToAction(nameof(Details), new { id = projectId });
+            }
+
+            var userId = int.Parse(userIdClaim.Value);
+
+            // Basic validation
+            if (rating < 1 || rating > 5)
+            {
+                TempData["ErrorMessage"] = "Rating không hợp lệ (1-5).";
+                return RedirectToAction(nameof(Details), new { id = projectId });
+            }
+
+            var fb = new Donation.Data.Models.Feedback
+            {
+                ProjectId = projectId,
+                UserId = userId,
+                Rating = rating,
+                Comment = comment ?? string.Empty,
+                CreatedAt = DateTime.Now
+            };
+
+            try
+            {
+                _context.Feedbacks.Add(fb);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Gửi bình luận thành công.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "Lỗi khi gửi bình luận: " + ex.Message;
+            }
+
+            return RedirectToAction(nameof(Details), new { id = projectId });
         }
 
         [HttpGet]
