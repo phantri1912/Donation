@@ -8,16 +8,32 @@
     <h1 class="mt-2 mb-4 fw-bold text-primary">
         <i class="bi bi-grid-3x3-gap me-2"></i>Danh sách dự án
     </h1>
-    @if (User.Identity != null && User.Identity.IsAuthenticated)
-    {<div class="d-flex justify-content-between align-items-center mb-4">
-        <a asp-action="Create"
-           class="btn btn-gradient btn-lg fw-semibold shadow-sm d-flex align-items-center gap-2">
-            <i class="bi bi-plus-circle-fill"></i>
-            Thêm dự án
-        </a>
-    </div>}
-    
 
+    <!-- Thanh điều khiển gồm nút thêm + dropdown sắp xếp -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            <a asp-action="Create"
+               class="btn btn-gradient btn-lg fw-semibold shadow-sm d-flex align-items-center gap-2">
+                <i class="bi bi-plus-circle-fill"></i>
+                Thêm dự án
+            </a>
+        }
+
+        <!-- MENU SẮP XẾP -->
+        <div>
+            <select class="form-select" style="width:200px;" onchange="location.href='?choice=' + this.value;">
+                <option value="0">Sắp xếp</option>
+                <option value="1">Tên A → Z</option>
+                <option value="2">Tên Z → A</option>
+                <option value="3">Fund tăng</option>
+                <option value="4">Fund giảm</option>
+                <option value="5">Rating cao → thấp</option>
+                <option value="6">Rating thấp → cao</option>
+            </select>
+        </div>
+    </div>
 
     <div class="row g-4">
         @foreach (var item in Model ?? Enumerable.Empty<Donation.Areas.Project.ViewModels.ProjectVM>())
@@ -68,7 +84,6 @@
                         <div class="d-flex gap-2">
                             @if (item.TotalDonated >= item.Fund)
                             {
-                                <!-- Chỉ hiển thị nút Chi tiết, full width -->
                                 <a asp-area="Project" asp-controller="Project" asp-action="Details" asp-route-id="@item.ProjectId"
                                    class="btn btn-sm btn-primary flex-grow-1 text-center">
                                     <i class="bi bi-eye me-1"></i>Chi tiết
@@ -76,7 +91,6 @@
                             }
                             else
                             {
-                                <!-- Hiển thị cả hai nút -->
                                 <a asp-area="Project" asp-controller="Project" asp-action="Details" asp-route-id="@item.ProjectId"
                                    class="btn btn-sm btn-outline-primary flex-grow-1">
                                     <i class="bi bi-eye me-1"></i>Chi tiết

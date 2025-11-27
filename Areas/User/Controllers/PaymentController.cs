@@ -101,7 +101,10 @@ namespace Donation.Areas.User.Controllers
                     CreatedAt = DateTime.UtcNow,
                     PayPalTransactionId = Guid.NewGuid().ToString() // local id for wallet donation
                 };
-
+                if(project.TotalDonated>=project.Fund)
+                {
+                    project.ProjectStatusId = 7;
+                }
                 _context.DonationMoneys.Add(donationRecord);
                 await _context.SaveChangesAsync();
                 await trx.CommitAsync();
@@ -326,7 +329,10 @@ namespace Donation.Areas.User.Controllers
                         CreatedAt = DateTime.UtcNow,
                         PayPalTransactionId = token
                     };
-
+                    if (project.TotalDonated >= project.Fund)
+                    {
+                        project.ProjectStatusId = 7;
+                    }
                     _context.DonationMoneys.Add(donation);
                     await _context.SaveChangesAsync();
                     await trx.CommitAsync();

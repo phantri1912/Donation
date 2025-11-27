@@ -179,10 +179,6 @@ public partial class GrabTuThienContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Feedback_FromUser");
 
-            entity.HasOne(d => d.User).WithMany(p => p.Feedbacks)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Feedback_ToUser");
 
             entity.HasOne(d => d.Project).WithMany(p => p.Feedbacks)
                 .HasForeignKey(d => d.ProjectId)

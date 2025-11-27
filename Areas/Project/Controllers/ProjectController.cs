@@ -22,12 +22,15 @@ namespace Donation.Areas.Project.Controllers
             _projectBLL = projectBLL;
         }
 
-        public async Task<IActionResult> Index()
-        {   
-            var projects = await _context.Projects
+        public async Task<IActionResult> Index(int choice = 0)
+        {
+            // Lấy dữ liệu chung trước
+            var query = _context.Projects
                 .Include(p => p.ProjectStatus)
-                .Where(p => p.ProjectStatus.StatusName == "Chấp nhận" || p.ProjectStatus.StatusName == "Đã hoàn thành")
+                .Where(p => p.ProjectStatus.StatusName == "Chấp nhận"
+                         || p.ProjectStatus.StatusName == "Đã hoàn thành")
                 .Include(p => p.User)
+                .Include(p => p.Feedbacks)
                 .Select(p => new ViewModels.ProjectVM
                 {
                     ProjectId = p.ProjectId,
@@ -35,12 +38,56 @@ namespace Donation.Areas.Project.Controllers
                     Fund = p.Fund,
                     TotalDonated = p.TotalDonated,
                     Image = p.Image,
-                    Description = p.Description ?? string.Empty
-                })
-                .ToListAsync();
+                    Description = p.Description ?? string.Empty,
+                    EndTime = p.EndTime,
+                    Rating = p.Feedbacks.Any()
+                        ? (int)Math.Round(p.Feedbacks.Average(f => f.Rating))
+                        : 0
+                });
+            switch (choice)
+            {
+                case 1:  // Tên tăng dần
+                    query = query.OrderBy(p => p.ProjectName);
+                    break;
 
+                case 2:  // Tên giảm dần
+                    query = query.OrderByDescending(p => p.ProjectName);
+                    break;
+
+                case 3:  // Số tiền kêu gọi (Fund) tăng dần
+                    query = query.OrderBy(p => p.Fund);
+                    break;
+
+                case 4:  // Fund giảm dần
+                    query = query.OrderByDescending(p => p.Fund);
+                    break;
+
+                case 5:  // Rating cao → thấp
+                    query = query.OrderByDescending(p => p.Rating);
+                    break;
+
+                case 6:  // Rating thấp → cao
+                    query = query.OrderBy(p => p.Rating);
+                    break;
+
+                case 7:  // Ngày kết thúc gần nhất
+                    query = query.OrderBy(p => p.EndTime);
+                    break;
+
+                case 8:  // Ngày kết thúc xa nhất
+                    query = query.OrderByDescending(p => p.EndTime);
+                    break;
+
+                default:
+                    // mặc định sắp xếp theo ProjectId mới nhất
+                    query = query.OrderByDescending(p => p.ProjectId);
+                    break;
+            }
+
+            var projects = await query.ToListAsync();
             return View("~/Areas/Project/Views/Project/Index.cshtml", projects);
         }
+
 
         public async Task<IActionResult> Details(int id)
         {

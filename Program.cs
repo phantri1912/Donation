@@ -55,6 +55,9 @@ builder.Services.AddTransient<EmailService>();
 // WebSocket manager (singleton)
 builder.Services.AddSingleton<IWebSocketConnectionManager, WebSocketConnectionManager>();
 
+// Hosted services
+builder.Services.AddHostedService<ProjectExpiryService>();
+
 // Controllers + Views
 builder.Services.AddControllersWithViews();
 
