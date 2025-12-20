@@ -75,7 +75,7 @@ namespace Donation.Areas.User.Controllers
             int userId = int.Parse(userIdClaim);
             var user = await _context.UserAccounts.FindAsync(userId);
             var project = await _context.Projects.FindAsync(projectId);
-            if (project == null || user == null)
+            if (project == null || user == null || project.ProjectStatusId !=2)
             {
                 TempData["ErrorMessage"] = "Không tìm thấy user hoặc dự án.";
                 return RedirectToAction("Details", "Project", new { area = "Project", id = projectId });
@@ -135,7 +135,7 @@ namespace Donation.Areas.User.Controllers
             }
 
             var project = await _context.Projects.FindAsync(projectId);
-            if (project == null)
+            if (project == null|| project.ProjectStatusId != 2)
             {
                 TempData["ErrorMessage"] = "Không tìm thấy dự án.";
                 return RedirectToAction("Index", "Home");

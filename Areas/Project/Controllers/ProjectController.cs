@@ -42,7 +42,8 @@ namespace Donation.Areas.Project.Controllers
                     EndTime = p.EndTime,
                     Rating = p.Feedbacks.Any()
                         ? (int)Math.Round(p.Feedbacks.Average(f => f.Rating))
-                        : 0
+                        : 0,
+                    ProjectStatus = p.ProjectStatus.StatusName
                 });
             switch (choice)
             {

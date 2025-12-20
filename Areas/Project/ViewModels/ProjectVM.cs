@@ -10,6 +10,6 @@
         public string Description { get; set; } = string.Empty;
         public DateTime? EndTime { get; set; }
         public int Rating { get; set; } = 0;
-
+        public string ProjectStatus { get; set; } = "không có thông tin";
     }
 }

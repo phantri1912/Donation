@@ -62,6 +62,9 @@
 
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title mb-1 text-truncate" title="@item.ProjectName">@item.ProjectName</h5>
+                        <div class="text-primary small fw-semibold mb-2">
+                            @item.ProjectStatus
+                        </div>
 
                         <p class="card-text text-muted small mb-2">
                             @Html.Raw(((item.Description ?? "").Length > 100) ? (item.Description?.Substring(0, 100) + "...") : item.Description)

@@ -16,6 +16,14 @@
         </div>
 
         <div class="donate-form mt-4">
+            @if(Model.ProjectStatusId != 2)
+            {
+                <div class="alert alert-warning text-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Dự án này đã đóng cửa, bạn không thể thực hiện quyên góp.
+                </div>
+            }
+            else{
             @if (isLoggedIn)
             {
                 <!-- ✅ Nếu đã đăng nhập -->
@@ -60,7 +68,7 @@
                         Bạn chưa đăng nhập, khoản donate này sẽ được xử lý trực tiếp qua PayPal.
                     </p>
                 </form>
-            }
+            }}
         </div>
 
         <div class="text-center mt-4">
